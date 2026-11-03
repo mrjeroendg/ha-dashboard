@@ -57,7 +57,7 @@ export async function fetchPeakToday(hass: HomeAssistant, powerEntityId: string)
 
 const FIVE_MINUTES = 5 * 60_000;
 /** The bars under "Nu" on the Energie page (docs/design/energie-nu): the last hour. */
-export const FIVE_MINUTE_BARS = 12;
+export const FIVE_MINUTE_BARS = 24;
 
 interface FiveMinuteRow {
   start: number | string;

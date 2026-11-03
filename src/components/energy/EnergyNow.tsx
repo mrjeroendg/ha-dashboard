@@ -89,7 +89,7 @@ function LastHourBars({ hass }: Props) {
     <div className="energy-card__bars" aria-hidden>
       <Chart type="bar" height={BARS_HEIGHT} width="100%" series={[{ name: 'Gemiddeld per 5 minuten', data: bars }]} options={options} />
       <div className="energy-card__axis">
-        <span>1 uur geleden</span>
+        <span>2 uur geleden</span>
         <span>nu</span>
       </div>
     </div>

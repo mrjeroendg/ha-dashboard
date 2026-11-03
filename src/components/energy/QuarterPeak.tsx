@@ -30,7 +30,6 @@ export function QuarterPeak({ hass }: Props) {
   const shareOfBar = (kilowatts: number) => Math.min(1, Math.max(0, kilowatts / barKilowatts));
   // Quarter-hours end at :00, :15, :30 and :45.
   const minutesLeftInQuarter = MINUTES_PER_QUARTER - (now.getMinutes() % MINUTES_PER_QUARTER);
-
   const averageShare = shareOfBar(averageKilowatts);
   const bar = {
     '--quarter-gradient': gradientAlong(barKilowatts),
@@ -70,7 +69,7 @@ function Figure({ label, kilowatts, isRight }: { label: string; kilowatts: numbe
     <div className={`quarter-figure${isRight ? ' quarter-figure--right' : ''}`}>
       <p className="quarter-figure__label">{label}</p>
       <p className="quarter-figure__value" style={{ '--quarter-dot': colorAt(kilowatts) } as CSSProperties}>
-        {kilowatts.toLocaleString('nl-BE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+        {kilowatts.toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         <small>kW</small>
       </p>
     </div>

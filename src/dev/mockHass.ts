@@ -21,6 +21,19 @@ const entity = (entity_id: string, state: string, attributes: Attrs = {}): HassE
   context: { id: 'mock', user_id: null, parent_id: null },
 });
 
+/** The 8 months before this one, in W by month ("2026-10"), oldest first. */
+const earlierMonthlyPeaks = () => {
+  const peaks = [3100, 2100, 1900, 2600, 2900, 3300, 4400, 3400];
+  return Object.fromEntries(
+    peaks.map((watts, monthIndex) => {
+      const month = new Date();
+      month.setDate(1);
+      month.setMonth(month.getMonth() - peaks.length + monthIndex);
+      return [`${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`, watts];
+    }),
+  );
+};
+
 /** A fake camera image: a dark gradient, as a data URL. The trailing "#" keeps a cache-buster harmless. */
 const cameraImage = (a: string, b: string, glow: string) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="r" cx=".35" cy=".75" r=".5"><stop offset="0" stop-color="${glow}" stop-opacity=".55"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs><rect width="640" height="360" fill="url(#g)"/><rect width="640" height="360" fill="url(#r)"/></svg>`;
@@ -69,8 +82,12 @@ function baseStates(): HassEntities {
     entity('sensor.p1_meter_power', '196', { unit_of_measurement: 'W', device_class: 'power', state_class: 'measurement' }),
     entity('sensor.p1_meter_average_demand', '4600', { unit_of_measurement: 'W', device_class: 'power' }),
     entity('sensor.p1_meter_peak_demand_current_month', '3600', { unit_of_measurement: 'W', device_class: 'power' }),
+    // The text helper with the earlier months' peaks (docs/design/energie-capaciteit); the oldest 3 are missing.
+    entity('input_text.p1_maandpieken', JSON.stringify(earlierMonthlyPeaks()), { max: 255 }),
     entity('sensor.p1_meter_energy_consumption_daily', '8.13', { unit_of_measurement: 'kWh', state_class: 'total_increasing' }),
+    entity('sensor.garage_smappee_total_production_today', '3.86', { unit_of_measurement: 'kWh', state_class: 'total_increasing' }),
     entity('sensor.p1_meter_energy_production_daily', '1.24', { unit_of_measurement: 'kWh', state_class: 'total_increasing' }),
+    entity('sensor.garage_water_meter_water_usage', '0', { unit_of_measurement: 'L/min', state_class: 'measurement' }),
     entity('sensor.garage_water_meter_consumption_daily', '0.102', { unit_of_measurement: 'm³', state_class: 'total_increasing' }),
     entity('sensor.gas_meter_consumption_daily', '2.78', { unit_of_measurement: 'm³', state_class: 'total_increasing' }),
     // Jaqueline, a Worx Landroid (docs/design/lawn-mower); the IDs are the real ones from src/config/rooms.ts.
@@ -309,6 +326,7 @@ export function createMockHass(onChange: (hass: HomeAssistant) => void) {
   const DAILY_TOTALS: Record<string, number[]> = {
     'sensor.p1_meter_energy_consumption_daily': [9.4, 8.8, 10.2, 7.9, 9.1, 11.3],
     'sensor.p1_meter_energy_production_daily': [3.1, 4.6, 1.2, 0.8, 2.9, 5.1],
+    'sensor.garage_smappee_total_production_today': [6.1, 8.9, 3.4, 2.1, 5.6, 9.8],
     'sensor.garage_water_meter_consumption_daily': [0.131, 0.118, 0.152, 0.097, 0.141, 0.126],
     'sensor.gas_meter_consumption_daily': [2.41, 2.9, 3.1, 2.2, 2.6, 3.4],
   };
@@ -323,6 +341,16 @@ export function createMockHass(onChange: (hass: HomeAssistant) => void) {
       const fiveMinutes = 5 * 60_000;
       const firstStart = Date.parse(String(msg.start_time));
       const averages = [310, 280, 260, 180, 90, -40, -180, -320, -420, -610, -780, -850];
+      // The water meter's last 2 hours (docs/design/energie-water): litres per 5 minutes, in m³.
+      const waterLitres = [0, 0, 12, 34, 8, 0, 0, 0, 3, 0, 0, 0, 0, 45, 38, 6, 0, 0, 2, 0, 0, 9, 4, 0];
+      if ((msg.types as string[]).includes('change')) {
+        return Object.fromEntries(
+          (msg.statistic_ids as string[]).map((statisticId) => [
+            statisticId,
+            waterLitres.map((litres, barNumber) => ({ start: firstStart + barNumber * fiveMinutes, change: litres / 1000 })),
+          ]),
+        ) as T;
+      }
       return Object.fromEntries(
         (msg.statistic_ids as string[]).map((statisticId) => [
           statisticId,
@@ -330,14 +358,34 @@ export function createMockHass(onChange: (hass: HomeAssistant) => void) {
         ]),
       ) as T;
     }
+    // This month's peak was reached on the 2nd at 18:22.
+    if (msg.type === 'history/history_during_period') {
+      const peakReachedAt = new Date(Date.parse(String(msg.start_time)));
+      peakReachedAt.setDate(2);
+      peakReachedAt.setHours(18, 22, 0, 0);
+      const monthStart = Date.parse(String(msg.start_time)) / 1000;
+      return Object.fromEntries(
+        (msg.entity_ids as string[]).map((entityId) => [
+          entityId,
+          [{ s: '2900', lu: monthStart }, { s: 'unavailable', lu: monthStart + 3600 }, { s: '3600', lu: peakReachedAt.getTime() / 1000 }],
+        ]),
+      ) as T;
+    }
     if (msg.type === 'recorder/statistics_during_period') {
       const statisticIds = msg.statistic_ids as string[];
       const dayLength = 24 * 3600_000;
+      const firstDayStart = Date.parse(String(msg.start_time));
+      const numberOfDays = Math.round((Date.parse(String(msg.end_time)) - firstDayStart) / dayLength);
+      // As many days as asked: the 6 totals repeat, the last one always being yesterday's.
       return Object.fromEntries(
-        statisticIds.map((statisticId) => [
-          statisticId,
-          (DAILY_TOTALS[statisticId] ?? []).map((change, dayIndex) => ({ start: Date.now() - (6 - dayIndex) * dayLength, change })),
-        ]),
+        statisticIds.map((statisticId) => {
+          const totals = DAILY_TOTALS[statisticId] ?? [];
+          const days = totals.length === 0 ? [] : Array.from({ length: numberOfDays }, (_unused, dayIndex) => ({
+            start: firstDayStart + dayIndex * dayLength,
+            change: totals[totals.length - 1 - ((numberOfDays - 1 - dayIndex) % totals.length)],
+          }));
+          return [statisticId, days];
+        }),
       ) as T;
     }
     if (msg.type === 'recorder/statistic_during_period') return { max: 2400 } as T;
@@ -385,6 +433,10 @@ export function createMockHass(onChange: (hass: HomeAssistant) => void) {
     const deviceSwitching = Math.random() < 0.1 ? (Math.random() - 0.4) * 1600 : 0;
     const nextWatts = Math.max(-1800, Math.min(3200, currentWatts + (Math.random() - 0.55) * 180 + deviceSwitching));
     set('sensor.p1_meter_power', String(Math.round(nextWatts)));
+    // The water runs now and then: a tap at a few l/min.
+    const currentFlow = Number(states['sensor.garage_water_meter_water_usage'].state);
+    const nextFlow = currentFlow > 0 ? (Math.random() < 0.3 ? 0 : 4 + Math.random() * 2) : Math.random() < 0.3 ? 5.2 : 0;
+    set('sensor.garage_water_meter_water_usage', nextFlow.toFixed(1));
     emit();
   }, 3_000);
 }

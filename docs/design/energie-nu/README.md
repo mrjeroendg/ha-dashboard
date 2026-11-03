@@ -4,7 +4,7 @@ The "Nu" section at the top of the [Energie](../nav-categories/README.md) page: 
 
 > ✅ **Approved and built** (3 November): card B from [`without-chart.png`](./without-chart.png), with the 5-minute bars of [`graph-options.png`](./graph-options.png) (B2, but for the last hour). Don't change proportions or behaviour without asking first.
 >
-> Code: `EnergyNow.tsx` in `src/components/energy/`, `fetchFiveMinuteAverages` in `src/lib/statistics.ts`, `src/config/energy.ts`, the hooks `useEasedNumber`, `usePeriodicFetch` and `usePrefersReducedMotion`, styles under "Energie: Nu" in `src/styles.css`.
+> Code: `EnergyNow.tsx` in `src/components/energy/`, the bars in `FiveMinuteBars.tsx` (shared with Water, [energie-water](../energie-water/README.md)), `fetchFiveMinuteStatistics` in `src/lib/statistics.ts`, `src/config/energy.ts`, the hooks `useEasedNumber`, `usePeriodicFetch` and `usePrefersReducedMotion`, styles under "Energie: Nu" in `src/styles.css`.
 
 ![Built](./built.png)
 
@@ -16,10 +16,10 @@ Only the P1 meter: `sensor.p1_meter_power` (`ENERGY_NOW.gridPower`), positive wh
 
 ## The card (B)
 
-- **"NU"** as the section title.
+- *No section title any more:* since S2 ([energie-page](../energie-page/README.md)) this is part of one card for now.
 - **The label:** "Van het net" with a pink dot (`#d55181`), or "Terug naar het net" with a green dot (`#6bab3e`), following the sign.
-- **The big number** (40px, fixed-width digits), without a minus sign: it **counts** to each new value in 0.4 s. It follows every state change (about every 3 s).
-- **"Live"** as a green badge in the top right, with a slowly pulsing dot.
+- **The big number** (40px, fixed-width digits), without a minus sign, **in the colour of the bars**: pink while taking, green while feeding back. It **counts** to each new value in 0.4 s and follows every state change (about every 3 s).
+- *No "Live" badge any more* (removed on 4 November at the owner's request).
 
 ## The bars
 
@@ -33,7 +33,7 @@ Only the P1 meter: `sensor.p1_meter_power` (`ENERGY_NOW.gridPower`), positive wh
 
 ## Reduce motion
 
-No counting, and the "Live" dot doesn't pulse.
+No counting.
 
 ## Next steps
 

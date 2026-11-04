@@ -92,10 +92,6 @@ export function CapacitySheet({ hass, onClose }: Props) {
       </div>
 
       <h3 className="info-sheet__heading">Wat kost deze maand?</h3>
-      <p className="info-sheet__intro">
-        Elke maand telt je hoogste kwartier, minstens {twoDecimals(ENERGY_QUARTER.minimumKilowatts)} kW. Je betaalt op het
-        gemiddelde van de laatste {ENERGY_QUARTER.monthsInAverage} maanden.
-      </p>
       <ul className="info-sheet__calculation">
         <li>
           Gemiddelde van {ENERGY_QUARTER.monthsInAverage} maandpieken

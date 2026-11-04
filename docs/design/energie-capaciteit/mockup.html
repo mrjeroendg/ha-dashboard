@@ -82,7 +82,7 @@ const legend=`<div class="legend"><span><svg width="10" height="10"><rect width=
 const figs=`<div class="figs"><div class="fig"><p>Gemiddelde 12 maanden</p><strong>${nl(avg,2)}<small>kW</small></strong></div><div class="fig"><p>Je betaalt nu per maand</p><strong>≈ € ${nl(perMonth,2)}</strong></div></div>`;
 const thisMonth=`<div class="sec">Deze maand</div><div class="figs"><div class="fig"><p>Piek tot nu</p><strong>3,60<small>kW</small></strong><em>do 14 nov, 18:15–18:30</em></div><div class="fig"><p>Maand nog</p><strong>16<small>dagen</small></strong></div></div>
 `;
-const calc=`<div class="sec">Wat kost deze maand?</div><p class="intro">Elke maand telt je hoogste kwartier, minstens 2,50 kW. Je betaalt op het gemiddelde van de laatste 12 maanden.</p><ul class="calc">
+const calc=`<div class="sec">Wat kost deze maand?</div><ul class="calc">
 <li>Gemiddelde van 12 maandpieken<strong>${nl(avg,2)} kW</strong></li>
 <li>× tarief (€ 57,45 per jaar ÷ 12)<strong>€ ${nl(perKilowattPerMonth,2)} per kW</strong></li>
 <li class="total">Deze maand<strong>≈ € ${nl(perMonth,2)}</strong></li></ul>`;

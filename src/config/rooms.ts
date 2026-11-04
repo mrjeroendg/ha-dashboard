@@ -139,7 +139,8 @@ export const ROOMS: RoomConfig[] = [
     ],
     entities: [
       { entity: Entity.GARAGE_STORAGE_LIGHT, name: 'Berging' },
-      { entity: Entity.GARAGE_DOOR_IMPULSE_SCRIPT, name: 'Garagedeur' }
+      { entity: Entity.GARAGE_DOOR_IMPULSE_SCRIPT, name: 'Garagedeur' },
+      { entity: Entity.GARAGE_DOOR_CAMERA, name: 'Camera' }
     ],
   },
   {
@@ -211,7 +212,9 @@ export const ROOMS: RoomConfig[] = [
           distance: Entity.GARDEN_LAWN_MOWER_DISTANCE_TOTAL,
           batteryTemperature: Entity.GARDEN_LAWN_MOWER_BATTERY_TEMPERATURE
         }
-      }
+      },
+      { entity: Entity.BACK_DOOR_CAMERA, name: 'Achterdeur' },
+      { entity: Entity.PATHWAY_CAMERA, name: 'Zijpad' }
     ],
   }
 ];

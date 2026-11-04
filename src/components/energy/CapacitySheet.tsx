@@ -6,7 +6,7 @@ import 'apexcharts/bar';
 import 'apexcharts/features/annotations';
 import { ENERGY_QUARTER } from '../../config/energy';
 import { usePeriodicFetch } from '../../hooks/usePeriodicFetch';
-import { fetchWhenValueWasReachedThisMonth, numberState, startOfMonth } from '../../lib/statistics';
+import { fetchEarlierMonthlyPeaks, fetchWhenValueWasReachedThisMonth, numberState, startOfMonth } from '../../lib/statistics';
 import type { HomeAssistant } from '../../types/hass';
 import { BottomSheet } from '../BottomSheet';
 
@@ -15,8 +15,8 @@ interface Props {
   onClose(): void;
 }
 
-/** When the peak was reached only changes with the peak itself; this is plenty. */
-const REFRESH_PEAK_MOMENT_EVERY_MILLISECONDS = 5 * 60_000;
+/** The earlier months don't change, and when the peak was reached only changes with the peak itself; this is plenty. */
+const REFRESH_EVERY_MILLISECONDS = 5 * 60_000;
 const QUARTER_HOUR = 15 * 60_000;
 const CHART_HEIGHT = 140;
 /** The earlier months' bars: their colour at 60% ("99" in hex); this month's is the full colour. */
@@ -25,7 +25,7 @@ const TEXT_COLOR = '#f5f4ef';
 const MUTED_TEXT_COLOR = '#a6a39b';
 const SHEET_COLOR = '#2b2b29';
 
-interface MonthlyPeak {
+interface MonthlyPeakInKilowatts {
   monthStart: number;
   kilowatts: number;
 }
@@ -37,25 +37,31 @@ interface MonthlyPeak {
  */
 export function CapacitySheet({ hass, onClose }: Props) {
   const peakThisMonthWatts = numberState(hass.states, ENERGY_QUARTER.monthPeak);
+  const earlierMonthlyPeaks = usePeriodicFetch(
+    () => fetchEarlierMonthlyPeaks(hass, ENERGY_QUARTER.monthPeakWithStatistics, ENERGY_QUARTER.monthsInAverage - 1),
+    ENERGY_QUARTER.monthPeakWithStatistics,
+    REFRESH_EVERY_MILLISECONDS,
+  );
   const peakReachedAt = usePeriodicFetch(
     () => fetchWhenValueWasReachedThisMonth(hass, ENERGY_QUARTER.monthPeak),
     `${ENERGY_QUARTER.monthPeak} ${peakThisMonthWatts}`,
-    REFRESH_PEAK_MOMENT_EVERY_MILLISECONDS,
+    REFRESH_EVERY_MILLISECONDS,
   );
   if (peakThisMonthWatts === undefined) return null;
 
-  const savedPeakWattsPerMonth = savedMonthlyPeaks(hass);
-  const earlierMonthlyPeaks: MonthlyPeak[] = Array.from(
+  const peakWattsPerMonthStart = new Map(
+    (earlierMonthlyPeaks ?? []).map((monthlyPeak) => [monthlyPeak.monthStart, monthlyPeak.peakWatts]),
+  );
+  const earlierMonthlyPeaksInKilowatts: MonthlyPeakInKilowatts[] = Array.from(
     { length: ENERGY_QUARTER.monthsInAverage - 1 },
     (_unused, monthNumber) => {
-      const monthStart = startOfMonth(ENERGY_QUARTER.monthsInAverage - 1 - monthNumber);
-      const savedPeakWatts = savedPeakWattsPerMonth[monthKey(monthStart)];
-      const peakWatts = savedPeakWatts ?? ENERGY_QUARTER.assumedPeakWattsForMissingMonth;
-      return { monthStart: monthStart.getTime(), kilowatts: peakWatts / 1000 };
+      const monthStart = startOfMonth(ENERGY_QUARTER.monthsInAverage - 1 - monthNumber).getTime();
+      const peakWatts = peakWattsPerMonthStart.get(monthStart) ?? ENERGY_QUARTER.assumedPeakWattsForMissingMonth;
+      return { monthStart, kilowatts: peakWatts / 1000 };
     },
   );
-  const thisMonthPeak: MonthlyPeak = { monthStart: startOfMonth(0).getTime(), kilowatts: peakThisMonthWatts / 1000 };
-  const monthlyPeaks = [...earlierMonthlyPeaks, thisMonthPeak];
+  const thisMonthPeak: MonthlyPeakInKilowatts = { monthStart: startOfMonth(0).getTime(), kilowatts: peakThisMonthWatts / 1000 };
+  const monthlyPeaks = [...earlierMonthlyPeaksInKilowatts, thisMonthPeak];
 
   const countedKilowatts = monthlyPeaks.map((monthlyPeak) => Math.max(ENERGY_QUARTER.minimumKilowatts, monthlyPeak.kilowatts));
   const averageKilowatts = countedKilowatts.reduce((sum, kilowatts) => sum + kilowatts, 0) / countedKilowatts.length;
@@ -63,19 +69,19 @@ export function CapacitySheet({ hass, onClose }: Props) {
   const costThisMonth = averageKilowatts * euroPerKilowattPerMonth;
 
   return (
-    <BottomSheet label="Capaciteitstarief" className="capacity-sheet" onClose={onClose}>
-      <h2 className="capacity-sheet__title">Capaciteitstarief</h2>
-      <p className="capacity-sheet__subtitle">Je hoogste kwartier per maand, het laatste jaar.</p>
-      <div className="capacity-sheet__figures">
+    <BottomSheet label="Capaciteitstarief" className="info-sheet" onClose={onClose}>
+      <h2 className="info-sheet__title">Capaciteitstarief</h2>
+      <p className="info-sheet__subtitle">Je hoogste kwartier per maand, het laatste jaar.</p>
+      <div className="info-sheet__figures">
         <Figure label={`Gemiddelde ${ENERGY_QUARTER.monthsInAverage} maanden`} value={twoDecimals(averageKilowatts)} unit="kW" />
         <Figure label="Je betaalt nu per maand" value={`≈ ${euros(costThisMonth)}`} />
       </div>
 
-      <h3 className="capacity-sheet__heading">Maandpieken</h3>
+      <h3 className="info-sheet__heading">Maandpieken</h3>
       <MonthlyPeaksChart monthlyPeaks={monthlyPeaks} averageKilowatts={averageKilowatts} />
 
-      <h3 className="capacity-sheet__heading">Deze maand</h3>
-      <div className="capacity-sheet__figures">
+      <h3 className="info-sheet__heading">Deze maand</h3>
+      <div className="info-sheet__figures">
         <Figure
           label="Piek tot nu"
           value={twoDecimals(thisMonthPeak.kilowatts)}
@@ -85,12 +91,12 @@ export function CapacitySheet({ hass, onClose }: Props) {
         <Figure label="Maand nog" value={String(daysLeftInMonth())} unit={daysLeftInMonth() === 1 ? 'dag' : 'dagen'} />
       </div>
 
-      <h3 className="capacity-sheet__heading">Wat kost deze maand?</h3>
-      <p className="capacity-sheet__intro">
+      <h3 className="info-sheet__heading">Wat kost deze maand?</h3>
+      <p className="info-sheet__intro">
         Elke maand telt je hoogste kwartier, minstens {twoDecimals(ENERGY_QUARTER.minimumKilowatts)} kW. Je betaalt op het
         gemiddelde van de laatste {ENERGY_QUARTER.monthsInAverage} maanden.
       </p>
-      <ul className="capacity-sheet__calculation">
+      <ul className="info-sheet__calculation">
         <li>
           Gemiddelde van {ENERGY_QUARTER.monthsInAverage} maandpieken
           <strong>{twoDecimals(averageKilowatts)} kW</strong>
@@ -99,7 +105,7 @@ export function CapacitySheet({ hass, onClose }: Props) {
           × tarief ({euros(ENERGY_QUARTER.euroPerKilowattPerYear)} per jaar ÷ 12)
           <strong>{euros(euroPerKilowattPerMonth)} per kW</strong>
         </li>
-        <li className="capacity-sheet__total">
+        <li className="info-sheet__total">
           Deze maand
           <strong>≈ {euros(costThisMonth)}</strong>
         </li>
@@ -110,13 +116,13 @@ export function CapacitySheet({ hass, onClose }: Props) {
 
 function Figure({ label, value, unit, detail }: { label: string; value: string; unit?: string; detail?: string }) {
   return (
-    <div className="capacity-figure">
-      <p className="capacity-figure__label">{label}</p>
-      <p className="capacity-figure__value">
+    <div className="info-figure">
+      <p className="info-figure__label">{label}</p>
+      <p className="info-figure__value">
         {value}
         {unit && <small>{unit}</small>}
       </p>
-      {detail && <p className="capacity-figure__detail">{detail}</p>}
+      {detail && <p className="info-figure__detail">{detail}</p>}
     </div>
   );
 }
@@ -126,7 +132,13 @@ function Figure({ label, value, unit, detail }: { label: string; value: string; 
  * this month's brightest, with the minimum of 2,50 kW as a line over a shaded
  * band and the average as a dashed line.
  */
-function MonthlyPeaksChart({ monthlyPeaks, averageKilowatts }: { monthlyPeaks: MonthlyPeak[]; averageKilowatts: number }) {
+function MonthlyPeaksChart({
+  monthlyPeaks,
+  averageKilowatts,
+}: {
+  monthlyPeaks: MonthlyPeakInKilowatts[];
+  averageKilowatts: number;
+}) {
   const lastMonthIndex = monthlyPeaks.length - 1;
   const barColors = monthlyPeaks.map((monthlyPeak, monthIndex) => {
     const isThisMonth = monthIndex === lastMonthIndex;
@@ -213,7 +225,7 @@ function MonthlyPeaksChart({ monthlyPeaks, averageKilowatts }: { monthlyPeaks: M
   };
 
   return (
-    <div className="capacity-sheet__chart" aria-hidden>
+    <div className="info-sheet__chart" aria-hidden>
       <Chart
         type="bar"
         height={CHART_HEIGHT}
@@ -229,29 +241,6 @@ function MonthlyPeaksChart({ monthlyPeaks, averageKilowatts }: { monthlyPeaks: M
     </div>
   );
 }
-
-/**
- * The peaks of the months before this one, in W by month ("2026-10"), as the
- * text helper "P1 maandpieken" keeps them, as JSON (docs/design/energie-capaciteit).
- * Empty while it doesn't exist or holds something else.
- */
-function savedMonthlyPeaks(hass: HomeAssistant): Record<string, number | undefined> {
-  const peaksText = hass.states[ENERGY_QUARTER.monthlyPeaks]?.state ?? '';
-  let peaksFromText: unknown;
-  try {
-    peaksFromText = JSON.parse(peaksText);
-  } catch {
-    return {};
-  }
-  const isPeaksObject = typeof peaksFromText === 'object' && peaksFromText !== null;
-  if (!isPeaksObject) return {};
-
-  const numberPeaks = Object.entries(peaksFromText as Object).map(([month, watts]) => [month, Number(watts)] as const);
-  return Object.fromEntries(numberPeaks.filter(([_month, watts]) => !Number.isNaN(watts)));
-}
-
-/** "2026-11", the way the automation names a month. */
-const monthKey = (monthStart: Date) => `${monthStart.getFullYear()}-${String(monthStart.getMonth() + 1).padStart(2, '0')}`;
 
 /** The quarter-hour bar's colour band a peak falls in: green up to 3 kW, orange up to 5, then red. */
 function colorFor(kilowatts: number): string {

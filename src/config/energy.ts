@@ -36,9 +36,12 @@ export const ENERGY_QUARTER = {
   marksAtKilowatts: [4, 6],
   /** The sheet (docs/design/energie-capaciteit): the bill takes the average of this many monthly peaks. */
   monthsInAverage: 12,
-  /** The text helper that keeps the earlier months' peaks, as JSON (filled by an automation in HA). */
-  monthlyPeaks: Entity.ELECTRICITY_MONTHLY_PEAKS,
-  /** A month the text helper doesn't have (yet), in W. */
+  /**
+   * A copy of `monthPeak` with a state class (a template helper in HA), so HA
+   * keeps its statistics forever: the earlier months' peaks come from it.
+   */
+  monthPeakWithStatistics: Entity.ELECTRICITY_PEAK_DEMAND_THIS_MONTH_WITH_STATISTICS,
+  /** A month without statistics (e.g. before the copy existed), in W. */
   assumedPeakWattsForMissingMonth: 3500,
   /** Every monthly peak counts as at least this much. */
   minimumKilowatts: 2.5,
@@ -59,6 +62,8 @@ export const ENERGY_TODAY = {
   solarEarlierDaysColor: '#a8902f',
   /** The solar that went back to the grid, in Zon vandaag's split: red, because it's worth little. */
   solarFedBackColor: '#e05252',
+  /** "Huis vandaag" (docs/design/energie-huis): a neutral light colour for its icon, the bars are net (pink) and zon (yellow). */
+  houseColor: '#d8d2c4',
   /** The chart shows this many days before today, plus today; the dashed line is their average. */
   previousDays: 13,
   /**
@@ -72,8 +77,8 @@ export const ENERGY_TODAY = {
 /** The "Gas" chip on the Energie page (docs/design/energie-gas): the gas meter's daily sensor, in m³. */
 export const ENERGY_GAS = {
   gasToday: Entity.GAS_CONSUMPTION_TODAY,
-  /** Light blue, like a gas flame; Thuis' gas tile keeps its own colour for now. */
-  color: '#5cb8f2',
+  /** Purple, like Thuis' gas tile (the owner's choice). */
+  color: UTILITY_COLORS.gas,
   /** The chart shows this many days before today, plus today. */
   previousDays: 13,
   /**
@@ -82,23 +87,4 @@ export const ENERGY_GAS = {
    * the bill.
    */
   euroPerCubicMetre: 1.3,
-};
-
-/** The "Water" chip on the Energie page (docs/design/energie-water): the water meter. */
-export const ENERGY_WATER = {
-  /** The flow right now, in l/min. */
-  usageNow: Entity.WATER_USAGE,
-  /** Since midnight, in m³; also the source of the 5-minute bars (its change per 5 minutes). */
-  consumptionToday: Entity.WATER_CONSUMPTION_TODAY,
-  color: UTILITY_COLORS.water,
-  /** The bars below the number: the last 2 hours. */
-  fiveMinuteBars: 24,
-  /** The chart shows this many days before today, plus today. */
-  previousDays: 13,
-  /**
-   * € per m³, for "≈ € 0,60": an estimate on the high side (Flemish water,
-   * all-in with the sanitation charges) until it's replaced by the price on
-   * the bill.
-   */
-  euroPerCubicMetre: 5.9,
 };

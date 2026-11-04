@@ -246,7 +246,7 @@ function savedMonthlyPeaks(hass: HomeAssistant): Record<string, number | undefin
   const isPeaksObject = typeof peaksFromText === 'object' && peaksFromText !== null;
   if (!isPeaksObject) return {};
 
-  const numberPeaks = Object.entries(peaksFromText).map(([month, watts]) => [month, Number(watts)] as const);
+  const numberPeaks = Object.entries(peaksFromText as Object).map(([month, watts]) => [month, Number(watts)] as const);
   return Object.fromEntries(numberPeaks.filter(([_month, watts]) => !Number.isNaN(watts)));
 }
 

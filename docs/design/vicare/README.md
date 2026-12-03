@@ -12,7 +12,7 @@ The hot water's one-time charge stays off (owner): pressing it only makes sense 
 
 **Navigation (owner, 3 December):** a category page "Verwarming" with a flame icon, to the left of Energie in the bottom bar; with two categories, option C of [nav-categories](../nav-categories/README.md) (the categories in their own outlined group).
 
-**Entities:** `binary_sensor.vscotho1_200_11_burner` and `sensor.vscotho1_200_11_burner_modulation` (confirmed by the owner).
+**Entities:** `binary_sensor.vscotho1_200_11_burner` and `sensor.vscotho1_200_11_burner_modulation` (confirmed by the owner). Programme temperatures: Home `number.vscotho1_200_11_normal_temperature`, Sleep `number.vscotho1_200_11_reduced_temperature`, Comfort `number.vscotho1_200_11_comfort_temperature`; Eco has none, it's 3° below Home.
 
 ## Round 4 (owner, 3 December): round 2's programmes, no water temperatures
 

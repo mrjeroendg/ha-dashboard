@@ -68,3 +68,5 @@ The owner leans to **G1**. When a device's chips don't fit next to its name (W1�
 - **W1 · A second line:** all chips move to a line under the name, lined up with it; that row gets taller.
 - **W2 · The worst, then "+1":** as many as fit, red before orange, the rest as "+1".
 - **W3 · Icons only:** the chips drop their word and keep their icon; numbers like 8% stay.
+
+**Chosen (3 December): G1, with the chips always on a second line** under the name, lined up with it, also for a single chip or a device in order ("Dicht", "Ok"): [`devices-mockup.png`](./devices-mockup.png) ([`devices-mockup.html`](./devices-mockup.html)). Not built yet: it needs each device's entities grouped in the room config (its state, battery, tamper; availability from the entities themselves).

@@ -7,6 +7,8 @@ interface Props {
 
 /** How far the pin's tip travels from "dicht" to "open", in the drawing's units. */
 const PIN_TRAVEL = 160;
+/** Long enough that, fully open, the rod's far end is still just inside the sleeve. */
+const ROD_LENGTH = PIN_TRAVEL + 30;
 const SCALE_MARKS = [0, 25, 50, 75, 100];
 
 /**
@@ -30,19 +32,22 @@ export function PinTile({ openingPercentage }: Props) {
       </p>
       <svg className="pin-tile__drawing" viewBox="0 0 330 64" aria-hidden>
         <defs>
-          {/* The rod is long enough to always run back into the sleeve; this keeps it from poking out behind it. */}
+          {/* Keeps the rod's far end from poking out behind the sleeve's left edge. */}
           <clipPath id="pin-tile-rod-area">
-            <rect x="40" y="0" width="290" height="64" />
+            <rect x="16" y="0" width="314" height="64" />
           </clipPath>
         </defs>
+        {/* The sleeve, with the channel the pin runs in: the water's way through the valve. */}
+        <rect className="pin-tile__sleeve" x="8" y="10" width="110" height="34" rx="8" />
+        <rect className="pin-tile__channel" x="14" y="19" width="104" height="16" rx="4" />
         <g clipPath="url(#pin-tile-rod-area)">
           <g className="pin-tile__pin" style={pinShift}>
-            <rect className="pin-tile__rod" x={138 - PIN_TRAVEL - 60} y="21" width={PIN_TRAVEL + 60} height="12" rx="3" />
+            <rect className="pin-tile__rod" x={138 - ROD_LENGTH} y="21" width={ROD_LENGTH} height="12" rx="3" />
             <rect className="pin-tile__tip" x="137" y="16" width="8" height="22" rx="3" />
           </g>
         </g>
-        {/* The sleeve over the rod's inner end, drawn after it. */}
-        <rect className="pin-tile__sleeve" x="8" y="10" width="110" height="34" rx="8" />
+        {/* The sleeve's wall over the rod's inner part, see-through: the rod shows inside it. */}
+        <rect className="pin-tile__sleeve-wall" x="8" y="10" width="110" height="34" rx="8" />
         {SCALE_MARKS.map((mark) => {
           const markX = 141 + (mark / 100) * PIN_TRAVEL;
           const isLongMark = mark % 50 === 0;

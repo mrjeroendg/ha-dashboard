@@ -597,6 +597,8 @@ button.quick-card:active { transform: scale(0.97); }
 .pin-tile__head small { margin-left: 2px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
 .pin-tile__drawing { display: block; width: 100%; margin-top: 8px; }
 .pin-tile__sleeve { fill: #45443f; }
+.pin-tile__channel { fill: #2f2e2b; }
+.pin-tile__sleeve-wall { fill: #45443f; opacity: 0.45; }
 .pin-tile__rod { fill: #6c6a64; }
 .pin-tile__tip { fill: var(--accent); }
 .pin-tile__pin { transform: translateX(var(--pin-shift)); transition: transform 600ms ease; }

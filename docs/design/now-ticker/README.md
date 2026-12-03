@@ -64,4 +64,4 @@ Built (dev mode, mock data: one birthday, two birthdays, "Nu"):
 
 ## Adding something that's happening now
 
-`NOW` is gone (3 December). The boiler is `BOILER` in `src/config/status.ts`: its entity, icon, colour, name ("Ketel") and the Dutch name per `preset_mode` (home → Normaal, eco → Eco, sleep → Nacht, comfort → Comfort). It's always in the band, first.
+`NOW` is gone (3 December). The boiler is `BOILER` in `src/config/status.ts`: its entity, icon, colour, name ("Ketel") and the Dutch name per `preset_mode` (home → Home, eco → Eco, sleep → Sleep, comfort → Comfort: HA's own preset names, owner's choice). It's always in the band, first.

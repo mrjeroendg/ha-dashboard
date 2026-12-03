@@ -54,3 +54,11 @@ safety: [
 - Grouping doors and windows into one row: a room usually has only 1–2.
 - Subtitles in rows ("Open sinds 14:02", "Vervang de batterij", "Batterij 100%").
 - Locks and windows: left out for now.
+
+## Next: one row per device, with all its signals (options, not chosen)
+
+A door or window sensor can be open, low on battery, offline and tampered with at once. Options for showing them together, per device (3 December): [`devices-options.png`](./devices-options.png) ([`devices-options.html`](./devices-options.html)).
+
+- **G1 · Labels on the right:** a label per signal that needs attention ("Open", "18%" with a battery, "Offline", "Gesaboteerd"); a device in order shows one grey word.
+- **G2 · A second line:** the worst in one word on the right; all signals under the name ("Open · batterij 18%"), what needs attention in colour.
+- **G3 · Icons per signal:** a fixed row of icons per device (open, battery, tamper), grey when fine, red or orange when not; the worst in one word under the name.

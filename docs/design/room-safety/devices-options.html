@@ -1,0 +1,64 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Veiligheid per toestel</title><style>
+body{margin:0;padding:32px;background:#e9e6dd;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:repeat(3,390px);gap:28px}
+.cap{min-height:118px;font-size:15px;font-weight:600;color:#3d3c38;margin:0 0 10px}.cap small{display:block;font-weight:400;color:#73726c;margin-top:3px;line-height:1.35}
+.phone{--bg:#141413;--sheet:#2b2b29;--row:#323230;--text:#f5f4ef;--muted:#a6a39b;--border:rgba(245,244,239,.08);--red:#e5534b;--orange:#e8913a;--green:#199e70;
+width:390px;border-radius:44px 44px 0 0;overflow:hidden;background:var(--bg);color:var(--text);padding-top:40px}
+.sheet{border-radius:28px 28px 0 0;background:var(--sheet);padding:10px 16px 30px}
+.grab{width:36px;height:5px;border-radius:3px;background:rgba(245,244,239,.22);margin:0 auto 14px}
+h2{margin:0 4px;font-family:ui-serif,Georgia,serif;font-weight:400;font-size:24px}
+.sub{display:flex;align-items:center;gap:6px;margin:4px 4px 0;font-size:13px;color:var(--muted)}.dot{width:6px;height:6px;border-radius:50%;flex:none}
+.sec{margin:18px 4px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--row);margin-bottom:6px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.name{flex:1;min-width:0;font-size:15px}.name small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.name small b{font-weight:500}
+.r{color:var(--red)}.o{color:var(--orange)}.m{color:var(--muted)}
+.labels{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.label{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:12px;background:rgba(245,244,239,.06);color:var(--muted)}
+.label svg{width:13px;height:13px}
+.label.r{background:rgba(229,83,75,.16);color:#f08a84}.label.o{background:rgba(232,145,58,.16);color:#f0aa63}
+.state{font-size:13px;display:flex;align-items:center;gap:6px}
+.badges{display:flex;gap:4px}.badge{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(245,244,239,.05);color:var(--muted)}
+.badge svg{width:15px;height:15px}.badge.r{background:rgba(229,83,75,.18);color:#f08a84}.badge.o{background:rgba(232,145,58,.18);color:#f0aa63}
+.devicon{position:relative}.devicon i{position:absolute;right:-5px;top:-5px;width:9px;height:9px;border-radius:50%;border:2px solid var(--row)}
+</style></head><body></body><script>
+const svg=(inner)=>`<svg viewBox="0 0 24 24">${inner}</svg>`;
+const I={door:svg('<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12h.01"/>'),window:svg('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>'),smoke:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'),garage:svg('<path d="M3 21V9l9-6 9 6v12M7 21v-8h10v8M7 17h10"/>'),
+battery:svg('<path d="M5 7h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM21 11v2"/>'),offline:svg('<path d="M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.7M5 12.5a10 10 0 0 1 3.4-2M19 12.5a10 10 0 0 0-4-2.3M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/>'),tamper:svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/>'),open:svg('<path d="M5 21V4a1 1 0 0 1 1-1h9v18M3 21h18M15 3l5 2v16"/>')};
+const header=`<div class="grab"></div><h2>Veiligheid</h2><div class="sub"><span class="dot" style="background:#e5534b"></span>Living · 3 vragen aandacht</div>`;
+// G1: labels on the right
+const g1row=(icon,name,labels)=>`<div class="row"><span class="m">${icon}</span><span class="name">${name}</span><span class="labels">${labels}</span></div>`;
+const L=(cls,icon,text)=>`<span class="label ${cls}">${icon||''}${text}</span>`;
+const G1=`<div class="sheet">${header}<div class="sec">Aandacht</div>
+${g1row(I.door,'Voordeur',L('r','', 'Open')+L('o',I.battery,'18%'))}
+${g1row(I.door,'Achterdeur',L('r',I.offline,'Offline'))}
+${g1row(I.garage,'Garagepoort',L('r',I.tamper,'Gesaboteerd'))}
+<div class="sec">In orde</div>
+${g1row(I.window,'Schuifraam',L('','', 'Dicht'))}
+${g1row(I.smoke,'Rookmelder',L('','', 'Ok'))}</div>`;
+// G2: second line
+const g2row=(icon,name,line,dot,right)=>`<div class="row"><span class="m">${icon}</span><span class="name">${name}<small>${line}</small></span><span class="state">${dot?`<span class="dot" style="background:${dot}"></span>`:''}${right}</span></div>`;
+const G2=`<div class="sheet">${header}<div class="sec">Aandacht</div>
+${g2row(I.door,'Voordeur','<b class="r">Open</b> · <b class="o">batterij 18%</b>','#e5534b','<span class="r">Open</span>')}
+${g2row(I.door,'Achterdeur','<b class="r">Offline sinds 14:02</b>','#e5534b','<span class="r">Offline</span>')}
+${g2row(I.garage,'Garagepoort','Dicht · <b class="r">gesaboteerd</b>','#e5534b','<span class="r">Sabotage</span>')}
+<div class="sec">In orde</div>
+${g2row(I.window,'Schuifraam','Dicht · batterij 86%','', '<span class="m">Dicht</span>')}
+${g2row(I.smoke,'Rookmelder','Batterij 92%','', '<span class="m">Ok</span>')}</div>`;
+// G3: icon badges, state word in grey
+const B=(cls,icon)=>`<span class="badge ${cls}">${icon}</span>`;
+const g3row=(icon,name,state,badges)=>`<div class="row"><span class="m">${icon}</span><span class="name">${name}<small>${state}</small></span><span class="badges">${badges}</span></div>`;
+const G3=`<div class="sheet">${header}<div class="sec">Aandacht</div>
+${g3row(I.door,'Voordeur','<b class="r">Open</b>',B('r',I.open)+B('o',I.battery)+B('',I.tamper))}
+${g3row(I.door,'Achterdeur','<b class="r">Offline</b>',B('r',I.offline))}
+${g3row(I.garage,'Garagepoort','<b class="r">Gesaboteerd</b>',B('',I.open)+B('',I.battery)+B('r',I.tamper))}
+<div class="sec">In orde</div>
+${g3row(I.window,'Schuifraam','Dicht',B('',I.open)+B('',I.battery)+B('',I.tamper))}
+${g3row(I.smoke,'Rookmelder','Ok',B('',I.smoke)+B('',I.battery))}</div>`;
+const S=[
+ ['G1 · Labels rechts','Per toestel één rij; rechts een label per signaal dat aandacht vraagt ("Open", "🔋 18%", "Offline", "Gesaboteerd"), in rood of oranje. Een toestel in orde toont één grijs woord ("Dicht", "Ok").',G1],
+ ['G2 · Een tweede regel','Rechts het ergste in één woord, met een punt. Onder de naam alle signalen op een rij: "Open · batterij 18%", met wat aandacht vraagt in kleur. Ook in orde zie je de batterij.',G2],
+ ['G3 · Icoontjes per signaal','Rechts een vast rijtje icoontjes per toestel (open, batterij, sabotage), grijs als het in orde is, rood of oranje als het aandacht vraagt. Onder de naam het ergste in één woord.',G3],
+];
+document.body.innerHTML=S.map(([t,sub,h])=>`<div><p class="cap">${t}<small>${sub}</small></p><div class="phone">${h}</div></div>`).join('');
+</script></html>

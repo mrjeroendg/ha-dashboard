@@ -19,6 +19,6 @@ export interface Category {
 }
 
 export const CATEGORIES: Category[] = [
-  { id: 'verwarming', name: 'Verwarming', icon: 'flame', label: 'Viessmann' },
+  { id: 'verwarming', name: 'Warmte', icon: 'flame', label: 'Viessmann' },
   { id: 'energie', name: 'Energie', icon: 'bolt' },
 ];

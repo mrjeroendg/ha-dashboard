@@ -4,6 +4,8 @@ A page for everything useful the ViCare integration gives for the boiler (`clima
 
 ## Built (3 December)
 
+Named **Warmte** (owner, 3 December), shorter than Verwarming in the bar and also the page's title.
+
 The Verwarming category page, left of Energie in the bottom bar, scrolled off to the left on Thuis (flame icon; "Viessmann" above the name). Code: `src/config/heating.ts` (thermostat, burner, programmes with their description and where their temperature comes from), `src/components/heating/HeatingPage.tsx`, `.heating-*` in `src/styles.css`. `TemperatureStepper` got `isDisabled`. Choosing a programme sends `climate.set_preset_mode`; − / + send `number.set_value` to the active programme's number entity. As built (dev mode, Home, then Eco after one + on Home):
 
 ![Built](./built.png)

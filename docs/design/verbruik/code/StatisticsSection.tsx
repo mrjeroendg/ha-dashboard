@@ -1,3 +1,5 @@
+// Archived from src/components/StatisticsSection.tsx when Verbruik was removed from Thuis (3 December); not compiled.
+// Imports point at src/ as it was: ../config/statistics is ./statistics-config.ts here, and the fetches are in ./statistics-fetch.ts.
 import type { CSSProperties } from 'react';
 import Chart from 'react-apexcharts/core';
 // Only the area chart: the full ApexCharts would add ~0.5 MB to the bundle.

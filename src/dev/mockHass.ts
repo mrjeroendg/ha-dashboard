@@ -67,7 +67,7 @@ function baseStates(): HassEntities {
     entity('scene.pre_sleep', '2026-10-24T19:12:03+00:00', { friendly_name: 'Pré slaapje' }),
     entity('script.garage_door_impuls', 'off', { friendly_name: 'Garage door impuls' }),
     entity('scene.living_mood_lighting', 'unknown', { friendly_name: 'Sfeer' }),
-    // Verbruik (docs/design/verbruik); the IDs are the real ones from src/config/statistics.ts.
+    // Energy; the IDs are the real ones from src/config/entities.ts.
     entity('sensor.p1_meter_power', '196', { unit_of_measurement: 'W', device_class: 'power', state_class: 'measurement' }),
     entity('sensor.p1_meter_average_demand', '4600', { unit_of_measurement: 'W', device_class: 'power' }),
     entity('sensor.p1_meter_peak_demand_current_month', '3600', { unit_of_measurement: 'W', device_class: 'power' }),

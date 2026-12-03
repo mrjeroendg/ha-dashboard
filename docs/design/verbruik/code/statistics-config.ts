@@ -1,3 +1,4 @@
+// Archived from src/config/statistics.ts when Verbruik was removed from Thuis (3 December); not compiled.
 import type { IconName } from '../components/Icon';
 import { Entity } from './entities';
 

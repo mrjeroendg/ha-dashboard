@@ -4,7 +4,7 @@ Ideas that are agreed on but not built yet. Each one still needs an approved des
 
 ## Solar surplus hint on the power card
 
-While the house feeds back more than 1.5 kW for at least 15 minutes, the Verbruik power card shows a short hint that it's a good moment for the washing machine or dishwasher.
+While the house feeds back more than 1.5 kW for at least 15 minutes, a short hint shows (it was meant for the Verbruik power card, which is gone; the Energie page's Nu card is the likely place) that it's a good moment for the washing machine or dishwasher.
 
 **In Home Assistant** (the logic lives there, so automations and notifications can use it too): a template binary sensor, no automation needed.
 
@@ -20,7 +20,7 @@ template:
         delay_off: "00:05:00"
 ```
 
-**In the dashboard:** while `binary_sensor.zonne_overschot` is on, a hint on the power card (`src/config/statistics.ts`, `StatisticsSection`). Design to do: where the hint goes and what it says, within the card's fixed 59px.
+**In the dashboard:** while `binary_sensor.zonne_overschot` is on, a hint, probably on the Energie page's Nu card (the Verbruik power card it was meant for was removed 3 December). Design to do: where the hint goes and what it says.
 
 ## Jaqueline as a warning
 

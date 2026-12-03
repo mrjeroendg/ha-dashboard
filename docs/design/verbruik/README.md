@@ -1,12 +1,14 @@
 # Verbruik: energy and water on Thuis
 
+> **Removed from Thuis (3 December)** at the owner's request, with everything only it used. The design stays here, and so does the code, for the mini charts later on: [`code/`](./code/) holds `StatisticsSection.tsx` (the live card, the tiles and the ApexCharts sparkline: `react-apexcharts/core` with only `apexcharts/area`, no axes or tooltips, the gradient fill with its square-root opacity fix), its config (`statistics-config.ts`), its CSS (`statistics.css`) and the two HA statistics fetches (`statistics-fetch.ts`). It isn't compiled; to bring it back, move the files into `src/` and restore the imports. The colours (`UTILITY_COLORS`) moved to `src/config/energy.ts`.
+
 > **Water is gone** (4 November): the water meter was removed, and with it the Water tile on Thuis.
 
 The approved [Nutsvoorzieningen](../nutsvoorzieningen/README.md) design, adjusted to the owner's current HA section. Dark mode only. Read-only: nothing is tappable.
 
 > ✅ **Approved.** Don't change layout, colours, proportions or content without asking first.
 >
-> Code: the sections in `src/config/statistics.ts`, `StatisticsSection` in `src/components/StatisticsSection.tsx`, the HA statistics in `src/lib/statistics.ts`.
+> Code (archived): [`code/`](./code/).
 
 ![Design](./mockup.png)
 

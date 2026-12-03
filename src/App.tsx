@@ -8,9 +8,7 @@ import { MediaShortcuts } from './components/media/MediaShortcuts';
 import { MiniPlayer } from './components/media/MiniPlayer';
 import { QuickActions } from './components/QuickActions';
 import { RoomView } from './components/RoomView';
-import { StatisticsSection } from './components/StatisticsSection';
 import { CATEGORIES } from './config/categories';
-import { STATISTICS } from './config/statistics';
 import { ROOMS } from './config/rooms';
 import { useDock } from './hooks/useDock';
 import { useHiddenPageScrollbar } from './hooks/useHiddenPageScrollbar';
@@ -80,7 +78,6 @@ export function App({ hass, config }: Props) {
               {hass && <Attention hass={hass} />}
               {hass && <QuickActions hass={hass} />}
               {hass && <Cameras hass={hass} />}
-              {hass && STATISTICS.map((section) => <StatisticsSection key={section.title} hass={hass} section={section} />)}
             </>
           )}
         </div>

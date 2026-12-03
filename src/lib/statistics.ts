@@ -1,9 +1,6 @@
 import type { HassEntities } from 'home-assistant-js-websocket';
 import type { HomeAssistant } from '../types/hass';
 
-/** The line in each tile: the days before today (docs/design/verbruik); today comes from the state. */
-export const PREVIOUS_DAYS_IN_LINE = 6;
-
 interface StatisticsRow {
   start: number | string;
   change?: number | null;
@@ -30,33 +27,6 @@ function midnight(daysAgo: number) {
   return day;
 }
 
-/**
- * How much each daily sensor counted per day, for the `numberOfDays` days
- * before today, oldest first. HA's `change` handles the reset at midnight. A
- * day without statistics is simply missing.
- */
-export async function fetchDailyTotals(
-  hass: HomeAssistant,
-  entityIds: string[],
-  numberOfDays = PREVIOUS_DAYS_IN_LINE,
-): Promise<Record<string, number[]>> {
-  const statisticsPerEntity = await hass.callWS<Record<string, StatisticsRow[]> | undefined>({
-    type: 'recorder/statistics_during_period',
-    start_time: midnight(numberOfDays).toISOString(),
-    end_time: midnight(0).toISOString(),
-    statistic_ids: entityIds,
-    period: 'day',
-    types: ['change'],
-  });
-
-  return Object.fromEntries(
-    entityIds.map((entityId) => {
-      const dailyRows = (statisticsPerEntity?.[entityId] ?? []).filter(isBeforeToday);
-      return [entityId, dailyRows.map((dailyRow) => dailyRow.change).filter(isNumber)];
-    }),
-  );
-}
-
 export interface DailyTotal {
   /** Local midnight of the day, in ms. */
   dayStart: number;
@@ -64,8 +34,8 @@ export interface DailyTotal {
 }
 
 /**
- * Like `fetchDailyTotals`, but each total with the day it belongs to, for a
- * chart that labels its days (docs/design/day-tile). Oldest first; a day
+ * How much each daily sensor counted per day, with the day it belongs to, for a
+ * chart that labels its days (HA's `change` handles the reset at midnight) (docs/design/day-tile). Oldest first; a day
  * without statistics is missing.
  */
 export async function fetchDailyTotalsWithDays(
@@ -94,18 +64,6 @@ export async function fetchDailyTotalsWithDays(
       return [entityId, dailyTotals];
     }),
   );
-}
-
-/** The highest power since midnight, from HA's statistics; undefined when HA has none yet. */
-export async function fetchPeakToday(hass: HomeAssistant, powerEntityId: string): Promise<number | undefined> {
-  const statisticToday = await hass.callWS<{ max?: number | null } | undefined>({
-    type: 'recorder/statistic_during_period',
-    statistic_id: powerEntityId,
-    calendar: { period: 'day' },
-    types: ['max'],
-  });
-
-  return isNumber(statisticToday?.max) ? statisticToday.max : undefined;
 }
 
 const FIVE_MINUTES = 5 * 60_000;

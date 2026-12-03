@@ -374,14 +374,14 @@ function RadiatorRow({ hass, thermostat, name, icon, setpoint }: RadiatorRowProp
 }
 
 /**
- * "Verwarmt naar 21° · klep 64%" while `hvac_action` is heating, "In rust · 21°"
- * otherwise; without a valve sensor, without "klep".
+ * "Verwarmt naar 21° · pin 64%" while `hvac_action` is heating, "In rust · 21°"
+ * otherwise; without a valve sensor, without "pin".
  */
 function radiatorDetail(thermostat: HassEntity, valveOpeningEntity: HassEntity | undefined): string {
   const setpoint = Number.parseFloat(String(thermostat.attributes.temperature ?? ''));
   const setpointText = Number.isNaN(setpoint) ? undefined : `${readableTemperature(setpoint)}°`;
   const valveOpening = Number.parseFloat(valveOpeningEntity?.state ?? '');
-  const valveText = Number.isNaN(valveOpening) ? undefined : `klep ${Math.round(valveOpening)}%`;
+  const valveText = Number.isNaN(valveOpening) ? undefined : `pin ${Math.round(valveOpening)}%`;
   const isHeating = thermostat.attributes.hvac_action === 'heating';
 
   if (isHeating) return [setpointText ? `Verwarmt naar ${setpointText}` : 'Verwarmt', valveText].filter(Boolean).join(' · ');

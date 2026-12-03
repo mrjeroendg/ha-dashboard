@@ -26,7 +26,7 @@ export interface SetpointConfig {
   min: number;
   max: number;
   step: number;
-  /** How far the valve is open (%), on the row's second line: "Verwarmt naar 21° · klep 64%". */
+  /** How far the valve is open (%), on the row's second line: "Verwarmt naar 21° · pin 64%". */
   valveOpening?: Entity;
 }
 

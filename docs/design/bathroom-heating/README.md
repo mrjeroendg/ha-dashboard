@@ -36,7 +36,7 @@ The room header, like the other rooms: the wall thermometer's temperature large,
 
 ## 3. Heating or idle, and the valve
 
-**For now on the row's second line,** like a light's "Aan · 80%" (owner, 3 December): **"Verwarmt naar 21° · klep 64%"** while `hvac_action` is `heating`, **"In rust · 21°"** otherwise; without the valve sensor (`setpoint.valveOpening`), without "klep". A final design comes later and should also cover the aircos, which can cool. The first options (A: a line with a flame, B: the icon lights up, C: a ring around the icon), none chosen: [`status-options.png`](./status-options.png) ([`status-options.html`](./status-options.html)).
+**For now on the row's second line,** like a light's "Aan · 80%" (owner, 3 December): **"Verwarmt naar 21° · pin 64%"** while `hvac_action` is `heating`, **"In rust · 21°"** otherwise ("pin", the valve's pin, was "klep" until the owner preferred "pin"); without the valve sensor (`setpoint.valveOpening`), without "pin". A final design comes later and should also cover the aircos, which can cool. The first options (A: a line with a flame, B: the icon lights up, C: a ring around the icon), none chosen: [`status-options.png`](./status-options.png) ([`status-options.html`](./status-options.html)).
 
 ## 4. The status line
 

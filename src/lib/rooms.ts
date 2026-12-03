@@ -545,20 +545,15 @@ export function roomSafety(room: ResolvedRoom, states: HassEntities, now: Date) 
 
 /** How long the room's thermometer may stay silent before it counts as offline. */
 const THERMOMETER_OFFLINE_AFTER_MILLISECONDS = 30 * 60_000;
-/** Further below the setpoint than this, the room is still warming up. */
-const WARMING_UP_MARGIN_DEGREES = 0.5;
-
 export interface HeatingStatus {
-  text: 'Sensor offline' | 'Aan het opwarmen' | 'Op temperatuur';
-  /** The dot: red for offline, the accent while warming up, green at temperature. */
-  level: 'offline' | 'warming-up' | 'at-temperature';
+  text: 'Sensor offline';
 }
 
 /**
- * The status line of a heated room (docs/design/bathroom-heating), in this
- * order: "Sensor offline" when the room's thermometer is unavailable or
- * silent for over 30 minutes, "Aan het opwarmen" when the room is more than
- * 0,5° below the radiator thermostat's setpoint, otherwise "Op temperatuur".
+ * A heated room's status line (docs/design/bathroom-heating): only "Sensor
+ * offline", when the room's thermometer is unavailable or has sent nothing for
+ * over 30 minutes; otherwise no line. ("Aan het opwarmen" and "Op
+ * temperatuur" were dropped: the owner sees that for himself.)
  */
 export function roomHeatingStatus(room: ResolvedRoom, states: HassEntities, now: Date): HeatingStatus | undefined {
   const thermostat = room.heating && states[room.heating.thermostat];
@@ -572,10 +567,6 @@ export function roomHeatingStatus(room: ResolvedRoom, states: HassEntities, now:
     .map((lastUpdated) => Date.parse(lastUpdated));
   const millisecondsSinceLastReport = now.getTime() - Math.max(0, ...lastReports);
   const isThermometerOffline = roomTemperature === undefined || millisecondsSinceLastReport > THERMOMETER_OFFLINE_AFTER_MILLISECONDS;
-  if (isThermometerOffline) return { text: 'Sensor offline', level: 'offline' };
 
-  const setpoint = Number.parseFloat(String(thermostat.attributes.temperature ?? ''));
-  const isWarmingUp = !Number.isNaN(setpoint) && roomTemperature < setpoint - WARMING_UP_MARGIN_DEGREES;
-
-  return isWarmingUp ? { text: 'Aan het opwarmen', level: 'warming-up' } : { text: 'Op temperatuur', level: 'at-temperature' };
+  return isThermometerOffline ? { text: 'Sensor offline' } : undefined;
 }

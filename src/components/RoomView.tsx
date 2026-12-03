@@ -48,7 +48,7 @@ export function RoomView({ room, hass }: Props) {
             )}
             {heatingStatus && (
               <p className="room-heating-status">
-                <span className={`safety-dot is-${heatingStatus.level}`} aria-hidden />
+                <span className="safety-dot is-offline" aria-hidden />
                 {heatingStatus.text}
               </p>
             )}

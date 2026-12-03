@@ -46,15 +46,11 @@ The room header, like the other rooms: the wall thermometer's temperature large,
 
 **For now on the row's second line,** like a light's "Aan · 80%" (owner, 3 December): **"Verwarmt naar 21° · pin 64%"** while `hvac_action` is `heating`, **"In rust · 21°"** otherwise ("pin", the valve's pin, was "klep" until the owner preferred "pin"); without the valve sensor (`setpoint.valveOpening`), without "pin". **In the sheet** without the setpoint, which is shown large there: "Verwarmt · pin 64%" or "In rust" (the owner: "verwarmt naar" is useless there). A final design comes later and should also cover the aircos, which can cool. The first options (A: a line with a flame, B: the icon lights up, C: a ring around the icon), none chosen: [`status-options.png`](./status-options.png) ([`status-options.html`](./status-options.html)).
 
-## 4. The status line
+## 4. The status line: only "Sensor offline"
 
-Under the room name, under "Alles in orde", the safety line's look (a dot and a word), but not a button:
+Under the room name, under "Alles in orde", the safety line's look (a red dot and the words), but not a button, and **only while the thermometer is unavailable or has sent nothing for over 30 minutes**. "Sent nothing" is the newest `last_updated` of its temperature and humidity: HA only updates it when a value changes, so a temperature alone that stays the same could look offline; the humidity changes more often. Checked again every minute.
 
-1. **Sensor offline** (red dot): the thermometer is unavailable, or has sent nothing for over 30 minutes. "Sent nothing" is the newest `last_updated` of its temperature and humidity: HA only updates it when a value changes, so a temperature alone that stays the same could look offline; the humidity changes more often.
-2. **Aan het opwarmen** (orange dot, the accent): more than 0,5° below the radiator's setpoint.
-3. **Op temperatuur** (green dot): otherwise.
-
-It's checked again every minute.
+"Aan het opwarmen" and "Op temperatuur" were built first and dropped (3 December): the owner sees that for himself.
 
 ## 5. Batteries in "Alles in orde"
 

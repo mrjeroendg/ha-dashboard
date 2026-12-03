@@ -1,5 +1,5 @@
 <!doctype html><html lang="nl"><head><meta charset="utf-8"><title>G1 altijd tweede regel</title><style>
-body{margin:0;padding:32px;background:#e9e6dd;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:repeat(2,390px);gap:28px}
+body{margin:0;padding:32px;background:#e9e6dd;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:repeat(1,390px);gap:28px}
 .cap{min-height:118px;font-size:15px;font-weight:600;color:#3d3c38;margin:0 0 10px}.cap small{display:block;font-weight:400;color:#73726c;margin-top:3px;line-height:1.35}
 .phone{--bg:#141413;--sheet:#2b2b29;--row:#323230;--text:#f5f4ef;--muted:#a6a39b;--border:rgba(245,244,239,.08);--red:#e5534b;--orange:#e8913a;--green:#199e70;
 width:390px;border-radius:44px 44px 0 0;overflow:hidden;background:var(--bg);color:var(--text);padding-top:40px}
@@ -70,19 +70,19 @@ const W2=`<div class="sheet">${head2}${g1row(I.window,'Schuifraam keuken',L('r',
 const W3=`<div class="sheet">${head2}${g1row(I.window,'Schuifraam keuken',`<span class="label r icononly">${I.open}</span><span class="label o">${I.battery}8%</span><span class="label r icononly">${I.tamper}</span>`)}${others}</div>`;
 const line=(icon,name,labels)=>`<div class="row wrap"><span class="m">${icon}</span><span class="name">${name}</span><span class="labels">${labels}</span></div>`;
 const sheet=(sub,body)=>`<div class="sheet"><div class="grab"></div><h2>Veiligheid</h2><div class="sub">${sub}</div>${body}</div>`;
+I.shield=svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>');
+I.online=svg('<path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/>');
+I.closed=svg('<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M15 12h.01"/>');
+const okChips={door:(battery)=>L('',I.closed,'Dicht')+L('',I.battery,battery)+L('',I.shield,'Niet gesaboteerd'),smoke:(battery)=>L('',I.smoke,'Geen rook')+L('',I.battery,battery)};
 const sheetWithAttention=sheet(`<span class="dot" style="background:#e5534b"></span>Keuken · 3 vragen aandacht`,`<div class="sec">Aandacht</div>
 ${line(I.window,'Schuifraam keuken',L('r','','Open')+L('o',I.battery,'8%')+L('r',I.tamper,'Gesaboteerd'))}
-${line(I.door,'Voordeur',L('r','','Open'))}
-${line(I.door,'Achterdeur',L('r',I.offline,'Offline'))}
+${line(I.door,'Voordeur',L('r','','Open')+L('',I.battery,'74%')+L('',I.shield,'Niet gesaboteerd'))}
+${line(I.door,'Achterdeur',L('r',I.offline,'Offline sinds 14:02'))}
 <div class="sec">In orde</div>
-${line(I.window,'Raam',L('','','Dicht'))}
-${line(I.smoke,'Rookmelder',L('','','Ok'))}`);
-const sheetAllFine=sheet(`<span class="dot" style="background:#199e70"></span>Bureau · alles in orde`,`<div class="sec">In orde</div>
-${line(I.window,'Raam',L('','','Dicht'))}
-${line(I.smoke,'Rookmelder',L('','','Ok'))}`);
+${line(I.window,'Raam',okChips.door('86%'))}
+${line(I.smoke,'Rookmelder',okChips.smoke('92%'))}`);
 const S=[
- ['G1 · De chips altijd op een tweede regel','Elke rij: het icoon en de naam, en daaronder de chips, uitgelijnd met de naam. Ook bij één chip ("Open") en bij een toestel in orde ("Dicht", "Ok"). Alle rijen even hoog bij één regel chips.',sheetWithAttention],
- ['Alles in orde','Hetzelfde, met alleen "In orde".',sheetAllFine],
+ ['In orde: elk signaal zichtbaar','Een toestel in orde toont al zijn signalen als grijze chips: "Dicht", de batterij ("86%"), "Niet gesaboteerd"; een rookmelder "Geen rook" en zijn batterij. Bij Aandacht hetzelfde, met wat aandacht vraagt in kleur (Voordeur: "Open" rood, de rest grijs). Offline: alleen "Offline sinds 14:02", want de andere signalen zijn dan onbekend.',sheetWithAttention],
 ];
 document.body.innerHTML=S.map(([t,sub,h])=>`<div><p class="cap">${t}<small>${sub}</small></p><div class="phone">${h}</div></div>`).join('');
 </script></html>

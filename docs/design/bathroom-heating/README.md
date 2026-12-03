@@ -48,6 +48,8 @@ The owner likes **R1, without the boiler note and without the temperature tile**
 - **P2 · The pin sideways:** the pin slides out of its sleeve over a scale from dicht to open; the orange tip is the pin's end.
 - **P3 · The opening from above:** the valve seat seen from above; the hole the water flows through grows with the pin.
 
+**Chosen (3 December): P2**, the pin sideways, in a tile "Pin 34%" under the setpoint (R1 without the temperature and the boiler note). Not built yet.
+
 ## 3. Heating or idle, and the valve
 
 **For now on the row's second line,** like a light's "Aan · 80%" (owner, 3 December): **"Verwarmt naar 21° · pin 64%"** while `hvac_action` is `heating`, **"In rust · 21°"** otherwise ("pin", the valve's pin, was "klep" until the owner preferred "pin"); without the valve sensor (`setpoint.valveOpening`), without "pin". **In the sheet** without the setpoint, which is shown large there: "Verwarmt · pin 64%" or "In rust" (the owner: "verwarmt naar" is useless there). A final design comes later and should also cover the aircos, which can cool. The first options (A: a line with a flame, B: the icon lights up, C: a ring around the icon), none chosen: [`status-options.png`](./status-options.png) ([`status-options.html`](./status-options.html)).

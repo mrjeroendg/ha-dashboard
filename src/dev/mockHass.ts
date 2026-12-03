@@ -88,6 +88,8 @@ function baseStates(): HassEntities {
     entity('sensor.jeroen_dg2_gmail_com_jaqueline_blade_runtime_since_reset', '47.9166666666667', { unit_of_measurement: 'h' }),
     entity('sensor.jeroen_dg2_gmail_com_jaqueline_distance_driven_total', '49.345', { unit_of_measurement: 'km' }),
     entity('select.jeroen_dg2_gmail_com_jaqueline_zone', 'unknown', { options: ['1', '2', '3'] }),
+    // The guest room's airco thermometer (MELCloud's room temperature sensor).
+    entity('sensor.guest_room_airco_room_temperature', '17.5', { unit_of_measurement: '°C', device_class: 'temperature' }),
     // A MELCloud airco (docs/design/airco-sheet); the ID is the real one from src/config/rooms.ts.
     entity('climate.bedroom_marielou_airco', 'heat', {
       friendly_name: 'Airco',

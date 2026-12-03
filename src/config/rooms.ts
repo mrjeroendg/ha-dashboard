@@ -196,6 +196,7 @@ export const ROOMS: RoomConfig[] = [
     id: 'gasten',
     name: "Gasten",
     icon: 'bed',
+    temperature: Entity.GUEST_ROOM_TEMPERATURE,
     safety: [
       {
         entity: Entity.GUEST_ROOM_SMOKE_DETECTOR, name: 'Rookmelder',

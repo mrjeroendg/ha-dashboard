@@ -75,6 +75,7 @@ export enum Entity {
 
   // Guest room
   GUEST_ROOM_AIRCO = 'climate.guest_room_airco',
+  GUEST_ROOM_TEMPERATURE = 'sensor.guest_room_airco_room_temperature',
   GUEST_ROOM_ROLLER_SHUTTER = 'cover.rts_16722417',
   GUEST_ROOM_ROLLER_SHUTTER_MY_POSITION = 'button.rts_16722417_my_position',
   GUEST_ROOM_SMOKE_DETECTOR = 'binary_sensor.0x0015bc003106405c_smoke',

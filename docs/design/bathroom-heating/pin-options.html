@@ -1,0 +1,51 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Pin</title><style>
+body{margin:0;padding:32px;background:#e9e6dd;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:repeat(3,390px);gap:28px}
+.cap{min-height:118px;font-size:15px;font-weight:600;color:#3d3c38;margin:0 0 10px}.cap small{display:block;font-weight:400;color:#73726c;margin-top:3px;line-height:1.35}
+.phone{--sheet:#2b2b29;--tile:#323230;--text:#f5f4ef;--muted:#a6a39b;--accent:#d97757;--soft:rgba(217,119,87,.18);width:390px;border-radius:44px 44px 0 0;overflow:hidden;background:#141413;color:var(--text);padding-top:40px}
+.sheet{border-radius:28px 28px 0 0;background:var(--sheet);padding:10px 20px 26px}
+.grab{width:36px;height:5px;border-radius:3px;background:rgba(245,244,239,.22);margin:0 auto 8px}
+.name{text-align:center;font-size:13px;color:var(--muted)}
+.target{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:14px}
+.step{width:52px;height:52px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-size:24px}
+.value{min-width:120px;text-align:center;font-family:ui-serif,Georgia,serif;font-size:60px;line-height:1}
+.now{text-align:center;font-size:13px;color:var(--muted);margin-top:6px}
+.pinbox{margin-top:18px;border-radius:16px;background:var(--tile);padding:12px 14px 14px}
+.pinhead{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)}.pinhead strong{font-size:22px;color:var(--text);font-weight:600}.pinhead strong small{font-size:12px;color:var(--muted);margin-left:2px;font-weight:500}
+.states{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mini{border-radius:14px;background:var(--tile);padding:8px 6px 6px;text-align:center;font-size:11px;color:var(--muted)}
+.lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+</style></head><body></body><script>
+const A='#d97757', MUTED='#a6a39b', METAL='#6c6a64', BODY='#45443f';
+// P1: the valve in cross-section, upright: the pin comes down from the actuator into the valve seat; the gap is where water flows.
+function valve(opening,w=150,h=150){const travel=24, seatY=96, pinBottom=seatY-2-travel*(opening/100), cx=w/2;
+ const thickness=2+opening/14;
+ const flow=opening>0?`<path d="M10 128 H ${cx-26} Q ${cx-20} 128 ${cx-14} ${seatY+4} L ${cx-6} ${(pinBottom+seatY)/2} M ${cx+6} ${(pinBottom+seatY)/2} L ${cx+14} ${seatY+4} Q ${cx+20} 128 ${cx+26} 128 H ${w-10}" fill="none" stroke="${A}" stroke-width="${thickness}" stroke-linecap="round" stroke-linejoin="round" opacity="${0.4+opening/170}"/>`:`<path d="M10 128 H ${cx-26}" fill="none" stroke="${A}" stroke-width="3" stroke-linecap="round" opacity=".35"/>`;
+ return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">
+  <rect x="${cx-24}" y="6" width="48" height="24" rx="6" fill="${BODY}"/>
+  <rect x="${cx-5}" y="30" width="10" height="${pinBottom-30}" rx="2" fill="${METAL}"/>
+  <rect x="${cx-14}" y="${pinBottom-7}" width="28" height="8" rx="3" fill="${opening>0?METAL:A}"/>
+  <path d="M6 112 H ${cx-30} L ${cx-18} ${seatY} M ${cx+18} ${seatY} L ${cx+30} 112 H ${w-6}" fill="none" stroke="${BODY}" stroke-width="4" stroke-linecap="round"/>
+  <path d="M6 142 H ${w-6}" stroke="${BODY}" stroke-width="4" stroke-linecap="round"/>
+  ${flow}
+ </svg>`;}
+// P2: the pin sideways, sliding out of its sleeve, with a scale: in (dicht) left, out (open) right.
+function slide(opening,w=330){const out=opening/100*160;
+ return `<svg viewBox="0 0 ${w} 70" width="100%" height="70">
+  <rect x="8" y="18" width="110" height="34" rx="8" fill="${BODY}"/>
+  <rect x="${118-40+out}" y="29" width="${60}" height="12" rx="3" fill="${METAL}"/>
+  <rect x="${118+20+out-1}" y="24" width="8" height="22" rx="3" fill="${A}"/>
+  ${[0,25,50,75,100].map(p=>`<line x1="${118+20+p/100*160+3}" x2="${118+20+p/100*160+3}" y1="56" y2="${p%50?60:63}" stroke="${MUTED}"/>`).join('')}
+ </svg><div class="lbl"><span style="margin-left:126px">dicht</span><span>open</span></div>`;}
+// P3: the valve seat from above as an opening iris: the gap grows with the pin coming out.
+function seat(opening,size=96){const r=size/2-6, inner=r*opening/100*0.85;
+ return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="${BODY}"/><circle cx="${size/2}" cy="${size/2}" r="${Math.max(inner,0.01)}" fill="${A}" opacity="${opening?0.9:0}"/><circle cx="${size/2}" cy="${size/2}" r="${r*0.85}" fill="none" stroke="${MUTED}" stroke-dasharray="2 3" opacity=".4"/></svg>`;}
+const header=`<div class="grab"></div><div class="name">Radiator</div><div class="target"><span class="step">−</span><span class="value">20°</span><span class="step">+</span></div><div class="now">Verwarmt</div>`;
+const box=(art)=>`<div class="pinbox"><div class="pinhead"><span>Pin</span><strong>34<small>%</small></strong></div>${art}</div>`;
+const minis=(f)=>`<div class="states">${[0,34,100].map(p=>`<div class="mini">${f(p)}${p===0?'dicht · 0%':p===100?'open · 100%':'34%'}</div>`).join('')}</div>`;
+const S=[
+ ['P1 · De klep in doorsnede','Rechtop, zoals de klep echt zit: de thermostaat bovenaan duwt de pin naar beneden in de klepzitting. Hoe verder de pin terugkomt, hoe groter de spleet en hoe dikker de stroom warm water (oranje) die erdoor loopt. Op 0% sluit de pin de zitting af (oranje kopje) en staat het water stil.',`<div class="sheet">${header}${box(valve(34,330,150))}${minis((p)=>valve(p,110,130))}</div>`],
+ ['P2 · De pin zijdelings','Liggend: de pin schuift uit zijn huls naar rechts, over een schaal van dicht (ingedrukt) tot open. Het oranje kopje is het puntje van de pin. Eenvoudig te lezen, minder "echt".',`<div class="sheet">${header}${box(slide(34))}${minis((p)=>slide(p).split('<div class="lbl">')[0])}</div>`],
+ ['P3 · De opening van bovenaf','De klepzitting van bovenaf: het gat waar het water door kan groeit met de pin, van een dichte schijf (0%) tot een groot oranje gat (100%). Het abstractst, maar het leest als "hoe ver open".',`<div class="sheet">${header}<div class="pinbox"><div class="pinhead"><span>Pin</span><strong>34<small>%</small></strong></div><div style="display:flex;justify-content:center;margin-top:8px">${seat(34,120)}</div></div>${minis((p)=>`<div style="display:flex;justify-content:center">${seat(p,64)}</div>`)}</div>`],
+];
+document.body.innerHTML=S.map(([t,sub,h])=>`<div><p class="cap">${t}<small>${sub}</small></p><div class="phone">${h}</div></div>`).join('');
+</script></html>

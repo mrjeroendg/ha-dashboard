@@ -42,6 +42,12 @@ The room header, like the other rooms: the wall thermometer's temperature large,
 - **R2 · Today as a line:** the bathroom's temperature today against the setpoint (dashed, with the automations' jumps), from HA's history; "nu 19,6°" on the line under the setpoint.
 - **R3 · R2 with quick picks:** three fixed temperatures to pick in one tap (e.g. Nacht 17°, Dag 20°, Douche 22°).
 
+The owner likes **R1, without the boiler note and without the temperature tile**: only how far the pin is open. Options for showing the pin itself, each at 0%, 34% and 100% (on a radiator valve the actuator pushes the pin in to close it: 0% is pushed in, 100% fully out): [`pin-options.png`](./pin-options.png) ([`pin-options.html`](./pin-options.html)).
+
+- **P1 · The valve in cross-section:** upright, as the valve really sits; the pin comes down from the thermostat into the valve seat, and warm water (orange) flows through the gap, thicker the further it's open. At 0% the pin closes the seat (orange tip).
+- **P2 · The pin sideways:** the pin slides out of its sleeve over a scale from dicht to open; the orange tip is the pin's end.
+- **P3 · The opening from above:** the valve seat seen from above; the hole the water flows through grows with the pin.
+
 ## 3. Heating or idle, and the valve
 
 **For now on the row's second line,** like a light's "Aan · 80%" (owner, 3 December): **"Verwarmt naar 21° · pin 64%"** while `hvac_action` is `heating`, **"In rust · 21°"** otherwise ("pin", the valve's pin, was "klep" until the owner preferred "pin"); without the valve sensor (`setpoint.valveOpening`), without "pin". **In the sheet** without the setpoint, which is shown large there: "Verwarmt · pin 64%" or "In rust" (the owner: "verwarmt naar" is useless there). A final design comes later and should also cover the aircos, which can cool. The first options (A: a line with a flame, B: the icon lights up, C: a ring around the icon), none chosen: [`status-options.png`](./status-options.png) ([`status-options.html`](./status-options.html)).

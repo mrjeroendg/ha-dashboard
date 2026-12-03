@@ -14,6 +14,8 @@ The hot water's one-time charge stays off (owner): pressing it only makes sense 
 
 **Entities:** `binary_sensor.vscotho1_200_11_burner` and `sensor.vscotho1_200_11_burner_modulation` (confirmed by the owner). Programme temperatures: Home `number.vscotho1_200_11_normal_temperature`, Sleep `number.vscotho1_200_11_reduced_temperature`, Comfort `number.vscotho1_200_11_comfort_temperature`; Eco has none, it's 3° below Home.
 
+**The thermostat (owner):** − / + change the active programme's temperature, through its number entity (Home: normal, Sleep: reduced, Comfort: comfort). In Eco, which has no temperature of its own, − / + are disabled and the setpoint shows Home minus 3°.
+
 ## Round 4 (owner, 3 December): round 2's programmes, no water temperatures
 
 ![Round 4](./mockup-4.png) ([`mockup-4.html`](./mockup-4.html))

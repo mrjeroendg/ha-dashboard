@@ -70,8 +70,7 @@
 .header__presence { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; font-size: 13px; font-weight: 500; line-height: 16px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text); }
 .header__person { display: inline-flex; align-items: center; gap: 6px; }
 /* 16px like the line, nudged up half a pixel: the icon's centre on the capitals' centre. */
-.header__person .icon { flex: none; width: 16px; height: 16px; transform: translateY(-0.5px); color: var(--text-muted); }
-.header__person.is-home .icon { color: var(--accent); }
+.header__person .icon { flex: none; width: 16px; height: 16px; transform: translateY(-0.5px); color: var(--accent); }
 /* The distance in normal case, so "km" doesn't read as "KM". */
 .header__distance { margin-left: 2px; text-transform: none; letter-spacing: 0; color: var(--text-muted); }
 

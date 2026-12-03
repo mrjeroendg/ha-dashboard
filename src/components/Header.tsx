@@ -3,9 +3,10 @@ import { BIRTHDAYS } from '../config/status';
 import { useNow } from '../hooks/useNow';
 import { useTodoItems } from '../hooks/useTodoItems';
 import { greeting } from '../lib/greeting';
-import { commute, houseStatusItems, presence, type StatusItem } from '../lib/houseStatus';
+import { commute, houseStatusItems, presence, type PersonPresence, type StatusItem } from '../lib/houseStatus';
 import { haptic } from '../lib/haptic';
 import type { DashboardConfig, HomeAssistant } from '../types/hass';
+import { Icon } from './Icon';
 import { StatusTicker } from './StatusTicker';
 import { WhatIsOnSheet } from './WhatIsOnSheet';
 
@@ -20,12 +21,12 @@ export function Header({ hass, config }: Props) {
   const birthdayItems = useTodoItems(hass, BIRTHDAYS.todoList) ?? [];
   const birthdayNames = birthdayItems.filter((todoItem) => todoItem.status === 'needs_action').map((todoItem) => todoItem.summary);
   const statusItems = hass ? houseStatusItems(hass, now, birthdayNames) : [];
-  const whoIsHome = hass ? presence(hass.states) : undefined;
+  const people = hass ? presence(hass.states) : [];
 
   return (
     <header className="header">
       {/* Who's home, where the date used to be (the owner dropped the date, 3 December). */}
-      {whoIsHome && <p className="header__date">{whoIsHome}</p>}
+      {people.length > 0 && <PresenceLine people={people} />}
       <h1 className="header__greeting">{greeting(now, name)}</h1>
       {/* Nothing listed in src/config/status.ts: no status band. */}
       {hass && statusItems.length > 0 && <StatusBand hass={hass} now={now} statusItems={statusItems} birthdayNames={birthdayNames} />}
@@ -36,6 +37,20 @@ export function Header({ hass, config }: Props) {
         </p>
       )}
     </header>
+  );
+}
+
+/** A house and a name per person: in colour when they're home, grey when they're not. */
+function PresenceLine({ people }: { people: PersonPresence[] }) {
+  return (
+    <p className="header__presence">
+      {people.map((person) => (
+        <span key={person.name} className={person.isHome ? 'header__person is-home' : 'header__person'}>
+          <Icon name="home" />
+          {person.name}
+        </span>
+      ))}
+    </p>
   );
 }
 

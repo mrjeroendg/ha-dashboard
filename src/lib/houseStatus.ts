@@ -48,18 +48,24 @@ function listed(states: HassEntities, statusEntries: StatusEntity[]): ListedEnti
     });
 }
 
-/** Who's home, above the greeting on Thuis where the date used to be: "Iedereen thuis", "Jeroen thuis", "Niemand thuis". */
-export function presence(states: HassEntities): string | undefined {
-  const people = listed(states, STATUS.people);
-  if (people.length === 0) return undefined;
+/** One person above the greeting on Thuis: their name, and whether they're home. */
+export interface PersonPresence {
+  name: string;
+  isHome: boolean;
+}
 
-  const peopleAtHome = people.filter((person) => person.entity.state === 'home');
-  if (peopleAtHome.length === 0) return 'Niemand thuis';
-  if (peopleAtHome.length === people.length) return people.length === 1 ? 'Je bent thuis' : 'Iedereen thuis';
+/**
+ * Who's home, above the greeting on Thuis where the date used to be
+ * (docs/design/now-ticker): each listed person with a house, coloured when
+ * they're home, greyed out when they're not.
+ */
+export function presence(states: HassEntities): PersonPresence[] {
+  return listed(states, STATUS.people).map((person) => {
+    // Without a name in the config, the first word of HA's name ("Jeroen De Groote" → "Jeroen").
+    const firstName = person.name.split(' ')[0];
 
-  // Without a name in the config, the first word of HA's name ("Jeroen De Groote" → "Jeroen").
-  const firstNamesAtHome = peopleAtHome.map((person) => person.name.split(' ')[0]);
-  return `${firstNamesAtHome.join(' & ')} thuis`;
+    return { name: firstName, isHome: person.entity.state === 'home' };
+  });
 }
 
 /**

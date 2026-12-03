@@ -32,7 +32,7 @@ The four ways to show it scrolls, and D1–D3: [`swipe-options.html`](./swipe-op
 ![Swiping](./swipe-built.png)
 
 - **Items, in this order:**
-  1. ~~who's home~~ moved out of the band 3 December: "Iedereen thuis", "Jeroen thuis", "Niemand thuis" now sits above the greeting, in the small grey capitals where the date was; the date is gone (owner);
+  1. ~~who's home~~ moved out of the band 3 December: "Iedereen thuis", "Jeroen thuis", "Niemand thuis" moved above the greeting, where the date was; the date is gone (owner). There it's a house and a name per person, no sentence: home, the house in the primary colour and the name white; away, both greyed out (owner, 3 December). ![Who's home](./presence-built.png)
   2. today's birthdays, with a pink cake (`#ec8fb5`): "Jan is jarig", or "2 jarigen vandaag" for more (see [Birthdays](#birthdays));
   3. the travel time home on Jeroen's office days, with a car: "34 min naar huis" (same conditions as [commute](../commute/README.md));
   4. lights, aircos, doors and windows, as the status line had them;

@@ -66,6 +66,13 @@
   color: var(--text-muted);
 }
 
+/* Who's home, above the greeting (docs/design/now-ticker): a house and a name per person. */
+.header__presence { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.header__person { display: inline-flex; align-items: center; gap: 6px; opacity: 0.55; }
+.header__person .icon { width: 15px; height: 15px; }
+.header__person.is-home { color: var(--text); opacity: 1; }
+.header__person.is-home .icon { color: var(--accent); }
+
 .header__greeting {
   margin: 0;
   font-family: var(--font-serif);

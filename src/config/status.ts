@@ -8,8 +8,8 @@ import { Entity } from './entities';
  * entry is `{ entity, name? }`, like a control in a room: `name` replaces HA's
  * name where it's shown ("Jeroen thuis", the rows in "Nu").
  *
- * - people: person entities. "Iedereen thuis", "Jeroen thuis", "Niemand thuis",
- *   above the greeting (where the date was), not in the band.
+ * - people: person entities. A house and a name each, above the greeting
+ *   (where the date was), in colour when home, grey when away; not in the band.
  * - lights: everything that counts as a light that's on (`on`), so a switch
  *   that powers a lamp can be listed too. Also the "Lichten" in "Nu".
  * - aircos: climate entities, on in any mode but `off`. "2 airco's aan"; left

@@ -596,15 +596,16 @@ button.quick-card:active { transform: scale(0.97); }
 .pin-tile__head strong { font-size: 22px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .pin-tile__head small { margin-left: 2px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
 .pin-tile__drawing { display: block; width: 100%; margin-top: 8px; }
-.pin-tile__sleeve { fill: #45443f; }
-.pin-tile__channel { fill: #2f2e2b; }
-.pin-tile__sleeve-wall { fill: #45443f; opacity: 0.45; }
+.pin-tile__pipe { fill: #45443f; }
+.pin-tile__water { fill: #2f5f8f; }
+.pin-tile__flow { stroke: #7fb2e5; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 12; animation: pin-tile-flow 900ms linear infinite; }
+@keyframes pin-tile-flow { to { stroke-dashoffset: -18; } }
 .pin-tile__rod { fill: #6c6a64; }
 .pin-tile__tip { fill: var(--accent); }
 .pin-tile__pin { transform: translateX(var(--pin-shift)); transition: transform 600ms ease; }
 .pin-tile__mark { stroke: var(--text-muted); stroke-width: 1; }
 .pin-tile__scale { display: flex; justify-content: space-between; margin: 2px 0 0 calc(141 / 330 * 100%); font-size: 11px; color: var(--text-muted); }
-@media (prefers-reduced-motion: reduce) { .pin-tile__pin { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pin-tile__pin { transition: none; } .pin-tile__flow { animation: none; } }
 
 
 

@@ -7,13 +7,13 @@ interface Props {
 
 /** How far the pin's tip travels from "dicht" to "open", in the drawing's units. */
 const PIN_TRAVEL = 160;
-/** Long enough that, fully open, the rod's far end is still just inside the sleeve. */
-const ROD_LENGTH = PIN_TRAVEL + 30;
+/** From the pipe's far end to the tip: closed, the rod fills the whole pipe. */
+const ROD_LENGTH = 138;
 const SCALE_MARKS = [0, 25, 50, 75, 100];
 
 /**
  * "Pin 34%" in the radiator's sheet (docs/design/bathroom-heating, P2): the
- * valve's pin seen from the side, sliding out of its sleeve over a scale
+ * valve's pin seen from the side, sliding out of a pipe of flowing water over a scale
  * from "dicht" (pushed in) to "open". It slides smoothly to each new value.
  * A drawing, not a chart: it shows one value, like a gauge.
  */
@@ -31,23 +31,15 @@ export function PinTile({ openingPercentage }: Props) {
         </strong>
       </p>
       <svg className="pin-tile__drawing" viewBox="0 0 330 64" aria-hidden>
-        <defs>
-          {/* Keeps the rod's far end from poking out behind the sleeve's left edge. */}
-          <clipPath id="pin-tile-rod-area">
-            <rect x="16" y="0" width="314" height="64" />
-          </clipPath>
-        </defs>
-        {/* The sleeve, with the channel the pin runs in: the water's way through the valve. */}
-        <rect className="pin-tile__sleeve" x="8" y="10" width="110" height="34" rx="8" />
-        <rect className="pin-tile__channel" x="14" y="19" width="104" height="16" rx="4" />
-        <g clipPath="url(#pin-tile-rod-area)">
-          <g className="pin-tile__pin" style={pinShift}>
-            <rect className="pin-tile__rod" x={138 - ROD_LENGTH} y="21" width={ROD_LENGTH} height="12" rx="3" />
-            <rect className="pin-tile__tip" x="137" y="16" width="8" height="22" rx="3" />
-          </g>
+        {/* The pipe, running in from the left edge, with water flowing through it. */}
+        <rect className="pin-tile__pipe" x="-10" y="10" width="128" height="34" rx="8" />
+        <rect className="pin-tile__water" x="0" y="20" width="118" height="14" />
+        <line className="pin-tile__flow" x1="0" x2="118" y1="27" y2="27" />
+        {/* The pin: closed, its rod fills the pipe; opening, it pulls out and the water takes its place. */}
+        <g className="pin-tile__pin" style={pinShift}>
+          <rect className="pin-tile__rod" x={138 - ROD_LENGTH} y="20" width={ROD_LENGTH} height="14" rx="3" />
+          <rect className="pin-tile__tip" x="137" y="16" width="8" height="22" rx="3" />
         </g>
-        {/* The sleeve's wall over the rod's inner part, see-through: the rod shows inside it. */}
-        <rect className="pin-tile__sleeve-wall" x="8" y="10" width="110" height="34" rx="8" />
         {SCALE_MARKS.map((mark) => {
           const markX = 141 + (mark / 100) * PIN_TRAVEL;
           const isLongMark = mark % 50 === 0;

@@ -10,6 +10,10 @@ V5 chosen. Titled "Verwarming", with "Viessmann" small above it (owner). Under t
 
 The hot water's one-time charge stays off (owner): pressing it only makes sense when you know the tank is low, which needs its temperature too. If it comes back, as a row that only shows when the tank is clearly below its target and not already heating.
 
+**Navigation (owner, 3 December):** a category page "Verwarming" with a flame icon, to the left of Energie in the bottom bar; with two categories, option C of [nav-categories](../nav-categories/README.md) (the categories in their own outlined group).
+
+**Entities:** `binary_sensor.vscotho1_200_11_burner` and `sensor.vscotho1_200_11_burner_modulation` (confirmed by the owner).
+
 ## Round 4 (owner, 3 December): round 2's programmes, no water temperatures
 
 ![Round 4](./mockup-4.png) ([`mockup-4.html`](./mockup-4.html))

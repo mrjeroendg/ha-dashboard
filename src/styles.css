@@ -545,15 +545,55 @@ button.quick-card:active { transform: scale(0.97); }
 /* Only the icon and name turn orange; no area behind them. */
 .bottom-nav__item[aria-current='page'] { color: var(--accent); }
 
-/* Between the categories and Thuis (docs/design/nav-categories, A). */
-.bottom-nav__divider {
+/* The categories together, left of Thuis (docs/design/nav-categories, C). */
+.bottom-nav__group {
   flex: none;
-  align-self: center;
-  width: 1px;
-  height: 30px;
-  margin: 0 4px;
-  background: rgba(245, 244, 239, 0.14);
+  display: flex;
+  gap: 2px;
+  margin-right: 6px;
+  padding: 0 2px;
+  border-radius: 26px;
+  background: rgba(245, 244, 239, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(245, 244, 239, 0.06);
 }
+
+/* ---------------------------------------------------------------- heating page */
+
+/* The Verwarming page (docs/design/vicare, V5). */
+.heating-page__card { margin-top: 22px; padding: 30px 14px 24px; border-radius: 24px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.heating-page__burner { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0 0; font-size: 14px; color: var(--text-muted); }
+.heating-page__burner .icon { width: 17px; height: 17px; }
+.heating-page__burner.is-burning { color: var(--text); }
+.heating-page__burner.is-burning .icon { color: #ff8a1f; filter: drop-shadow(0 0 6px rgba(255, 138, 31, 0.55)); }
+.heating-page__section { margin: 28px 6px 10px; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.heating-programmes { padding: 6px 14px; border-radius: 24px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.heating-programme {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.heating-programme:first-child { border-top: 0; }
+.heating-programme__icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: rgba(245, 244, 239, 0.06); color: var(--programme-color); transition: background-color 200ms ease, color 200ms ease; }
+.heating-programme__icon .icon { width: 20px; height: 20px; }
+.heating-programme__text { flex: 1; min-width: 0; }
+.heating-programme__name { display: block; font-size: 15px; font-weight: 500; }
+.heating-programme__description { display: block; font-size: 13px; color: var(--text-muted); }
+.heating-programme__temperature { font-size: 15px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.heating-programme__radio { flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(245, 244, 239, 0.25); transition: box-shadow 200ms ease; }
+.heating-programme[aria-checked='true'] .heating-programme__icon { background: var(--programme-color); color: var(--bg); }
+.heating-programme[aria-checked='true'] .heating-programme__temperature { color: var(--text); }
+.heating-programme[aria-checked='true'] .heating-programme__radio { box-shadow: inset 0 0 0 7px var(--programme-color); }
 
 /* ---------------------------------------------------------------- room page */
 

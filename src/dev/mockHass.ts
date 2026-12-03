@@ -129,7 +129,12 @@ function baseStates(): HassEntities {
     { ...entity('binary_sensor.0x0015bc003106405f_smoke', 'unavailable', { device_class: 'smoke' }), last_changed: minutesAgo(83) },
     entity('sensor.0x0015bc003106405f_battery', '91', { unit_of_measurement: '%', device_class: 'battery' }),
     // The boiler (src/config/status.ts BOILER): in Eco, so the status band shows "Ketel Eco".
-    entity('climate.vscotho1_200_11_heating', 'heat', { friendly_name: 'Ketel', current_temperature: 20.5, preset_mode: 'eco', preset_modes: ['home', 'eco', 'sleep', 'comfort'] }),
+    entity('binary_sensor.vscotho1_200_11_burner', 'on', { friendly_name: 'Brander' }),
+    entity('sensor.vscotho1_200_11_burner_modulation', '42', { unit_of_measurement: '%' }),
+    entity('number.vscotho1_200_11_normal_temperature', '20', { min: 3, max: 37, step: 1, unit_of_measurement: '°C' }),
+    entity('number.vscotho1_200_11_reduced_temperature', '17', { min: 3, max: 37, step: 1, unit_of_measurement: '°C' }),
+    entity('number.vscotho1_200_11_comfort_temperature', '22', { min: 3, max: 37, step: 1, unit_of_measurement: '°C' }),
+    entity('climate.vscotho1_200_11_heating', 'heat', { friendly_name: 'Ketel', current_temperature: 20.5, preset_mode: 'home', preset_modes: ['home', 'eco', 'sleep', 'comfort'] }),
     // The bathroom (docs/design/bathroom-heating): 19,6° against a setpoint of 21°;
     // the radiator heats with its valve 64% open, and the thermostat's battery is low.
     entity('sensor.0xf044d3fffe4f87fe_temperature', '19.6', { unit_of_measurement: '°C', device_class: 'temperature' }),
@@ -317,6 +322,8 @@ export function createMockHass(onChange: (hass: HomeAssistant) => void) {
       else if (service === 'unlock') set(id, 'unlocked');
       else if (service === 'set_temperature') set(id, current === 'off' ? 'heat' : current, { temperature: data?.temperature });
       else if (service === 'set_hvac_mode') set(id, String(data?.hvac_mode));
+      else if (service === 'set_preset_mode') set(id, current, { preset_mode: data?.preset_mode });
+      else if (service === 'set_value') set(id, String(data?.value));
       else if (service === 'set_fan_mode') set(id, current, { fan_mode: data?.fan_mode });
       else if (service === 'set_swing_mode') set(id, current, { swing_mode: data?.swing_mode });
       else if (service === 'set_swing_horizontal_mode') set(id, current, { swing_horizontal_mode: data?.swing_horizontal_mode });

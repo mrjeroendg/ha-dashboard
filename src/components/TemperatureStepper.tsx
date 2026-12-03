@@ -12,6 +12,8 @@ interface Props {
   max: number;
   /** Sends a new setpoint to HA. */
   sendTarget(target: number): Promise<unknown>;
+  /** Shows the setpoint with − and + disabled (e.g. the boiler's Eco, which has no temperature of its own). */
+  isDisabled?: boolean;
 }
 
 /** How long after the last − / + tap the target is sent, so a few quick taps make one call. */
@@ -23,7 +25,7 @@ const SEND_TARGET_AFTER_MILLISECONDS = 700;
  * away; the last one is sent shortly after. Otherwise it shows what HA
  * reports, so a change from elsewhere shows up too.
  */
-export function TemperatureStepper({ targetFromEntity, step, min, max, sendTarget }: Props) {
+export function TemperatureStepper({ targetFromEntity, step, min, max, sendTarget, isDisabled = false }: Props) {
   const targetControl = useControlValue(targetFromEntity, (targetFromHass, targetInApp) => targetFromHass === targetInApp);
   const targetInApp = targetControl.currentValueInApp ?? targetFromEntity;
   const sendTimer = useRef<number | undefined>(undefined);
@@ -64,13 +66,13 @@ export function TemperatureStepper({ targetFromEntity, step, min, max, sendTarge
 
   return (
     <div className="airco-target">
-      <button type="button" className="airco-target__step" aria-label="Kouder" disabled={targetInApp <= min} onClick={() => changeTargetBy(-1)}>
+      <button type="button" className="airco-target__step" aria-label="Kouder" disabled={isDisabled || targetInApp <= min} onClick={() => changeTargetBy(-1)}>
         <Icon name="minus" />
       </button>
       <span className="airco-target__value" aria-live="polite">
         {readableTemperature(targetInApp)}°
       </span>
-      <button type="button" className="airco-target__step" aria-label="Warmer" disabled={targetInApp >= max} onClick={() => changeTargetBy(1)}>
+      <button type="button" className="airco-target__step" aria-label="Warmer" disabled={isDisabled || targetInApp >= max} onClick={() => changeTargetBy(1)}>
         <Icon name="plus" />
       </button>
     </div>

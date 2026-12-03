@@ -17,7 +17,9 @@ The options (A: one category at the front; B: several, peeking in from the left;
 - **Categories first,** in the order of `src/config/categories.ts`, then a **thin line** (1px, 30px high), then Thuis and the rooms as before.
 - **Thuis stays the start page.** The bar opens at its start, so Energie is visible; nothing is hidden to the left.
 - A category is an ordinary bar item: icon and name, orange when you're on it.
-- **Option C** (the categories in their own outlined group) is the plan once there's a second category.
+- **Option C built (3 December)** with the second category, Verwarming (docs/design/vicare), left of Energie: the categories together in a lightly outlined group (`.bottom-nav__group`) instead of the line.
+
+![The group](./built-group.png)
 
 ## Switching
 

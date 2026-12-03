@@ -2,6 +2,14 @@
 
 A page for everything useful the ViCare integration gives for the boiler (`climate.vscotho1_200_11_heating`, a Vitodens 200). Design only; how to get there is still open.
 
+## Built (3 December)
+
+The Verwarming category page, left of Energie in the bottom bar (flame icon; "Viessmann" above the name). Code: `src/config/heating.ts` (thermostat, burner, programmes with their description and where their temperature comes from), `src/components/heating/HeatingPage.tsx`, `.heating-*` in `src/styles.css`. `TemperatureStepper` got `isDisabled`. Choosing a programme sends `climate.set_preset_mode`; − / + send `number.set_value` to the active programme's number entity. As built (dev mode, Home, then Eco after one + on Home):
+
+![Built](./built.png)
+
+![Built, Eco](./built-eco.png)
+
 ## Round 5 (owner, 3 December): V5, with the burner under the setpoint
 
 ![Round 5](./mockup-5.png) ([`mockup-5.html`](./mockup-5.html))

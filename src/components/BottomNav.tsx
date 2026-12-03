@@ -5,7 +5,7 @@ import { haptic } from '../lib/haptic';
 import { Icon, type IconName } from './Icon';
 
 interface Props {
-  /** Left of Thuis, with a thin line between them (docs/design/nav-categories). */
+  /** Left of Thuis, together in an outlined group (docs/design/nav-categories, C). */
   categories: Category[];
   rooms: ResolvedRoom[];
   /** null = home ("Thuis"); otherwise a category's or a room's id. */
@@ -52,8 +52,7 @@ export function BottomNav({ categories, rooms, active, onSelect, top }: Props) {
     <nav className="bottom-nav" aria-label="Pagina's">
       {top && <div className="bottom-nav__top">{top}</div>}
       <div className="bottom-nav__scroller" ref={scroller}>
-        {categories.map(renderItem)}
-        {hasCategories && <span className="bottom-nav__divider" aria-hidden />}
+        {hasCategories && <span className="bottom-nav__group">{categories.map(renderItem)}</span>}
         {thuisAndRooms.map(renderItem)}
       </div>
     </nav>

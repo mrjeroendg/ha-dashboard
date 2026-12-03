@@ -144,6 +144,12 @@ export enum Entity {
 
   // The boiler (Viessmann): its programme in `preset_mode` (home, eco, sleep, comfort)
   BOILER_HEATING = 'climate.vscotho1_200_11_heating',
+  BOILER_BURNER = 'binary_sensor.vscotho1_200_11_burner',
+  BOILER_BURNER_MODULATION = 'sensor.vscotho1_200_11_burner_modulation',
+  // The temperature per programme: Home is "normal", Sleep "reduced"; Eco has none of its own.
+  BOILER_NORMAL_TEMPERATURE = 'number.vscotho1_200_11_normal_temperature',
+  BOILER_REDUCED_TEMPERATURE = 'number.vscotho1_200_11_reduced_temperature',
+  BOILER_COMFORT_TEMPERATURE = 'number.vscotho1_200_11_comfort_temperature',
 
   // General groups
   ALL_ROLLER_SHUTTERS = 'cover.roller_shutters',

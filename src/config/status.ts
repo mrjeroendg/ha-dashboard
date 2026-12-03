@@ -2,8 +2,8 @@ import type { IconName } from '../components/Icon';
 import { Entity } from './entities';
 
 /**
- * The status band on Thuis (docs/design/now-ticker), e.g. "Ketel Eco ·
- * 3 lichten aan · alles gesloten", scrolling by.
+ * The status band on Thuis (docs/design/now-ticker), e.g. "3 lichten aan ·
+ * alles gesloten", scrolling by.
  * Only the entities listed here count; nothing is found automatically. Each
  * entry is `{ entity, name? }`, like a control in a room: `name` replaces HA's
  * name where it's shown ("Jeroen thuis", the rows in "Nu").
@@ -55,26 +55,6 @@ export const STATUS: { people: PersonStatusEntity[]; lights: StatusEntity[]; air
     { entity: Entity.KITCHEN_SLIDING_WINDOW_CONTACT, name: 'Schuifraam keuken' },
     { entity: Entity.GARAGE_DOOR_STATE, name: 'Garagepoort' }
   ],
-};
-
-/**
- * The boiler's programme, at the start of the status band
- * (docs/design/bathroom-heating): "Ketel Eco". It matters because in Eco or
- * Sleep, the bathroom can't warm up whatever its setpoint is. `presets` names
- * each `preset_mode` and gives the flame its colour (the owner's choice: Eco
- * green, Comfort the primary colour, Sleep dark purple); one that isn't
- * listed shows as HA reports it, with the Home flame.
- */
-export const BOILER = {
-  entity: Entity.BOILER_HEATING,
-  icon: 'flame' as IconName,
-  name: 'Ketel',
-  presets: {
-    home: { name: 'Home', color: '#e8913a' },
-    eco: { name: 'Eco', color: '#6bab3e' },
-    sleep: { name: 'Sleep', color: '#6b4fb8' },
-    comfort: { name: 'Comfort', color: 'var(--accent)' },
-  } as Record<string, { name: string; color: string }>,
 };
 
 /**

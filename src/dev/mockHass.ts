@@ -128,7 +128,7 @@ function baseStates(): HassEntities {
     entity('binary_sensor.0x001788011004452e_tamper', 'off', { device_class: 'tamper' }),
     { ...entity('binary_sensor.0x0015bc003106405f_smoke', 'unavailable', { device_class: 'smoke' }), last_changed: minutesAgo(83) },
     entity('sensor.0x0015bc003106405f_battery', '91', { unit_of_measurement: '%', device_class: 'battery' }),
-    // The boiler (src/config/status.ts BOILER): in Eco, so the status band shows "Ketel Eco".
+    // The boiler (src/config/heating.ts): its programme, burner and the temperature per programme.
     entity('binary_sensor.vscotho1_200_11_burner', 'on', { friendly_name: 'Brander' }),
     entity('sensor.vscotho1_200_11_burner_modulation', '42', { unit_of_measurement: '%' }),
     entity('number.vscotho1_200_11_normal_temperature', '20', { min: 3, max: 37, step: 1, unit_of_measurement: '°C' }),

@@ -1,6 +1,6 @@
 import type { HassEntities, HassEntity } from 'home-assistant-js-websocket';
 import type { IconName } from '../components/Icon';
-import { BIRTHDAYS, BOILER, STATUS, type StatusEntity } from '../config/status';
+import { BIRTHDAYS, STATUS, type StatusEntity } from '../config/status';
 import type { HomeAssistant } from '../types/hass';
 import { isAircoOn } from './airco';
 import { Entity } from '../config/entities';
@@ -166,15 +166,6 @@ export interface StatusItem {
   text?: string;
 }
 
-/** The boiler's programme from src/config/status.ts `BOILER`: "Ketel Eco"; nothing without it. */
-function boilerItem(states: HassEntities): StatusItem | undefined {
-  const presetMode = states[BOILER.entity]?.attributes.preset_mode;
-  if (typeof presetMode !== 'string' || presetMode === '') return undefined;
-
-  const preset = BOILER.presets[presetMode] ?? { name: presetMode, color: BOILER.presets.home.color };
-  return { icon: BOILER.icon, iconColor: preset.color, highlighted: BOILER.name, text: preset.name };
-}
-
 /** "Jan is jarig" for one birthday, "2 jarigen vandaag" for more; nothing without. */
 function birthdaysItem(birthdayNames: string[]): StatusItem | undefined {
   if (birthdayNames.length === 0) return undefined;
@@ -186,8 +177,8 @@ function birthdaysItem(birthdayNames: string[]): StatusItem | undefined {
 }
 
 /**
- * The status band on Thuis (docs/design/now-ticker), in this order: the
- * boiler's programme, today's birthdays, the travel time home,
+ * The status band on Thuis (docs/design/now-ticker), in this order:
+ * today's birthdays, the travel time home,
  * lights, aircos, doors and windows. Only the entities in
  * src/config/status.ts count.
  */
@@ -199,7 +190,6 @@ export function houseStatusItems(hass: HomeAssistant, now: Date, birthdayNames: 
   const openingsPart = openings(states);
 
   const statusItems: Array<StatusItem | undefined> = [
-    boilerItem(states),
     birthdaysItem(birthdayNames),
     travelTimeHome ? { icon: 'car', highlighted: travelTimeHome } : undefined,
     lightsPart ? { icon: 'bulb', text: lightsPart } : undefined,

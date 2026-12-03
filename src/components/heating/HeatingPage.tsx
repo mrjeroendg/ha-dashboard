@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { HassEntities } from 'home-assistant-js-websocket';
 import { HEATING, type HeatingProgramme } from '../../config/heating';
-import { BOILER } from '../../config/status';
 import { useControlValue } from '../../hooks/useControlValue';
 import { readableTemperature } from '../../lib/airco';
 import { haptic } from '../../lib/haptic';
@@ -60,7 +59,6 @@ export function HeatingPage({ hass }: Props) {
       <p className="heating-page__section">Programma</p>
       <div className="heating-programmes" role="radiogroup" aria-label="Programma">
         {HEATING.programmes.map((programme) => {
-          const preset = BOILER.presets[programme.preset] ?? { name: programme.preset, color: BOILER.presets.home.color };
           const temperature = programmeTemperature(hass.states, programme);
           const isActive = programme.preset === activePreset;
 
@@ -71,14 +69,14 @@ export function HeatingPage({ hass }: Props) {
               role="radio"
               aria-checked={isActive}
               className="heating-programme"
-              style={{ '--programme-color': preset.color } as CSSProperties}
+              style={{ '--programme-color': programme.color } as CSSProperties}
               onClick={() => choosePreset(programme.preset)}
             >
               <span className="heating-programme__icon">
                 <Icon name={programme.icon} />
               </span>
               <span className="heating-programme__text">
-                <span className="heating-programme__name">{preset.name}</span>
+                <span className="heating-programme__name">{programme.name}</span>
                 <span className="heating-programme__description">{programme.description}</span>
               </span>
               {temperature !== undefined && <span className="heating-programme__temperature">{readableTemperature(temperature)}°</span>}

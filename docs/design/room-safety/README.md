@@ -62,3 +62,9 @@ A door or window sensor can be open, low on battery, offline and tampered with a
 - **G1 · Labels on the right:** a label per signal that needs attention ("Open", "18%" with a battery, "Offline", "Gesaboteerd"); a device in order shows one grey word.
 - **G2 · A second line:** the worst in one word on the right; all signals under the name ("Open · batterij 18%"), what needs attention in colour.
 - **G3 · Icons per signal:** a fixed row of icons per device (open, battery, tamper), grey when fine, red or orange when not; the worst in one word under the name.
+
+The owner leans to **G1**. When a device's chips don't fit next to its name (W1–W3, [`devices-overflow.png`](./devices-overflow.png), [`devices-overflow.html`](./devices-overflow.html)):
+
+- **W1 · A second line:** all chips move to a line under the name, lined up with it; that row gets taller.
+- **W2 · The worst, then "+1":** as many as fit, red before orange, the rest as "+1".
+- **W3 · Icons only:** the chips drop their word and keep their icon; numbers like 8% stay.

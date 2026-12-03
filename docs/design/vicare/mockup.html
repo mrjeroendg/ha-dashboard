@@ -1,0 +1,121 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>ViCare</title><style>
+body{margin:0;padding:32px;background:#e9e6dd;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:repeat(3,390px);gap:34px 28px;align-items:start}
+.cap{min-height:56px;font-size:15px;font-weight:600;color:#3d3c38;margin:0 0 10px}.cap small{display:block;font-weight:400;color:#73726c;margin-top:3px;line-height:1.35}
+.phone{--bg:#262624;--surface:#30302e;--text:#f5f4ef;--muted:#a6a39b;--border:rgba(245,244,239,.08);--accent:#d97757;--accent-soft:rgba(217,119,87,.18);--eco:#6bab3e;--gas:#9b7fd4;--water:#4a90d9;
+position:relative;width:390px;height:844px;border-radius:44px;overflow:hidden;background:var(--bg);color:var(--text);box-shadow:0 20px 50px rgba(0,0,0,.12)}
+.in{padding:56px 20px 0}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lbl{font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 4px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;padding:0 4px}
+h1{margin:0;font-family:ui-serif,"New York",Georgia,serif;font-weight:400;font-size:36px;line-height:1.15}
+.big{font-family:ui-serif,"New York",Georgia,serif;font-size:36px;line-height:1.15;text-align:right}.big small{display:block;font-family:-apple-system,system-ui,sans-serif;font-size:14px;color:var(--muted)}
+.state{display:flex;align-items:center;gap:7px;margin:6px 4px 0;font-size:15px;color:var(--muted)}.state b{color:var(--text);font-weight:500}
+.state svg{width:16px;height:16px}
+.sec{margin:26px 4px 10px;font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.sec span{text-transform:none;letter-spacing:0}
+.card{border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);padding:16px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{all:unset;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 0 9px;border-radius:16px;font-size:13px;color:var(--muted);background:rgba(245,244,239,.04)}
+.seg button svg{width:20px;height:20px}
+.seg button small{font-size:12px;font-variant-numeric:tabular-nums}
+.seg button.on{color:var(--text);background:rgba(245,244,239,.1);box-shadow:inset 0 0 0 1.5px currentColor}
+.seg button.on small{color:var(--muted)}
+.step{display:flex;align-items:center;justify-content:space-between;margin-top:16px}
+.step .b{width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:26px}
+.step .v{text-align:center;font-family:ui-serif,"New York",Georgia,serif;font-size:44px;line-height:1}.step .v small{display:block;margin-top:6px;font-family:-apple-system,system-ui,sans-serif;font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);padding:14px;display:flex;flex-direction:column;gap:12px;min-height:96px}
+.tile .t{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}.tile .t svg{width:17px;height:17px}
+.tile .n{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}.tile .n small{font-size:14px;font-weight:500;color:var(--muted);margin-left:2px}
+.tile .d{font-size:12px;color:var(--muted);margin-top:-8px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}
+.row .ic{width:38px;height:38px;border-radius:12px;background:rgba(245,244,239,.06);display:grid;place-items:center}
+.row .tx{flex:1}.row .tx b{display:block;font-size:15px;font-weight:500}.row .tx small{font-size:13px;color:var(--muted)}
+.row .r{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}.row .chev{color:var(--muted);font-size:18px;margin-left:4px}
+.pill{all:unset;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:18px;font-size:14px;color:var(--accent);background:var(--accent-soft)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:70px;margin-top:12px}.bars i{flex:1;border-radius:4px 4px 2px 2px;display:flex;flex-direction:column-reverse;overflow:hidden}.bars i b{display:block}
+.legend{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--muted)}.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--c)}
+.flow{display:flex;align-items:center;gap:8px;margin-top:4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.curve{display:block;width:100%;height:120px;margin-top:8px}
+.note{position:absolute;right:10px;padding:2px 7px;border-radius:8px;background:#fde68a;color:#5a4500;font-size:11px;font-weight:600}
+.dock{position:absolute;left:12px;right:12px;bottom:16px}.nav{height:56px;border-radius:30px;background:rgba(48,48,46,.92);box-shadow:inset 0 0 0 1px var(--border)}
+.fade{position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,var(--bg) 60%)}
+.mod{height:6px;border-radius:3px;background:rgba(245,244,239,.08);margin-top:-2px;overflow:hidden}.mod b{display:block;height:100%;background:var(--accent)}
+</style></head><body></body>
+<script>
+const svg=(d)=>`<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const flame=svg('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.3-5 .3 1.6 1.2 2.6 2.2 2.6C11 8 11 5.5 12 3z"/>');
+const home=svg('<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>');
+const leaf=svg('<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7"/>');
+const moon=svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>');
+const sun=svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
+const drop=svg('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>');
+const thermo=svg('<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/>');
+const out=svg('<path d="M3 12h4M17 12h4M12 3v4M12 17v4"/><circle cx="12" cy="12" r="3"/>');
+const arrowUp=svg('<path d="M12 19V5M6 11l6-6 6 6"/>');
+const arrowDown=svg('<path d="M12 5v14M6 13l6 6 6-6"/>');
+const gauge=svg('<path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/>');
+const pump=svg('<circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 3"/>');
+const clock=svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
+const wrench=svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>');
+const curveIcon=svg('<path d="M4 20c6 0 10-6 16-16M4 4v16h16"/>');
+const note=(text,top)=>`<span class="note" style="top:${top}px">${text}</span>`;
+
+const programmes=(active)=>`<div class="seg">${[['Home',home,'20°','var(--accent)'],['Eco',leaf,'18°','var(--eco)'],['Sleep',moon,'17°','#8f76d6'],['Comfort',sun,'22°','var(--accent)']]
+ .map(([name,icon,temp,color])=>`<button class="${name===active?'on':''}" style="${name===active?`color:${color}`:''}">${icon}<span style="color:var(--text)">${name}</span><small>${temp}</small></button>`).join('')}</div>`;
+
+const header=`<p class="lbl">Verwarming</p>
+<div class="head"><h1>Ketel</h1><div class="big">20,5°<small>in de living</small></div></div>
+<p class="state" style="color:var(--eco)">${flame}<b>Brandt</b><span style="color:var(--muted)">· 42% vermogen · aanvoer 46°</span></p>`;
+
+const programmeCard=`<p class="sec">Programma <span>tot 22:00, dan Sleep</span></p>
+<div class="card">${programmes('Eco')}
+<div class="step"><span class="b">−</span><div class="v">18°<small>Eco-temperatuur</small></div><span class="b">+</span></div></div>`;
+
+const waterCard=`<p class="sec">Warm water</p>
+<div class="card"><div class="row" style="padding-bottom:12px"><span class="ic" style="color:var(--water)">${drop}</span><div class="tx"><b>48° in de boiler</b><small>Gewenst 50° · wordt opgewarmd</small></div></div>
+<div class="step" style="margin-top:4px"><span class="b">−</span><div class="v" style="font-size:36px">50°<small>Gewenst</small></div><span class="b">+</span></div>
+<div style="margin-top:16px;display:flex;justify-content:center"><button class="pill">${drop}Nu eenmalig opwarmen</button></div></div>`;
+
+const readings=`<p class="sec">Metingen</p>
+<div class="grid">
+ <div class="tile"><span class="t">${out}Buiten</span><span class="n">6,2<small>°</small></span></div>
+ <div class="tile"><span class="t">${flame}Brander</span><span class="n">42<small>%</small></span><div class="mod"><b style="width:42%"></b></div></div>
+ <div class="tile"><span class="t">${arrowUp}Aanvoer</span><span class="n">46<small>°</small></span><span class="d">naar de radiatoren</span></div>
+ <div class="tile"><span class="t">${arrowDown}Retour</span><span class="n">38<small>°</small></span><span class="d">terug naar de ketel</span></div>
+ <div class="tile"><span class="t">${pump}Circulatiepomp</span><span class="n" style="font-size:18px">Aan</span></div>
+ <div class="tile"><span class="t">${drop}Boilertemperatuur</span><span class="n">48<small>°</small></span></div>
+</div>`;
+
+const days=[[2.1,.4],[2.6,.5],[3.4,.4],[2.9,.6],[3.8,.5],[3.1,.4],[1.6,.3]];
+const gasCard=`<p class="sec">Gas</p>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;color:var(--muted)">Vandaag</span><span style="font-size:24px;font-weight:600">1,9<small style="font-size:14px;color:var(--muted);font-weight:500"> m³</small></span></div>
+<div class="bars">${days.map(([heat,water],index)=>`<i style="height:${(heat+water)/4.4*100}%;opacity:${index===6?1:.7}"><b style="flex:${heat};background:var(--gas)"></b><b style="flex:${water};background:var(--water)"></b></i>`).join('')}</div>
+<div class="legend"><span style="--c:var(--gas)">Verwarming 1,6 m³</span><span style="--c:var(--water)">Warm water 0,3 m³</span></div></div>`;
+
+const curveCard=`<p class="sec">Stooklijn <span>geavanceerd</span></p>
+<div class="card">
+<svg class="curve" viewBox="0 0 320 120"><g stroke="rgba(245,244,239,.08)"><line x1="30" y1="10" x2="30" y2="100"/><line x1="30" y1="100" x2="310" y2="100"/></g>
+<path d="M30 25 C120 40 220 70 310 95" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+<path d="M30 38 C120 52 220 78 310 98" fill="none" stroke="rgba(245,244,239,.25)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<circle cx="168" cy="58" r="5" fill="var(--accent)"/><text x="176" y="52" fill="#f5f4ef" font-size="11">nu: 6° buiten → 46°</text>
+<g fill="#a6a39b" font-size="10"><text x="30" y="114">−15°</text><text x="290" y="114">20°</text><text x="0" y="28">70°</text><text x="0" y="98">25°</text></g></svg>
+<div class="row"><span class="ic">${curveIcon}</span><div class="tx"><b>Helling</b><small>hoe sterk hij reageert op koude</small></div><span class="r">1,4</span><span class="chev">›</span></div>
+<div class="row"><span class="ic">${arrowUp}</span><div class="tx"><b>Verschuiving</b><small>de hele lijn hoger of lager</small></div><span class="r">+2</span><span class="chev">›</span></div></div>`;
+
+const serviceCard=`<p class="sec">Onderhoud</p>
+<div class="card">
+<div class="row"><span class="ic">${clock}</span><div class="tx"><b>Branduren</b><small>sinds installatie</small></div><span class="r">3.412 u</span></div>
+<div class="row"><span class="ic">${flame}</span><div class="tx"><b>Starts</b><small>gemiddeld 9 per dag</small></div><span class="r">12.480</span></div>
+<div class="row"><span class="ic">${wrench}</span><div class="tx"><b>Volgend onderhoud</b><small>volgens ViCare</small></div><span class="r">maart 2027</span></div></div>`;
+
+const page=(inner,scrollTop=0,notes='')=>`<div class="phone"><div class="in" style="margin-top:${-scrollTop}px">${inner}</div>${notes}<div class="fade"></div><div class="dock"><div class="nav"></div></div></div>`;
+const all=header+programmeCard+waterCard+readings+gasCard+curveCard+serviceCard;
+const shots=[
+ ['1 · Bovenaan: nu en programma','De temperatuur in de living, of de brander brandt, en het programma (vlam in de kleur ervan) met zijn eigen temperatuur.',page(all,0)],
+ ['2 · Warm water en metingen','Boiler: wat hij is, wat je wil, en eenmalig opwarmen. Daaronder wat de ketel meet.',page(all,560)],
+ ['3 · Gas, stooklijn, onderhoud','Gas per dag gesplitst in verwarming en warm water (ApexCharts bij het bouwen). Stooklijn en onderhoud onderaan: zelden nodig.',page(all,1180)],
+];
+document.body.innerHTML=shots.map(([title,sub,html])=>`<div><p class="cap">${title}<small>${sub}</small></p>${html}</div>`).join('');
+</script></html>

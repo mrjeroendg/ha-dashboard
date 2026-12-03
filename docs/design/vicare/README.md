@@ -1,0 +1,38 @@
+# ViCare page
+
+A page for everything useful the ViCare integration gives for the boiler (`climate.vscotho1_200_11_heating`, a Vitodens 200). Design only; how to get there is still open.
+
+![Mockup](./mockup.png) ([`mockup.html`](./mockup.html))
+
+## From top to bottom
+
+1. **Header:** "Ketel", the living's temperature large (the boiler's `current_temperature`, as on Living), and one line on what it's doing: "Brandt · 42% vermogen · aanvoer 46°", or "In rust". The flame is in the programme's colour, as in the status band.
+2. **Programma:** Home, Eco, Sleep and Comfort as four buttons (`preset_mode`), each with its own temperature under it. Below them a stepper for the chosen programme's temperature. On the right, when it changes next, if the schedule is available ("tot 22:00, dan Sleep").
+3. **Warm water:** what's in the boiler now and what's wanted, a stepper for the wanted temperature, and "Nu eenmalig opwarmen" (ViCare's one-time charge).
+4. **Metingen:** outside, burner modulation, supply and return temperature, circulation pump, boiler temperature.
+5. **Gas:** today's m³, and the last 7 days as bars split into heating and hot water. ApexCharts when built (CLAUDE.md); the energy page already has gas in total, this one shows the split.
+6. **Stooklijn (advanced):** the heating curve, supply against outside temperature, with where it is now; slope and shift, each opening a stepper sheet.
+7. **Onderhoud:** burner hours, starts, the next service.
+
+## What it needs from ViCare (to check)
+
+Typical entity names for this integration; the real ones are in HA under the ViCare device. Whatever's missing drops out of the page.
+
+| What | Entity (likely) |
+|---|---|
+| Programme, living temperature | `climate.vscotho1_200_11_heating` (`preset_mode`, `current_temperature`) |
+| Temperature per programme | `number.…_normal_temperature`, `…_reduced_temperature`, `…_comfort_temperature` (eco?) |
+| Burner active, modulation | `binary_sensor.…_burner`, `sensor.…_burner_modulation` |
+| Supply, return, outside, boiler temperature | `sensor.…_supply_temperature`, `…_return_temperature`, `…_outside_temperature`, `…_boiler_temperature` |
+| Circulation pump | `binary_sensor.…_circulation_pump` |
+| Hot water | `water_heater.…_domestic_hot_water` (current and target temperature), `button.…_activate_one_time_charge` |
+| Gas, heating and hot water | `sensor.…_heating_gas_consumption_today`, `sensor.…_dhw_gas_consumption_today` (and per week, month) |
+| Heating curve | `number.…_heating_curve_slope`, `number.…_heating_curve_shift` |
+| Burner hours, starts | `sensor.…_burner_hours`, `sensor.…_burner_starts` |
+| Next service | not always provided |
+
+## Open
+
+- How to navigate there (a tab in the bottom nav, a tap on "Ketel Eco" in the status band, or a tap on the boiler's temperature on Living).
+- Whether the heating curve belongs here at all: rarely touched, and a wrong value is felt for days.
+- The schedule ("tot 22:00, dan Sleep") only if HA has it.

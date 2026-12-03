@@ -2,6 +2,7 @@ import type { HassEntity } from 'home-assistant-js-websocket';
 import { useState, type ReactNode } from 'react';
 import { useRunAction, type RunStatus } from '../hooks/useRunAction';
 import { haptic } from '../lib/haptic';
+import { readableTemperature } from '../lib/airco';
 import { mowerRowDetail, mowerStatus } from '../lib/mower';
 import { rowModel, type LightMember, turnOnLight, type RowOptions, type RGB } from '../lib/rooms';
 import type { MowerConfig, SetpointConfig } from '../config/rooms';
@@ -11,7 +12,7 @@ import { CameraRow } from './cameras/CameraRow';
 import { Icon, type IconName } from './Icon';
 import { LightSheet } from './LightSheet';
 import { MowerSheet } from './MowerSheet';
-import { TemperatureStepper } from './TemperatureStepper';
+import { RadiatorSheet } from './RadiatorSheet';
 
 interface Props {
   entity: HassEntity;
@@ -138,18 +139,7 @@ export function EntityControl({ entity, name, options = {}, myPosition, members,
   }
 
   if (model.kind === 'climate' && setpoint) {
-    // No second line (yet): the setpoint is on the right, and the room's status line says whether it's warm.
-    const nameOnly = (
-      <>
-        <span className="icon-tile">
-          <Icon name={icon ?? model.icon} />
-        </span>
-        <span className="card-text">
-          <span className="row__name">{name}</span>
-        </span>
-      </>
-    );
-    return <RadiatorRow hass={hass} thermostat={entity} label={nameOnly} setpoint={setpoint} />;
+    return <RadiatorRow hass={hass} thermostat={entity} name={name} icon={icon ?? model.icon} setpoint={setpoint} />;
   }
 
   if (model.kind === 'climate' && model.run) {
@@ -336,36 +326,64 @@ function tintFor(colorFromEntity?: RGB) {
 interface RadiatorRowProps {
   hass: HomeAssistant;
   thermostat: HassEntity;
-  label: ReactNode;
+  name: string;
+  icon: IconName;
   setpoint: SetpointConfig;
 }
 
 /**
- * A radiator thermostat (docs/design/bathroom-heating): its name, and − and +
- * around its setpoint (the `temperature` attribute) on the right, without
- * modes. Each tap moves it `setpoint.step`, within `min` and `max`, sent with
- * `climate.set_temperature`; a change by an automation shows up right away.
+ * A radiator thermostat (docs/design/bathroom-heating), like the mower: the
+ * whole row opens its sheet with − and +. The second line says whether it
+ * heats and how far its valve is open, like a light's "Aan · 80%".
  */
-function RadiatorRow({ hass, thermostat, label, setpoint }: RadiatorRowProps) {
-  const setpointFromEntity = Number.parseFloat(String(thermostat.attributes.temperature ?? ''));
-  const hasSetpoint = !Number.isNaN(setpointFromEntity);
+function RadiatorRow({ hass, thermostat, name, icon, setpoint }: RadiatorRowProps) {
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const heatingDetail = radiatorDetail(thermostat, setpoint.valveOpening ? hass.states[setpoint.valveOpening] : undefined);
 
-  const sendSetpoint = (target: number) =>
-    hass.callService('climate', 'set_temperature', { temperature: target }, { entity_id: thermostat.entity_id });
+  const openSheet = () => {
+    haptic('selection');
+    setIsSheetOpen(true);
+  };
 
   return (
-    <div className="row-item row radiator-row">
-      {label}
-      {hasSetpoint && (
-        <TemperatureStepper
-          targetFromEntity={setpointFromEntity}
-          step={setpoint.step}
-          min={setpoint.min}
-          max={setpoint.max}
-          sendTarget={sendSetpoint}
-          size="compact"
+    <div className="row-item">
+      <button type="button" className="row row--opens-sheet" onClick={openSheet}>
+        <span className="icon-tile">
+          <Icon name={icon} />
+        </span>
+        <span className="card-text">
+          <span className="row__name">{name}</span>
+          <span className="card-detail">{heatingDetail}</span>
+        </span>
+        <span className="row__chevron" aria-hidden>
+          <Icon name="chevron" />
+        </span>
+      </button>
+      {isSheetOpen && (
+        <RadiatorSheet
+          hass={hass}
+          thermostat={thermostat}
+          name={name}
+          setpoint={setpoint}
+          heatingDetail={heatingDetail}
+          onClose={() => setIsSheetOpen(false)}
         />
       )}
     </div>
   );
+}
+
+/**
+ * "Verwarmt naar 21° · klep 64%" while `hvac_action` is heating, "In rust · 21°"
+ * otherwise; without a valve sensor, without "klep".
+ */
+function radiatorDetail(thermostat: HassEntity, valveOpeningEntity: HassEntity | undefined): string {
+  const setpoint = Number.parseFloat(String(thermostat.attributes.temperature ?? ''));
+  const setpointText = Number.isNaN(setpoint) ? undefined : `${readableTemperature(setpoint)}°`;
+  const valveOpening = Number.parseFloat(valveOpeningEntity?.state ?? '');
+  const valveText = Number.isNaN(valveOpening) ? undefined : `klep ${Math.round(valveOpening)}%`;
+  const isHeating = thermostat.attributes.hvac_action === 'heating';
+
+  if (isHeating) return [setpointText ? `Verwarmt naar ${setpointText}` : 'Verwarmt', valveText].filter(Boolean).join(' · ');
+  return ['In rust', setpointText].filter(Boolean).join(' · ');
 }

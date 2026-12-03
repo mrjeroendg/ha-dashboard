@@ -54,14 +54,20 @@ export const STATUS: { people: StatusEntity[]; lights: StatusEntity[]; aircos: S
  * The boiler's programme, at the start of the status band
  * (docs/design/bathroom-heating): "Ketel Eco". It matters because in Eco or
  * Nacht, the bathroom can't warm up whatever its setpoint is. `presets` names
- * each `preset_mode`; one that isn't listed shows as HA reports it.
+ * each `preset_mode` and gives the flame its colour (the owner's choice: Eco
+ * green, Comfort the primary colour, Nacht dark purple); one that isn't
+ * listed shows as HA reports it, with the Normaal flame.
  */
 export const BOILER = {
   entity: Entity.BOILER_HEATING,
   icon: 'flame' as IconName,
-  color: '#e8913a',
   name: 'Ketel',
-  presets: { home: 'Normaal', eco: 'Eco', sleep: 'Nacht', comfort: 'Comfort' } as Record<string, string>,
+  presets: {
+    home: { name: 'Normaal', color: '#e8913a' },
+    eco: { name: 'Eco', color: '#6bab3e' },
+    sleep: { name: 'Nacht', color: '#6b4fb8' },
+    comfort: { name: 'Comfort', color: 'var(--accent)' },
+  } as Record<string, { name: string; color: string }>,
 };
 
 /**

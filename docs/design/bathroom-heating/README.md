@@ -2,13 +2,13 @@
 
 The bathroom heating on its room page, its batteries in "Alles in orde", and the boiler's programme in the status band on Thuis. Dark mode only.
 
-> 🛠 **Parts 1, 2, 4, 5 and 6 built** (3 December) from the owner's spec. **Part 3 (is it heating, how far is the valve open) is a design waiting for a choice:** [`status-options.png`](./status-options.png) ([`status-options.html`](./status-options.html)).
+> 🛠 **Built** (3 December) from the owner's spec, then adjusted: the radiator's − and + moved into a sheet, heating and the valve on the row's second line for now, and the boiler's flame coloured by its programme.
 >
-> Code: the badkamer in `src/config/rooms.ts`; `TemperatureStepper` (shared with the airco sheet) and `RadiatorRow` in `EntityControl.tsx`; `roomHeatingStatus` and `batteryItem` in `src/lib/rooms.ts`; the status line in `RoomView.tsx`; `BOILER` in `src/config/status.ts` and `boilerItem` in `src/lib/houseStatus.ts`.
+> Code: the badkamer in `src/config/rooms.ts`; `TemperatureStepper` (shared with the airco sheet), `RadiatorSheet.tsx`, and `RadiatorRow` and `radiatorDetail` in `EntityControl.tsx`; `roomHeatingStatus` and `batteryItem` in `src/lib/rooms.ts`; the status line in `RoomView.tsx`; `BOILER` in `src/config/status.ts` and `boilerItem` in `src/lib/houseStatus.ts`.
 
 As built (dev mode, mock values):
 
-![The bathroom](./built.png) ![The status band](./built-band.png)
+![The bathroom](./built.png) ![The radiator's sheet](./built-sheet.png) ![The status band](./built-band.png)
 
 ## Entities
 
@@ -27,22 +27,16 @@ The build session had no access to the live entity list. An entity that doesn't 
 
 The room header, like the other rooms: the wall thermometer's temperature large, "62% vochtigheid" under it. Not the thermostat's own `current_temperature`, which is measured next to the radiator.
 
-## 2. The radiator's − and +
+## 2. The radiator: a row and a sheet
 
-- **A row "Radiator"** with − setpoint + on its right, the airco sheet's control made compact (`TemperatureStepper`, shared). No modes, no sheet.
+- **A row "Radiator"**, like the mower: the whole row opens its sheet (a chevron on the right; controls keep their own look, CLAUDE.md). A first version with − and + in the row itself was dropped: it looked weird (owner, 3 December).
+- **The sheet:** "Radiator" next to the handle, the setpoint large with − and + (`TemperatureStepper`, the airco sheet's control, shared), and the row's second line under it. No modes.
 - **0,5° per tap, 15–25°** (`setpoint` in the room config). Sent with `climate.set_temperature` 0,7 s after the last tap, so three quick taps make one call of +1,5°, like the airco.
-- **Always the live setpoint:** when an automation changes it (21° in the morning, 17–18° later), the row follows; only while you're tapping does it show your own value.
-- No second line yet: that's part 3.
+- **Always the live setpoint:** when an automation changes it (21° in the morning, 17–18° later), the sheet and the row follow; only while you're tapping does the sheet show your own value.
 
-## 3. Heating or idle, and the valve (design, not built)
+## 3. Heating or idle, and the valve
 
-Three options, each heating and idle, in [`status-options.png`](./status-options.png):
-
-- **A · A second line:** "Verwarmt · 64%" with a small flame, or "In rust".
-- **B · The icon lights up:** like a light that's on, the tile turns orange (a flame) while heating, with "Klep 64% open"; idle: the normal tile and "In rust".
-- **C · A ring around the icon:** a thin ring shows the valve opening, orange with a flame while heating, grey idle; "Verwarmt · 64%" under the name.
-
-From `hvac_action` (`heating` / `idle`) and the valve sensor (%).
+**For now on the row's second line,** like a light's "Aan · 80%" (owner, 3 December): **"Verwarmt naar 21° · klep 64%"** while `hvac_action` is `heating`, **"In rust · 21°"** otherwise; without the valve sensor (`setpoint.valveOpening`), without "klep". A final design comes later and should also cover the aircos, which can cool. The first options (A: a line with a flame, B: the icon lights up, C: a ring around the icon), none chosen: [`status-options.png`](./status-options.png) ([`status-options.html`](./status-options.html)).
 
 ## 4. The status line
 
@@ -62,4 +56,4 @@ The thermometer's and the radiator thermostat's batteries are in the bathroom's 
 
 ## 6. The boiler instead of Cara
 
-"Cara is aan het drinken" is gone. In its place, first in the band: a flame and **"Ketel Normaal / Eco / Nacht / Comfort"**, from `preset_mode` (home, eco, sleep, comfort). A programme that isn't listed shows as HA names it. Without the boiler, nothing.
+"Cara is aan het drinken" is gone. In its place, first in the band: a flame and **"Ketel Normaal / Eco / Nacht / Comfort"**, from `preset_mode` (home, eco, sleep, comfort). The flame's colour follows the programme (the owner's choice): Eco **green** `#6bab3e`, Comfort the **primary colour** (the accent), Nacht **dark purple** `#6b4fb8`, Normaal orange `#e8913a`. A programme that isn't listed shows as HA names it, with the orange flame. Without the boiler, nothing.

@@ -596,11 +596,6 @@ button.quick-card:active { transform: scale(0.97); }
 .safety-dot.is-warming-up { background: var(--accent); }
 .room-heating-status:has(.is-offline) { color: var(--text); }
 
-/* A radiator thermostat's row: − setpoint + at the end, smaller than in the airco sheet. */
-.airco-target--compact { flex: none; gap: 8px; }
-.airco-target--compact .airco-target__value { min-width: 52px; font-family: inherit; font-size: 18px; font-weight: 600; }
-.airco-target--compact .airco-target__step { width: 36px; height: 36px; }
-.airco-target--compact .airco-target__step .icon { width: 18px; height: 18px; }
 
 /* Veiligheid's own spacing inside the shared bottom sheet. */
 .safety-sheet { padding: 0 16px calc(34px + env(safe-area-inset-bottom)); }

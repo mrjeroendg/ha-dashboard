@@ -143,7 +143,8 @@ function boilerItem(states: HassEntities): StatusItem | undefined {
   const presetMode = states[BOILER.entity]?.attributes.preset_mode;
   if (typeof presetMode !== 'string' || presetMode === '') return undefined;
 
-  return { icon: BOILER.icon, iconColor: BOILER.color, highlighted: BOILER.name, text: BOILER.presets[presetMode] ?? presetMode };
+  const preset = BOILER.presets[presetMode] ?? { name: presetMode, color: BOILER.presets.home.color };
+  return { icon: BOILER.icon, iconColor: preset.color, highlighted: BOILER.name, text: preset.name };
 }
 
 /** "Jan is jarig" for one birthday, "2 jarigen vandaag" for more; nothing without. */

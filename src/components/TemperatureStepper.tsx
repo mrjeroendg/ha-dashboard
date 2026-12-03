@@ -12,8 +12,6 @@ interface Props {
   max: number;
   /** Sends a new setpoint to HA. */
   sendTarget(target: number): Promise<unknown>;
-  /** Large in the airco sheet, compact at the end of a row. */
-  size?: 'large' | 'compact';
 }
 
 /** How long after the last − / + tap the target is sent, so a few quick taps make one call. */
@@ -25,7 +23,7 @@ const SEND_TARGET_AFTER_MILLISECONDS = 700;
  * away; the last one is sent shortly after. Otherwise it shows what HA
  * reports, so a change from elsewhere shows up too.
  */
-export function TemperatureStepper({ targetFromEntity, step, min, max, sendTarget, size = 'large' }: Props) {
+export function TemperatureStepper({ targetFromEntity, step, min, max, sendTarget }: Props) {
   const targetControl = useControlValue(targetFromEntity, (targetFromHass, targetInApp) => targetFromHass === targetInApp);
   const targetInApp = targetControl.currentValueInApp ?? targetFromEntity;
   const sendTimer = useRef<number | undefined>(undefined);
@@ -65,7 +63,7 @@ export function TemperatureStepper({ targetFromEntity, step, min, max, sendTarge
   };
 
   return (
-    <div className={`airco-target${size === 'compact' ? ' airco-target--compact' : ''}`}>
+    <div className="airco-target">
       <button type="button" className="airco-target__step" aria-label="Kouder" disabled={targetInApp <= min} onClick={() => changeTargetBy(-1)}>
         <Icon name="minus" />
       </button>

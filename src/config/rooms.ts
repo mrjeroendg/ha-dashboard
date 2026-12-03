@@ -15,8 +15,9 @@ export interface RoomEntity {
   /** A robot lawn mower's sheet (docs/design/lawn-mower). */
   mower?: MowerConfig;
   /**
-   * A radiator thermostat as − and + around its setpoint, without modes
-   * (docs/design/bathroom-heating): from `min` to `max` in steps of `step` °C.
+   * A radiator thermostat (docs/design/bathroom-heating): a row that opens a
+   * sheet with − and + around its setpoint, without modes, from `min` to `max`
+   * in steps of `step` °C.
    */
   setpoint?: SetpointConfig;
 }
@@ -25,6 +26,8 @@ export interface SetpointConfig {
   min: number;
   max: number;
   step: number;
+  /** How far the valve is open (%), on the row's second line: "Verwarmt naar 21° · klep 64%". */
+  valveOpening?: Entity;
 }
 
 /**
@@ -212,7 +215,11 @@ export const ROOMS: RoomConfig[] = [
       { entity: Entity.BATHROOM_RADIATOR_THERMOSTAT_BATTERY, name: 'Radiator' }
     ],
     entities: [
-      { entity: Entity.BATHROOM_RADIATOR_THERMOSTAT, name: 'Radiator', setpoint: { min: 15, max: 25, step: 0.5 } },
+      {
+        entity: Entity.BATHROOM_RADIATOR_THERMOSTAT,
+        name: 'Radiator',
+        setpoint: { min: 15, max: 25, step: 0.5, valveOpening: Entity.BATHROOM_RADIATOR_VALVE_OPENING }
+      },
       { entity: Entity.BATHROOM_VELUX, name: 'Velux', myPosition: Entity.BATHROOM_VELUX_MY_POSITION }
     ],
   },

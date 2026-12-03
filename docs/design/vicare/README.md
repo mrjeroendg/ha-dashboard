@@ -2,6 +2,17 @@
 
 A page for everything useful the ViCare integration gives for the boiler (`climate.vscotho1_200_11_heating`, a Vitodens 200). Design only; how to get there is still open.
 
+## Round 2 (owner, 3 December): only the first screen, with more body
+
+![Round 2](./mockup-2.png) ([`mockup-2.html`](./mockup-2.html))
+
+- **The thermostat leads:** a large dial with the setpoint, in the active programme's colour, − and + under it. The living's temperature and the burner's state and power are gone.
+- **Two temperatures:** the heating water (supply) and the hot water in the tank (with its target), each a tile with a glow in its colour.
+- **Programmes below, more polished:** V1 as 2×2 cards, V2 as a list with a radio; each with its icon, colour, temperature and what it's for.
+- Warm water controls, readings, gas, heating curve and maintenance are left out for now.
+
+## Round 1
+
 ![Mockup](./mockup.png) ([`mockup.html`](./mockup.html))
 
 ## From top to bottom

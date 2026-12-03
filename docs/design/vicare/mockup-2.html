@@ -1,0 +1,99 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>ViCare 2</title><style>
+body{margin:0;padding:32px;background:#e9e6dd;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:repeat(2,390px);gap:34px 40px;align-items:start}
+.cap{min-height:56px;font-size:15px;font-weight:600;color:#3d3c38;margin:0 0 10px}.cap small{display:block;font-weight:400;color:#73726c;margin-top:3px;line-height:1.35}
+.phone{--bg:#262624;--surface:#30302e;--text:#f5f4ef;--muted:#a6a39b;--border:rgba(245,244,239,.08);--accent:#d97757;--accent-soft:rgba(217,119,87,.18);--water:#4a90d9;--heat:#e8913a;
+position:relative;width:390px;height:844px;border-radius:44px;overflow:hidden;background:var(--bg);color:var(--text);box-shadow:0 20px 50px rgba(0,0,0,.12)}
+.in{padding:56px 20px 0}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lbl{font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 4px}
+h1{margin:0 4px;font-family:ui-serif,"New York",Georgia,serif;font-weight:400;font-size:36px;line-height:1.15}
+.sec{margin:24px 4px 10px;font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.card{border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
+/* dial */
+.dial{position:relative;padding:18px 16px 18px;display:flex;flex-direction:column;align-items:center}
+.dial svg.arc{width:260px;height:200px}
+.dial .val{position:absolute;top:78px;left:0;right:0;text-align:center}
+.dial .val b{display:block;font-family:ui-serif,"New York",Georgia,serif;font-weight:400;font-size:72px;line-height:1}
+.dial .val small{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--muted)}
+.dial .val small svg{width:16px;height:16px}
+.btns{display:flex;justify-content:space-between;width:100%;margin-top:-34px;padding:0 6px}
+.btn{width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:28px}
+/* temps */
+.temps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.temp{position:relative;overflow:hidden;padding:14px 14px 14px;border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);min-height:118px;display:flex;flex-direction:column;justify-content:space-between}
+.temp .t{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);position:relative}.temp .t svg{width:17px;height:17px;color:var(--c)}
+.temp .n{position:relative;font-family:ui-serif,"New York",Georgia,serif;font-size:40px;line-height:1}.temp .n small{font-family:-apple-system,system-ui,sans-serif;font-size:13px;color:var(--muted);margin-left:6px}
+.temp .glow{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,color-mix(in srgb,var(--c) 22%,transparent))}
+.temp .scale{position:relative;height:5px;border-radius:3px;background:rgba(245,244,239,.08);margin-top:10px;overflow:hidden}.temp .scale b{display:block;height:100%;border-radius:3px;background:var(--c)}
+/* programmes A: 2x2 cards */
+.progs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prog{position:relative;padding:14px;border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);display:flex;flex-direction:column;gap:14px}
+.prog .top{display:flex;justify-content:space-between;align-items:center}
+.prog .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(245,244,239,.06);color:var(--c)}
+.prog .deg{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.prog b{display:block;font-size:16px;font-weight:600}.prog span.s{font-size:13px;color:var(--muted)}
+.prog.on{background:color-mix(in srgb,var(--c) 16%,var(--surface));box-shadow:inset 0 0 0 1.5px var(--c)}
+.prog.on .ic{background:var(--c);color:#262624}
+.prog.on .deg{color:var(--text)}
+/* programmes B: list */
+.list{padding:6px 14px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border)}.li:first-child{border-top:0}
+.li .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(245,244,239,.06);color:var(--c)}
+.li .tx{flex:1}.li .tx b{display:block;font-size:15px;font-weight:500}.li .tx small{font-size:13px;color:var(--muted)}
+.li .deg{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.li .radio{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(245,244,239,.25)}
+.li.on .ic{background:var(--c);color:#262624}.li.on .radio{box-shadow:inset 0 0 0 7px var(--c)}.li.on .deg{color:var(--text)}
+.dock{position:absolute;left:12px;right:12px;bottom:16px}.nav{height:56px;border-radius:30px;background:rgba(48,48,46,.92);box-shadow:inset 0 0 0 1px var(--border)}
+.fade{position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(transparent,var(--bg) 70%)}
+</style></head><body></body>
+<script>
+const svg=(d)=>`<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const home=svg('<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>');
+const leaf=svg('<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7"/>');
+const moon=svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>');
+const sun=svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
+const drop=svg('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>');
+const radiator=svg('<path d="M5 6v13M9 6v13M13 6v13M17 6v13M3 9h18M3 16h18"/>');
+const flame=svg('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.3-5 .3 1.6 1.2 2.6 2.2 2.6C11 8 11 5.5 12 3z"/>');
+
+const PROGRAMMES=[
+ {name:'Home',desc:'Overdag, normaal',icon:home,temp:'20°',color:'#e8913a'},
+ {name:'Eco',desc:'Zuinig, iets koeler',icon:leaf,temp:'18°',color:'#6bab3e'},
+ {name:'Sleep',desc:"'s Nachts",icon:moon,temp:'17°',color:'#8f76d6'},
+ {name:'Comfort',desc:'Extra warm, tijdelijk',icon:sun,temp:'22°',color:'#d97757'},
+];
+const active=PROGRAMMES[1];
+
+// Arc from 10° to 30°, 240 degrees, the setpoint filled in the programme's colour.
+function arc(value){
+  const cx=130,cy=120,r=100,start=150,sweep=240;
+  const point=(angle)=>[cx+r*Math.cos(angle*Math.PI/180),cy+r*Math.sin(angle*Math.PI/180)];
+  const path=(from,to)=>{const [x1,y1]=point(from),[x2,y2]=point(to);return `M${x1} ${y1} A${r} ${r} 0 ${to-from>180?1:0} 1 ${x2} ${y2}`};
+  const valueAngle=start+(value-10)/20*sweep;
+  const [kx,ky]=point(valueAngle);
+  const ticks=Array.from({length:21},(_,index)=>{const angle=start+index/20*sweep;const [x1,y1]=[cx+(r-16)*Math.cos(angle*Math.PI/180),cy+(r-16)*Math.sin(angle*Math.PI/180)];const [x2,y2]=[cx+(r-(index%5?20:24))*Math.cos(angle*Math.PI/180),cy+(r-(index%5?20:24))*Math.sin(angle*Math.PI/180)];return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}).join('');
+  return `<svg class="arc" viewBox="0 0 260 200"><path d="${path(start,start+sweep)}" fill="none" stroke="rgba(245,244,239,.08)" stroke-width="14" stroke-linecap="round"/>
+  <path d="${path(start,valueAngle)}" fill="none" stroke="${active.color}" stroke-width="14" stroke-linecap="round"/>
+  <g stroke="rgba(245,244,239,.22)" stroke-width="1.5">${ticks}</g>
+  <circle cx="${kx}" cy="${ky}" r="11" fill="#f5f4ef"/></svg>`;
+}
+const dial=`<div class="card dial">${arc(18)}<div class="val"><b>18°</b><small style="color:${active.color}">${active.icon}<span style="color:var(--muted)">Eco</span></small></div>
+<div class="btns"><span class="btn">−</span><span class="btn">+</span></div></div>`;
+
+const temps=`<div class="temps">
+ <div class="temp" style="--c:var(--heat)"><div class="glow" style="height:62%"></div><span class="t">${radiator}Verwarmingswater</span><span class="n">46°</span></div>
+ <div class="temp" style="--c:var(--water)"><div class="glow" style="height:80%"></div><span class="t">${drop}Warm water</span><span class="n">48°<small>van 50°</small></span></div>
+</div>`;
+
+const progsCards=`<div class="progs">${PROGRAMMES.map((programme)=>`<div class="prog ${programme===active?'on':''}" style="--c:${programme.color}"><div class="top"><span class="ic">${programme.icon}</span><span class="deg">${programme.temp}</span></div><div><b>${programme.name}</b><span class="s">${programme.desc}</span></div></div>`).join('')}</div>`;
+const progsList=`<div class="card list">${PROGRAMMES.map((programme)=>`<div class="li ${programme===active?'on':''}" style="--c:${programme.color}"><span class="ic">${programme.icon}</span><div class="tx"><b>${programme.name}</b><small>${programme.desc}</small></div><span class="deg">${programme.temp}</span><span class="radio"></span></div>`).join('')}</div>`;
+
+const page=(inner)=>`<div class="phone"><div class="in"><p class="lbl">Verwarming</p><h1>Ketel</h1>${inner}</div><div class="fade"></div><div class="dock"><div class="nav"></div></div></div>`;
+const shots=[
+ ['V1 · Draaiknop, programma\'s als kaarten','De thermostaat groot bovenaan, in de kleur van het programma. Daaronder hoe warm het verwarmings- en het warme water is, en de vier programma\'s als kaarten (2×2).',
+  page(`<div style="margin-top:18px">${dial}</div>${temps}<p class="sec">Programma</p>${progsCards}`)],
+ ['V2 · Draaiknop, programma\'s als lijst','Zelfde bovenkant; de programma\'s als lijst met een keuzerondje, met wat elk programma is.',
+  page(`<div style="margin-top:18px">${dial}</div>${temps}<p class="sec">Programma</p>${progsList}`)],
+];
+document.body.innerHTML=shots.map(([title,sub,html])=>`<div><p class="cap">${title}<small>${sub}</small></p>${html}</div>`).join('');
+</script></html>

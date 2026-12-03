@@ -14,6 +14,26 @@ export interface RoomEntity {
   members?: RoomLightMember[];
   /** A robot lawn mower's sheet (docs/design/lawn-mower). */
   mower?: MowerConfig;
+  /**
+   * A radiator thermostat as − and + around its setpoint, without modes
+   * (docs/design/bathroom-heating): from `min` to `max` in steps of `step` °C.
+   */
+  setpoint?: SetpointConfig;
+}
+
+export interface SetpointConfig {
+  min: number;
+  max: number;
+  step: number;
+}
+
+/**
+ * A room heated by a radiator thermostat (docs/design/bathroom-heating): the
+ * status line under the room name ("Op temperatuur", "Aan het opwarmen",
+ * "Sensor offline") compares the room's `temperature` with its setpoint.
+ */
+export interface RoomHeating {
+  thermostat: Entity;
 }
 
 /** The mower's other entities, each optional: leave one out to hide its line in the sheet. */
@@ -57,6 +77,7 @@ interface RoomBase {
   temperature?: Entity;
   humidity?: Entity;
   safety?: Array<Entity | RoomSafety>;
+  heating?: RoomHeating;
 }
 
 export type RoomConfig =
@@ -183,7 +204,15 @@ export const ROOMS: RoomConfig[] = [
     id: 'badkamer',
     name: "Badkamer",
     icon: 'shower',
+    temperature: Entity.BATHROOM_TEMPERATURE,
+    humidity: Entity.BATHROOM_HUMIDITY,
+    heating: { thermostat: Entity.BATHROOM_RADIATOR_THERMOSTAT },
+    safety: [
+      { entity: Entity.BATHROOM_THERMOMETER_BATTERY, name: 'Thermometer' },
+      { entity: Entity.BATHROOM_RADIATOR_THERMOSTAT_BATTERY, name: 'Radiator' }
+    ],
     entities: [
+      { entity: Entity.BATHROOM_RADIATOR_THERMOSTAT, name: 'Radiator', setpoint: { min: 15, max: 25, step: 0.5 } },
       { entity: Entity.BATHROOM_VELUX, name: 'Velux', myPosition: Entity.BATHROOM_VELUX_MY_POSITION }
     ],
   },

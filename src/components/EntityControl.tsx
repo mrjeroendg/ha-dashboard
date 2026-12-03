@@ -4,13 +4,14 @@ import { useRunAction, type RunStatus } from '../hooks/useRunAction';
 import { haptic } from '../lib/haptic';
 import { mowerRowDetail, mowerStatus } from '../lib/mower';
 import { rowModel, type LightMember, turnOnLight, type RowOptions, type RGB } from '../lib/rooms';
-import type { MowerConfig } from '../config/rooms';
+import type { MowerConfig, SetpointConfig } from '../config/rooms';
 import type { HomeAssistant } from '../types/hass';
 import { AircoSheet } from './AircoSheet';
 import { CameraRow } from './cameras/CameraRow';
 import { Icon, type IconName } from './Icon';
 import { LightSheet } from './LightSheet';
 import { MowerSheet } from './MowerSheet';
+import { TemperatureStepper } from './TemperatureStepper';
 
 interface Props {
   entity: HassEntity;
@@ -20,6 +21,8 @@ interface Props {
   members?: LightMember[];
   /** Lawn mower: its other entities (docs/design/lawn-mower). */
   mower?: MowerConfig;
+  /** Radiator thermostat: − and + around its setpoint instead of the airco sheet (docs/design/bathroom-heating). */
+  setpoint?: SetpointConfig;
   hass: HomeAssistant;
   /** Overrides the icon that goes with the entity's domain, e.g. a shortcut's own icon. */
   icon?: IconName;
@@ -32,7 +35,7 @@ interface Props {
  * sheet, the mower sheet. Nothing extra by itself: a light only opens the light sheet when its
  * `members` are configured.
  */
-export function EntityControl({ entity, name, options = {}, myPosition, members, mower, hass, icon }: Props) {
+export function EntityControl({ entity, name, options = {}, myPosition, members, mower, setpoint, hass, icon }: Props) {
   const model = rowModel(entity, options);
   const [status, run] = useRunAction();
   const isBusy = status === 'busy';
@@ -132,6 +135,21 @@ export function EntityControl({ entity, name, options = {}, myPosition, members,
 
   if (model.kind === 'camera') {
     return <CameraRow hass={hass} cameraEntity={entity} name={name} icon={icon ?? model.icon} />;
+  }
+
+  if (model.kind === 'climate' && setpoint) {
+    // No second line (yet): the setpoint is on the right, and the room's status line says whether it's warm.
+    const nameOnly = (
+      <>
+        <span className="icon-tile">
+          <Icon name={icon ?? model.icon} />
+        </span>
+        <span className="card-text">
+          <span className="row__name">{name}</span>
+        </span>
+      </>
+    );
+    return <RadiatorRow hass={hass} thermostat={entity} label={nameOnly} setpoint={setpoint} />;
   }
 
   if (model.kind === 'climate' && model.run) {
@@ -313,4 +331,41 @@ function tintFor(colorFromEntity?: RGB) {
   const isLightColor = luminance > 0.7;
 
   return { background: `rgb(${colorFromEntity.join(' ')})`, color: isLightColor ? '#1f1e1d' : '#fff' };
+}
+
+interface RadiatorRowProps {
+  hass: HomeAssistant;
+  thermostat: HassEntity;
+  label: ReactNode;
+  setpoint: SetpointConfig;
+}
+
+/**
+ * A radiator thermostat (docs/design/bathroom-heating): its name, and − and +
+ * around its setpoint (the `temperature` attribute) on the right, without
+ * modes. Each tap moves it `setpoint.step`, within `min` and `max`, sent with
+ * `climate.set_temperature`; a change by an automation shows up right away.
+ */
+function RadiatorRow({ hass, thermostat, label, setpoint }: RadiatorRowProps) {
+  const setpointFromEntity = Number.parseFloat(String(thermostat.attributes.temperature ?? ''));
+  const hasSetpoint = !Number.isNaN(setpointFromEntity);
+
+  const sendSetpoint = (target: number) =>
+    hass.callService('climate', 'set_temperature', { temperature: target }, { entity_id: thermostat.entity_id });
+
+  return (
+    <div className="row-item row radiator-row">
+      {label}
+      {hasSetpoint && (
+        <TemperatureStepper
+          targetFromEntity={setpointFromEntity}
+          step={setpoint.step}
+          min={setpoint.min}
+          max={setpoint.max}
+          sendTarget={sendSetpoint}
+          size="compact"
+        />
+      )}
+    </div>
+  );
 }

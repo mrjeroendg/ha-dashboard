@@ -78,6 +78,14 @@ export enum Entity {
   // Bathroom
   BATHROOM_VELUX = 'cover.velux',
   BATHROOM_VELUX_MY_POSITION = 'button.velux_my_position',
+  // The thermometer on the wall: the room's temperature (the radiator thermostat measures right next to the radiator).
+  BATHROOM_TEMPERATURE = 'sensor.0xf044d3fffe4f87fe_temperature',
+  BATHROOM_HUMIDITY = 'sensor.0xf044d3fffe4f87fe_humidity',
+  BATHROOM_THERMOMETER_BATTERY = 'sensor.0xf044d3fffe4f87fe_battery',
+  // The radiator thermostat (Danfoss Ally): setpoint in `temperature`, heating or idle in `hvac_action`.
+  BATHROOM_RADIATOR_THERMOSTAT = 'climate.0x881a14fffe672db5',
+  BATHROOM_RADIATOR_VALVE_OPENING = 'sensor.0x881a14fffe672db5_pi_heating_demand',
+  BATHROOM_RADIATOR_THERMOSTAT_BATTERY = 'sensor.0x881a14fffe672db5_battery',
 
   // Garden: Jaqueline, the lawn mower (Worx Landroid)
   GARDEN_LAWN_MOWER = 'lawn_mower.jeroen_dg2_gmail_com_jaqueline',
@@ -126,8 +134,8 @@ export enum Entity {
   // Today's birthdays, filled each night by an HA automation from calendar.birthdays
   BIRTHDAYS_TODAY_LIST = 'todo.birthdays_today',
 
-  // Cara's water fountain: the pump runs for a while every 15 minutes
-  CARA_WATER_FOUNTAIN = 'switch.0x94a081fffe562fad',
+  // The boiler (Viessmann): its programme in `preset_mode` (home, eco, sleep, comfort)
+  BOILER_HEATING = 'climate.vscotho1_200_11_heating',
 
   // General groups
   ALL_ROLLER_SHUTTERS = 'cover.roller_shutters',

@@ -1,6 +1,6 @@
 import type { HassEntities, HassEntity } from 'home-assistant-js-websocket';
 import type { IconName } from '../components/Icon';
-import { BIRTHDAYS, NOW, STATUS, type StatusEntity } from '../config/status';
+import { BIRTHDAYS, BOILER, STATUS, type StatusEntity } from '../config/status';
 import type { HomeAssistant } from '../types/hass';
 import { isAircoOn } from './airco';
 import { Entity } from '../config/entities';
@@ -138,14 +138,12 @@ export interface StatusItem {
   text?: string;
 }
 
-/** Something from src/config/status.ts `NOW` that's on right now: "Cara is aan het drinken". */
-function nowItems(states: HassEntities): StatusItem[] {
-  return NOW.filter((nowEntity) => states[nowEntity.entity]?.state === 'on').map((nowEntity) => ({
-    icon: nowEntity.icon,
-    iconColor: nowEntity.color,
-    highlighted: nowEntity.name,
-    text: nowEntity.text,
-  }));
+/** The boiler's programme from src/config/status.ts `BOILER`: "Ketel Eco"; nothing without it. */
+function boilerItem(states: HassEntities): StatusItem | undefined {
+  const presetMode = states[BOILER.entity]?.attributes.preset_mode;
+  if (typeof presetMode !== 'string' || presetMode === '') return undefined;
+
+  return { icon: BOILER.icon, iconColor: BOILER.color, highlighted: BOILER.name, text: BOILER.presets[presetMode] ?? presetMode };
 }
 
 /** "Jan is jarig" for one birthday, "2 jarigen vandaag" for more; nothing without. */
@@ -159,9 +157,9 @@ function birthdaysItem(birthdayNames: string[]): StatusItem | undefined {
 }
 
 /**
- * The status band on Thuis (docs/design/now-ticker), in this order: who's
- * home, today's birthdays, the travel time home, lights, aircos, doors and
- * windows, then what's happening now. Only the entities in
+ * The status band on Thuis (docs/design/now-ticker), in this order: the
+ * boiler's programme, who's home, today's birthdays, the travel time home,
+ * lights, aircos, doors and windows. Only the entities in
  * src/config/status.ts count.
  */
 export function houseStatusItems(hass: HomeAssistant, now: Date, birthdayNames: string[]): StatusItem[] {
@@ -173,7 +171,7 @@ export function houseStatusItems(hass: HomeAssistant, now: Date, birthdayNames: 
   const openingsPart = openings(states);
 
   const statusItems: Array<StatusItem | undefined> = [
-    ...nowItems(states),
+    boilerItem(states),
     whoIsHome ? { icon: 'home', iconColor: 'var(--accent)', highlighted: whoIsHome } : undefined,
     birthdaysItem(birthdayNames),
     travelTimeHome ? { icon: 'car', highlighted: travelTimeHome } : undefined,

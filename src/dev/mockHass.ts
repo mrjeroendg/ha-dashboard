@@ -115,8 +115,19 @@ function baseStates(): HassEntities {
     entity('media_player.woonkamer', 'idle', { friendly_name: 'Woonkamer' }),
     // Today's birthdays (src/config/status.ts BIRTHDAYS): the state is the number of open items.
     entity('todo.birthdays_today', '2', { friendly_name: 'Birthdays today' }),
-    // Cara's water fountain (src/config/status.ts NOW): on, so the status band shows her drinking.
-    entity('switch.0x94a081fffe562fad', 'on', { friendly_name: 'Drinkfontein Cara' }),
+    // The boiler (src/config/status.ts BOILER): in Eco, so the status band shows "Ketel Eco".
+    entity('climate.vscotho1_200_11_heating', 'heat', { friendly_name: 'Ketel', preset_mode: 'eco', preset_modes: ['home', 'eco', 'sleep', 'comfort'] }),
+    // The bathroom (docs/design/bathroom-heating): 19,6° against a setpoint of 21°, so "Aan het opwarmen";
+    // the radiator heats with its valve 64% open, and the thermostat's battery is low.
+    entity('sensor.0xf044d3fffe4f87fe_temperature', '19.6', { unit_of_measurement: '°C', device_class: 'temperature' }),
+    entity('sensor.0xf044d3fffe4f87fe_humidity', '62', { unit_of_measurement: '%', device_class: 'humidity' }),
+    entity('sensor.0xf044d3fffe4f87fe_battery', '87', { unit_of_measurement: '%', device_class: 'battery' }),
+    entity('climate.0x881a14fffe672db5', 'heat', {
+      friendly_name: 'Radiator badkamer', temperature: 21, current_temperature: 23.4, hvac_action: 'heating',
+      min_temp: 5, max_temp: 35, target_temp_step: 0.5, hvac_modes: ['heat'],
+    }),
+    entity('sensor.0x881a14fffe672db5_pi_heating_demand', '64', { unit_of_measurement: '%' }),
+    entity('sensor.0x881a14fffe672db5_battery', '17', { unit_of_measurement: '%', device_class: 'battery' }),
     // The media card uses the IDs from src/config/media.ts, so mock those.
     entity(SONOS, 'idle', { friendly_name: 'Woonkamer', volume_level: 0.3, supported_features: 1 | 4 | 16 | 32 | 4096 }),
     entity(CHROMECAST, 'playing', {

@@ -1,7 +1,7 @@
 import type { HassEntities, HassEntity } from 'home-assistant-js-websocket';
 import type { IconName } from '../components/Icon';
 import type { Entity } from '../config/entities';
-import type { MowerConfig, RoomConfig, RoomEntity, RoomSafety } from '../config/rooms';
+import type { MowerConfig, RoomConfig, RoomEntity, RoomHeating, RoomSafety, SetpointConfig } from '../config/rooms';
 import type { Shortcut } from '../config/shortcuts';
 import type { HomeAssistant } from '../types/hass';
 import { aircoDetail, isAircoOn, toggleAirco } from './airco';
@@ -19,6 +19,8 @@ export type Row = {
   members?: LightMember[];
   /** Lawn mower: its other entities (docs/design/lawn-mower). */
   mower?: MowerConfig;
+  /** Radiator thermostat: − and + around its setpoint (docs/design/bathroom-heating). */
+  setpoint?: SetpointConfig;
 };
 
 export interface LightMember {
@@ -40,6 +42,7 @@ export interface ResolvedRoom {
   temperature?: string;
   humidity?: string;
   safety?: Array<Entity | RoomSafety>;
+  heating?: RoomHeating;
   sections: ResolvedSection[];
 }
 
@@ -59,6 +62,7 @@ export function resolveRows(entities: Array<Entity | RoomEntity>, states: HassEn
         ?.filter((member) => member.entity in states)
         .map((member) => ({ entity: states[member.entity], name: member.name })),
       mower: entityConfig.mower,
+      setpoint: entityConfig.setpoint,
     }));
 }
 
@@ -68,13 +72,14 @@ export function resolveRows(entities: Array<Entity | RoomEntity>, states: HassEn
  */
 export function resolveRooms(rooms: RoomConfig[], states: HassEntities): ResolvedRoom[] {
   return rooms
-    .map(({ id, name, icon, temperature, humidity, safety, ...list }) => ({
+    .map(({ id, name, icon, temperature, humidity, safety, heating, ...list }) => ({
       id,
       name,
       icon,
       temperature,
       humidity,
       safety,
+      heating,
       sections: (list.sections ?? [{ title: undefined, shortcuts: [], entities: list.entities ?? [] }])
         .map((s) => ({ title: s.title, shortcuts: s.shortcuts ?? [], rows: resolveRows(s.entities, states) }))
         .filter((s) => s.rows.length > 0 || s.shortcuts.length > 0),
@@ -436,7 +441,19 @@ function smokeItem(entity: HassEntity, battery?: number): Pick<SafetyItem, 'icon
 }
 
 /**
- * Doors and smoke detectors of a room (docs/design/room-safety), told apart by
+ * A battery on its own, e.g. a thermometer's (docs/design/bathroom-heating):
+ * "Ok", or low: orange under 20%, red under 10%.
+ */
+function batteryItem(batteryPercentage: number): Pick<SafetyItem, 'icon' | 'state' | 'level'> {
+  const isLow = batteryPercentage < 20;
+  if (!isLow) return { icon: 'battery', state: 'Ok' };
+
+  const level = batteryPercentage < 10 ? 'high' : 'medium';
+  return { icon: 'battery', state: `Batterij ${number(batteryPercentage, 0)}%`, level };
+}
+
+/**
+ * Doors, smoke detectors and batteries of a room (docs/design/room-safety), told apart by
  * their device class. Missing or unavailable entities, and other device
  * classes, are left out.
  */
@@ -450,6 +467,8 @@ export function roomSafety(room: ResolvedRoom, states: HassEntities) {
       const name = safetyConfig.name ?? String(entity.attributes.friendly_name ?? safetyConfig.entity);
       if (deviceClass === 'door') return [{ id: safetyConfig.entity, name, ...doorItem(entity) }];
       if (deviceClass === 'smoke') return [{ id: safetyConfig.entity, name, ...smokeItem(entity, sensorValue(states, safetyConfig.battery)) }];
+      const batteryPercentage = sensorValue(states, safetyConfig.entity);
+      if (deviceClass === 'battery' && batteryPercentage !== undefined) return [{ id: safetyConfig.entity, name, ...batteryItem(batteryPercentage) }];
       return [];
     });
   if (items.length === 0) return undefined;
@@ -465,4 +484,41 @@ export function roomSafety(room: ResolvedRoom, states: HassEntities) {
       : `${attention.length} ${attention.length === 1 ? 'vraagt' : 'vragen'} aandacht`;
 
   return { items, attention, ok, level, summary };
+}
+
+/** How long the room's thermometer may stay silent before it counts as offline. */
+const THERMOMETER_OFFLINE_AFTER_MILLISECONDS = 30 * 60_000;
+/** Further below the setpoint than this, the room is still warming up. */
+const WARMING_UP_MARGIN_DEGREES = 0.5;
+
+export interface HeatingStatus {
+  text: 'Sensor offline' | 'Aan het opwarmen' | 'Op temperatuur';
+  /** The dot: red for offline, the accent while warming up, green at temperature. */
+  level: 'offline' | 'warming-up' | 'at-temperature';
+}
+
+/**
+ * The status line of a heated room (docs/design/bathroom-heating), in this
+ * order: "Sensor offline" when the room's thermometer is unavailable or
+ * silent for over 30 minutes, "Aan het opwarmen" when the room is more than
+ * 0,5° below the radiator thermostat's setpoint, otherwise "Op temperatuur".
+ */
+export function roomHeatingStatus(room: ResolvedRoom, states: HassEntities, now: Date): HeatingStatus | undefined {
+  const thermostat = room.heating && states[room.heating.thermostat];
+  if (!thermostat || !room.temperature) return undefined;
+
+  const roomTemperature = sensorValue(states, room.temperature);
+  // The thermometer's newest report: also its humidity, which changes more often than the temperature.
+  const lastReports = [room.temperature, room.humidity]
+    .map((entityId) => (entityId ? states[entityId]?.last_updated : undefined))
+    .filter((lastUpdated): lastUpdated is string => lastUpdated !== undefined)
+    .map((lastUpdated) => Date.parse(lastUpdated));
+  const millisecondsSinceLastReport = now.getTime() - Math.max(0, ...lastReports);
+  const isThermometerOffline = roomTemperature === undefined || millisecondsSinceLastReport > THERMOMETER_OFFLINE_AFTER_MILLISECONDS;
+  if (isThermometerOffline) return { text: 'Sensor offline', level: 'offline' };
+
+  const setpoint = Number.parseFloat(String(thermostat.attributes.temperature ?? ''));
+  const isWarmingUp = !Number.isNaN(setpoint) && roomTemperature < setpoint - WARMING_UP_MARGIN_DEGREES;
+
+  return isWarmingUp ? { text: 'Aan het opwarmen', level: 'warming-up' } : { text: 'Op temperatuur', level: 'at-temperature' };
 }

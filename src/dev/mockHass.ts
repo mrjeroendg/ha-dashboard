@@ -115,6 +115,15 @@ function baseStates(): HassEntities {
     entity('media_player.woonkamer', 'idle', { friendly_name: 'Woonkamer' }),
     // Today's birthdays (src/config/status.ts BIRTHDAYS): the state is the number of open items.
     entity('todo.birthdays_today', '2', { friendly_name: 'Birthdays today' }),
+    // Veiligheid (docs/design/room-safety, G1): the front door open, the sliding window's battery low, the garage's smoke detector offline.
+    entity('binary_sensor.0x001788011004451e_contact', 'on', { device_class: 'door' }),
+    entity('sensor.0x001788011004451e_battery', '74', { unit_of_measurement: '%', device_class: 'battery' }),
+    entity('binary_sensor.0x001788011004451e_tamper', 'off', { device_class: 'tamper' }),
+    entity('binary_sensor.0x001788011004452e_contact', 'off', { device_class: 'window' }),
+    entity('sensor.0x001788011004452e_battery', '12', { unit_of_measurement: '%', device_class: 'battery' }),
+    entity('binary_sensor.0x001788011004452e_tamper', 'off', { device_class: 'tamper' }),
+    { ...entity('binary_sensor.0x0015bc003106405f_smoke', 'unavailable', { device_class: 'smoke' }), last_changed: minutesAgo(83) },
+    entity('sensor.0x0015bc003106405f_battery', '91', { unit_of_measurement: '%', device_class: 'battery' }),
     // The boiler (src/config/status.ts BOILER): in Eco, so the status band shows "Ketel Eco".
     entity('climate.vscotho1_200_11_heating', 'heat', { friendly_name: 'Ketel', preset_mode: 'eco', preset_modes: ['home', 'eco', 'sleep', 'comfort'] }),
     // The bathroom (docs/design/bathroom-heating): 19,6° against a setpoint of 21°, so "Aan het opwarmen";

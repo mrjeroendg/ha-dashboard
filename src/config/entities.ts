@@ -13,7 +13,12 @@ export enum Entity {
   LIVING_CUPBOARD_LIGHT_LEFT = 'light.0x001788010efb449a',
   LIVING_CUPBOARD_LIGHT_RIGHT = 'light.0x001788010efb4490',
   LIVING_FRONT_DOOR_CONTACT = 'binary_sensor.0x001788011004451e_contact',
+  // The contacts' battery and tamper sensors, named the way Zigbee2MQTT names them (not checked against HA yet).
+  LIVING_FRONT_DOOR_BATTERY = 'sensor.0x001788011004451e_battery',
+  LIVING_FRONT_DOOR_TAMPER = 'binary_sensor.0x001788011004451e_tamper',
   LIVING_SLIDING_WINDOW_CONTACT = 'binary_sensor.0x001788011004452e_contact',
+  LIVING_SLIDING_WINDOW_BATTERY = 'sensor.0x001788011004452e_battery',
+  LIVING_SLIDING_WINDOW_TAMPER = 'binary_sensor.0x001788011004452e_tamper',
   LIVING_SCREENS_ALL = 'cover.screens',
   LIVING_SCREEN_LEFT_FRONT = 'cover.rts_16774497',
   LIVING_SCREEN_LEFT_FRONT_MY_POSITION = 'button.rts_16774497_my_position',

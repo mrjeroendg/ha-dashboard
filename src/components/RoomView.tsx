@@ -21,8 +21,8 @@ export function RoomView({ room, hass }: Props) {
   const section = sections[Math.min(tab, sections.length - 1)];
   const tabs = sections.length > 1;
   const climate = roomClimate(room, hass.states);
-  const safety = roomSafety(room, hass.states);
   const now = useNow();
+  const safety = roomSafety(room, hass.states, now);
   const heatingStatus = roomHeatingStatus(room, hass.states, now);
 
   return (

@@ -69,4 +69,12 @@ The owner leans to **G1**. When a device's chips don't fit next to its name (W1�
 - **W2 · The worst, then "+1":** as many as fit, red before orange, the rest as "+1".
 - **W3 · Icons only:** the chips drop their word and keep their icon; numbers like 8% stay.
 
-**Chosen (3 December): G1, with the chips always on a second line** under the name, lined up with it, also for a single chip. **Every device shows all its signals** (the owner's choice): what's fine as a grey chip ("Dicht", the battery "86%", "Niet gesaboteerd"; a smoke detector "Geen rook" and its battery), what needs attention in red or orange. An offline device shows only "Offline sinds 14:02", since its other signals are unknown then: [`devices-mockup.png`](./devices-mockup.png) ([`devices-mockup.html`](./devices-mockup.html)). Not built yet: it needs each device's entities grouped in the room config (its state, battery, tamper; availability from the entities themselves).
+**Chosen (3 December): G1, with the chips always on a second line** under the name, lined up with it, also for a single chip. **Every device shows all its signals** (the owner's choice): what's fine as a grey chip ("Dicht", the battery "86%", "Niet gesaboteerd"; a smoke detector "Geen rook" and its battery), what needs attention in red or orange. An offline device shows only "Offline sinds 14:02", since its other signals are unknown then: [`devices-mockup.png`](./devices-mockup.png) ([`devices-mockup.html`](./devices-mockup.html)). **Built** (3 December), with an **"Online"** chip as the counterpart of "Offline" (the owner's question):
+
+![Built: Living, Garage, Badkamer](./built-devices.png)
+
+- **A device** is one entry in a room's `safety`: its `entity` (a door or window contact, a smoke detector, or a battery on its own), with optional `battery` and `tamper` entities.
+- **Its chips, in this order:** open or closed ("Open" red, "Dicht" grey; a smoke detector "Rook" red or "Geen rook"), the battery ("74%", orange under 20%, red under 10%, for all devices now; smoke detectors were orange under 15% before), tampered with or not ("Gesaboteerd" red, "Niet gesaboteerd"), and "Online".
+- **Offline:** when its `entity` is unavailable, only "Offline sinds 14:18" (red; with the day when it wasn't today), since the rest is unknown then. Before, an unavailable device was silently left out, so "Alles in orde" stayed green.
+- **Counting:** a device that needs attention for any signal counts once in "2 vragen aandacht".
+- **Not checked:** the Living contacts' battery and tamper entities follow Zigbee2MQTT's naming (`sensor.<ieee>_battery`, `binary_sensor.<ieee>_tamper`) and weren't checked against HA; a missing one simply has no chip.

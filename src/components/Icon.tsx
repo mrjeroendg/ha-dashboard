@@ -324,6 +324,11 @@ const PATHS = {
     </>
   ),
   route: <path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" />,
+  // Veiligheid's chips (docs/design/room-safety): reachable or not, tampered with or not.
+  online: <path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01" />,
+  offline: <path d="M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.7M5 12.5a10 10 0 0 1 3.4-2M19 12.5a10 10 0 0 0-4-2.3M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18" />,
+  shieldCheck: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" />,
+  shieldAlert: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16h.01" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;

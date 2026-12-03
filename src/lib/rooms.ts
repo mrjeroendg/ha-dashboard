@@ -418,66 +418,123 @@ export function roomClimate(room: ResolvedRoom, states: HassEntities) {
 /** 'high' is red, 'medium' orange; undefined means in orde. */
 export type SafetyLevel = 'high' | 'medium';
 
+/** One signal of a device: "Open" in red, "86%" with a battery in grey, "Online". */
+export interface SafetyChip {
+  icon: IconName;
+  text: string;
+  level?: SafetyLevel;
+}
+
+/** One device in "Veiligheid": its icon and name, and a chip per signal. */
 export interface SafetyItem {
   id: string;
   name: string;
   icon: IconName;
-  state: string;
+  chips: SafetyChip[];
+  /** The worst of its chips. */
   level?: SafetyLevel;
 }
 
-/** A door: "Open" (red) or "Dicht". */
-function doorItem(entity: HassEntity): Pick<SafetyItem, 'icon' | 'state' | 'level'> {
-  const open = entity.state === 'on';
-  return open ? { icon: 'door', state: 'Open', level: 'high' } : { icon: 'door', state: 'Dicht' };
+/** The worst of some levels: red beats orange; undefined when all are in orde. */
+function worstLevel(levels: Array<SafetyLevel | undefined>): SafetyLevel | undefined {
+  if (levels.includes('high')) return 'high';
+  if (levels.includes('medium')) return 'medium';
+  return undefined;
 }
 
-/** A smoke detector: "Rook" (red), a low battery (orange under 15%, red under 10%), or "Ok". */
-function smokeItem(entity: HassEntity, battery?: number): Pick<SafetyItem, 'icon' | 'state' | 'level'> {
-  if (entity.state === 'on') return { icon: 'smoke', state: 'Rook', level: 'high' };
-  if (battery === undefined || battery >= 15) return { icon: 'smoke', state: 'Ok' };
-  const level = battery < 10 ? 'high' : 'medium';
-  return { icon: 'smoke', state: `Batterij ${number(battery, 0)}%`, level };
-}
-
-/**
- * A battery on its own, e.g. a thermometer's (docs/design/bathroom-heating):
- * "Ok", or low: orange under 20%, red under 10%.
- */
-function batteryItem(batteryPercentage: number): Pick<SafetyItem, 'icon' | 'state' | 'level'> {
+/** A battery: orange under 20%, red under 10%, otherwise grey. */
+function batteryChip(batteryPercentage: number): SafetyChip {
+  const isEmpty = batteryPercentage < 10;
   const isLow = batteryPercentage < 20;
-  if (!isLow) return { icon: 'battery', state: 'Ok' };
+  const level = worstLevel([isEmpty ? 'high' : undefined, isLow ? 'medium' : undefined]);
 
-  const level = batteryPercentage < 10 ? 'high' : 'medium';
-  return { icon: 'battery', state: `Batterij ${number(batteryPercentage, 0)}%`, level };
+  return { icon: 'battery', text: `${number(batteryPercentage, 0)}%`, level };
+}
+
+/** "Offline sinds 14:02", or with the day when it wasn't today: "Offline sinds 2 dec". */
+function offlineSince(entity: HassEntity, now: Date): string {
+  const wentOffline = new Date(entity.last_changed);
+  const isToday = wentOffline.toDateString() === now.toDateString();
+  const moment = isToday
+    ? wentOffline.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })
+    : wentOffline.toLocaleDateString('nl-BE', { day: 'numeric', month: 'short' }).replace('.', '');
+
+  return `Offline sinds ${moment}`;
+}
+
+/** The device's own signal, from its device class: open or closed, smoke or none; nothing for a battery on its own. */
+function mainChip(entity: HassEntity): SafetyChip | undefined {
+  const deviceClass = entity.attributes.device_class;
+  const isOn = entity.state === 'on';
+
+  if (deviceClass === 'smoke') return isOn ? { icon: 'smoke', text: 'Rook', level: 'high' } : { icon: 'smoke', text: 'Geen rook' };
+  if (deviceClass === 'battery') return undefined;
+
+  const icon = deviceClass === 'window' ? 'window' : 'door';
+  return isOn ? { icon, text: 'Open', level: 'high' } : { icon, text: 'Dicht' };
+}
+
+const deviceIcon = (entity: HassEntity): IconName => {
+  const deviceClass = entity.attributes.device_class;
+  if (deviceClass === 'smoke') return 'smoke';
+  if (deviceClass === 'battery') return 'battery';
+  return deviceClass === 'window' ? 'window' : 'door';
+};
+
+/**
+ * One device (docs/design/room-safety, G1): "Offline sinds 14:02" alone when
+ * its entity is unavailable (the rest is unknown then); otherwise a chip per
+ * signal, in this order: open or closed (or smoke), the battery, tampered
+ * with or not, and "Online". What needs attention is red or orange, the rest
+ * grey.
+ */
+function safetyDevice(safetyConfig: RoomSafety, states: HassEntities, now: Date): SafetyItem {
+  const entity = states[safetyConfig.entity];
+  const name = safetyConfig.name ?? String(entity.attributes.friendly_name ?? safetyConfig.entity);
+  const icon = deviceIcon(entity);
+
+  if (UNAVAILABLE.has(entity.state)) {
+    return { id: safetyConfig.entity, name, icon, chips: [{ icon: 'offline', text: offlineSince(entity, now), level: 'high' }], level: 'high' };
+  }
+
+  const isBatteryOnItsOwn = entity.attributes.device_class === 'battery';
+  const batteryPercentage = sensorValue(states, isBatteryOnItsOwn ? safetyConfig.entity : safetyConfig.battery);
+  const tamperEntity = safetyConfig.tamper ? states[safetyConfig.tamper] : undefined;
+  const isTamperKnown = tamperEntity !== undefined && !UNAVAILABLE.has(tamperEntity.state);
+  const isTampered = tamperEntity?.state === 'on';
+  const tamperChip: SafetyChip | undefined = isTampered
+    ? { icon: 'shieldAlert', text: 'Gesaboteerd', level: 'high' }
+    : { icon: 'shieldCheck', text: 'Niet gesaboteerd' };
+
+  const chips = [
+    mainChip(entity),
+    batteryPercentage === undefined ? undefined : batteryChip(batteryPercentage),
+    isTamperKnown ? tamperChip : undefined,
+    { icon: 'online', text: 'Online' } as SafetyChip,
+  ].filter((chip): chip is SafetyChip => chip !== undefined);
+
+  return { id: safetyConfig.entity, name, icon, chips, level: worstLevel(chips.map((chip) => chip.level)) };
 }
 
 /**
- * Doors, smoke detectors and batteries of a room (docs/design/room-safety), told apart by
- * their device class. Missing or unavailable entities, and other device
- * classes, are left out.
+ * The devices of a room's "Veiligheid" (docs/design/room-safety): doors and
+ * windows, smoke detectors, batteries on their own, each with its signals as
+ * chips. A device that needs attention for any signal (open, smoke, a low
+ * battery, tampered with, offline) counts once. Entities missing from HA are
+ * left out; unavailable ones show as offline.
  */
-export function roomSafety(room: ResolvedRoom, states: HassEntities) {
+export function roomSafety(room: ResolvedRoom, states: HassEntities, now: Date) {
   const items: SafetyItem[] = (room.safety ?? [])
     .map((safetyConfig) => (typeof safetyConfig === 'string' ? { entity: safetyConfig } : safetyConfig))
-    .filter((safetyConfig) => safetyConfig.entity in states && !UNAVAILABLE.has(states[safetyConfig.entity].state))
-    .flatMap((safetyConfig) => {
-      const entity = states[safetyConfig.entity];
-      const deviceClass = entity.attributes.device_class;
-      const name = safetyConfig.name ?? String(entity.attributes.friendly_name ?? safetyConfig.entity);
-      if (deviceClass === 'door') return [{ id: safetyConfig.entity, name, ...doorItem(entity) }];
-      if (deviceClass === 'smoke') return [{ id: safetyConfig.entity, name, ...smokeItem(entity, sensorValue(states, safetyConfig.battery)) }];
-      const batteryPercentage = sensorValue(states, safetyConfig.entity);
-      if (deviceClass === 'battery' && batteryPercentage !== undefined) return [{ id: safetyConfig.entity, name, ...batteryItem(batteryPercentage) }];
-      return [];
-    });
+    .filter((safetyConfig) => safetyConfig.entity in states)
+    .map((safetyConfig) => safetyDevice(safetyConfig, states, now));
   if (items.length === 0) return undefined;
 
-  const red = items.filter((i) => i.level === 'high');
-  const orange = items.filter((i) => i.level === 'medium');
+  const red = items.filter((item) => item.level === 'high');
+  const orange = items.filter((item) => item.level === 'medium');
   const attention = [...red, ...orange];
-  const ok = items.filter((i) => !i.level);
-  const level: SafetyLevel | undefined = red.length ? 'high' : orange.length ? 'medium' : undefined;
+  const ok = items.filter((item) => !item.level);
+  const level = worstLevel(items.map((item) => item.level));
   const summary =
     attention.length === 0
       ? 'Alles in orde'

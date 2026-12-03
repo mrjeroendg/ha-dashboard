@@ -61,10 +61,18 @@ export interface RoomLightMember {
   name: string;
 }
 
+/**
+ * One device in a room's "Veiligheid" (docs/design/room-safety): a door or
+ * window contact, a smoke detector, or a battery on its own, with its other
+ * entities as chips. Offline when `entity` is unavailable.
+ */
 export interface RoomSafety {
   entity: Entity;
   name?: string;
+  /** The device's battery (%): orange under 20%, red under 10%. */
   battery?: Entity;
+  /** The device's tamper sensor: "Gesaboteerd" while on. */
+  tamper?: Entity;
 }
 
 export interface RoomSection {
@@ -93,8 +101,14 @@ export const ROOMS: RoomConfig[] = [
     name: 'Living',
     icon: 'sofa',
     safety: [
-      { entity: Entity.LIVING_FRONT_DOOR_CONTACT, 'name': 'Voordeur' },
-      { entity: Entity.LIVING_SLIDING_WINDOW_CONTACT, 'name': 'Schuifraam' }
+      {
+        entity: Entity.LIVING_FRONT_DOOR_CONTACT, name: 'Voordeur',
+        battery: Entity.LIVING_FRONT_DOOR_BATTERY, tamper: Entity.LIVING_FRONT_DOOR_TAMPER
+      },
+      {
+        entity: Entity.LIVING_SLIDING_WINDOW_CONTACT, name: 'Schuifraam',
+        battery: Entity.LIVING_SLIDING_WINDOW_BATTERY, tamper: Entity.LIVING_SLIDING_WINDOW_TAMPER
+      }
     ],
     sections: [
       {

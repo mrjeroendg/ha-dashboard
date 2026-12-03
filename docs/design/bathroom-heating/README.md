@@ -50,7 +50,7 @@ It's checked again every minute.
 
 ## 5. Batteries in "Alles in orde"
 
-The thermometer's and the radiator thermostat's batteries are in the bathroom's safety list, like the smoke detectors elsewhere: "Ok", or "Batterij 17%" in orange under 20% (red under 10%), which turns the line into "1 vraagt aandacht". A battery is recognised by its `device_class: battery` ([room-safety](../room-safety/README.md)).
+The thermometer's and the radiator thermostat's batteries are in the bathroom's safety list, like the smoke detectors elsewhere: "Ok", or "Batterij 17%" in orange under 20% (red under 10%), which turns the line into "1 vraagt aandacht". A battery is recognised by its `device_class: battery`. Since 3 December every device in Veiligheid shows its signals as chips ([room-safety](../room-safety/README.md)): here the battery and "Online".
 
 ![The safety sheet](./built-safety.png)
 

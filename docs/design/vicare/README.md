@@ -2,6 +2,12 @@
 
 A page for everything useful the ViCare integration gives for the boiler (`climate.vscotho1_200_11_heating`, a Vitodens 200). Design only; how to get there is still open.
 
+## Round 3 (owner, 3 December): with what we already have
+
+![Round 3](./mockup-3.png) ([`mockup-3.html`](./mockup-3.html), rendered from the real components)
+
+No new controls: the thermostat is `TemperatureStepper` (the airco and radiator sheets), with what you're setting under it ("Eco-temperatuur"); the programmes are a `ChoiceRow` (the airco's modes), Home, Eco, Sleep and Comfort as icons with the chosen name on the right; the heating water and the hot water are two tiles in the pin tile's look. Round 2's dial and programme cards are dropped.
+
 ## Round 2 (owner, 3 December): only the first screen, with more body
 
 ![Round 2](./mockup-2.png) ([`mockup-2.html`](./mockup-2.html))

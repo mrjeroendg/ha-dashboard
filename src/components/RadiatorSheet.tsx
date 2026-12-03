@@ -9,7 +9,7 @@ interface Props {
   thermostat: HassEntity;
   name: string;
   setpoint: SetpointConfig;
-  /** The row's second line, under the setpoint: "Verwarmt naar 21° · pin 64%". */
+  /** Under the setpoint: "Verwarmt · pin 64%" or "In rust". */
   heatingDetail: string;
   onClose(): void;
 }

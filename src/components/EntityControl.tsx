@@ -338,7 +338,10 @@ interface RadiatorRowProps {
  */
 function RadiatorRow({ hass, thermostat, name, icon, setpoint }: RadiatorRowProps) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const heatingDetail = radiatorDetail(thermostat, setpoint.valveOpening ? hass.states[setpoint.valveOpening] : undefined);
+  const valveOpeningEntity = setpoint.valveOpening ? hass.states[setpoint.valveOpening] : undefined;
+  const heatingDetail = radiatorDetail(thermostat, valveOpeningEntity, true);
+  // The sheet shows the setpoint large, so its line leaves it out: "Verwarmt · pin 64%".
+  const heatingDetailInSheet = radiatorDetail(thermostat, valveOpeningEntity, false);
 
   const openSheet = () => {
     haptic('selection');
@@ -365,7 +368,7 @@ function RadiatorRow({ hass, thermostat, name, icon, setpoint }: RadiatorRowProp
           thermostat={thermostat}
           name={name}
           setpoint={setpoint}
-          heatingDetail={heatingDetail}
+          heatingDetail={heatingDetailInSheet}
           onClose={() => setIsSheetOpen(false)}
         />
       )}
@@ -375,11 +378,13 @@ function RadiatorRow({ hass, thermostat, name, icon, setpoint }: RadiatorRowProp
 
 /**
  * "Verwarmt naar 21° · pin 64%" while `hvac_action` is heating, "In rust · 21°"
- * otherwise; without a valve sensor, without "pin".
+ * otherwise; without a valve sensor, without "pin". Without the setpoint
+ * (`withSetpoint` false, for the sheet): "Verwarmt · pin 64%", "In rust".
  */
-function radiatorDetail(thermostat: HassEntity, valveOpeningEntity: HassEntity | undefined): string {
+function radiatorDetail(thermostat: HassEntity, valveOpeningEntity: HassEntity | undefined, withSetpoint: boolean): string {
   const setpoint = Number.parseFloat(String(thermostat.attributes.temperature ?? ''));
-  const setpointText = Number.isNaN(setpoint) ? undefined : `${readableTemperature(setpoint)}°`;
+  const hasSetpointToShow = withSetpoint && !Number.isNaN(setpoint);
+  const setpointText = hasSetpointToShow ? `${readableTemperature(setpoint)}°` : undefined;
   const valveOpening = Number.parseFloat(valveOpeningEntity?.state ?? '');
   const valveText = Number.isNaN(valveOpening) ? undefined : `pin ${Math.round(valveOpening)}%`;
   const isHeating = thermostat.attributes.hvac_action === 'heating';

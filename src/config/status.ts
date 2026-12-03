@@ -3,7 +3,7 @@ import { Entity } from './entities';
 
 /**
  * The status band on Thuis (docs/design/now-ticker), e.g. "Iedereen thuis ·
- * 3 lichten aan · alles gesloten · Cara is aan het drinken", scrolling by.
+ * 3 lichten aan · alles gesloten", after the boiler's programme, scrolling by.
  * Only the entities listed here count; nothing is found automatically. Each
  * entry is `{ entity, name? }`, like a control in a room: `name` replaces HA's
  * name where it's shown ("Jeroen thuis", the rows in "Nu").
@@ -51,21 +51,18 @@ export const STATUS: { people: StatusEntity[]; lights: StatusEntity[]; aircos: S
 };
 
 /**
- * Something happening right now, at the end of the status band while its
- * entity is `on` (docs/design/now-ticker): "Cara is aan het drinken". `name`
- * is in white, `text` in grey, after the icon in `color`.
+ * The boiler's programme, at the start of the status band
+ * (docs/design/bathroom-heating): "Ketel Eco". It matters because in Eco or
+ * Nacht, the bathroom can't warm up whatever its setpoint is. `presets` names
+ * each `preset_mode`; one that isn't listed shows as HA reports it.
  */
-export interface NowEntity {
-  entity: Entity;
-  icon: IconName;
-  color: string;
-  name: string;
-  text: string;
-}
-
-export const NOW: NowEntity[] = [
-  { entity: Entity.CARA_WATER_FOUNTAIN, icon: 'cat', color: '#6cb8e6', name: 'Cara', text: 'is aan het drinken' },
-];
+export const BOILER = {
+  entity: Entity.BOILER_HEATING,
+  icon: 'flame' as IconName,
+  color: '#e8913a',
+  name: 'Ketel',
+  presets: { home: 'Normaal', eco: 'Eco', sleep: 'Nacht', comfort: 'Comfort' } as Record<string, string>,
+};
 
 /**
  * Today's birthdays (docs/design/now-ticker), right after who's home in the

@@ -590,6 +590,18 @@ button.quick-card:active { transform: scale(0.97); }
 .safety-dot.is-high { background: #e5534b; }
 .safety-dot.is-medium { background: #e8913a; }
 
+/* A heated room's status under its name (docs/design/bathroom-heating): the safety line's look, but not a button. */
+.room-heating-status { display: flex; align-items: center; gap: 6px; margin: 0; padding: 2px 0 4px; font-size: 13px; color: var(--text-muted); }
+.safety-dot.is-offline { background: #e5534b; }
+.safety-dot.is-warming-up { background: var(--accent); }
+.room-heating-status:has(.is-offline) { color: var(--text); }
+
+/* A radiator thermostat's row: − setpoint + at the end, smaller than in the airco sheet. */
+.airco-target--compact { flex: none; gap: 8px; }
+.airco-target--compact .airco-target__value { min-width: 52px; font-family: inherit; font-size: 18px; font-weight: 600; }
+.airco-target--compact .airco-target__step { width: 36px; height: 36px; }
+.airco-target--compact .airco-target__step .icon { width: 18px; height: 18px; }
+
 /* Veiligheid's own spacing inside the shared bottom sheet. */
 .safety-sheet { padding: 0 16px calc(34px + env(safe-area-inset-bottom)); }
 .safety-sheet .bottom-sheet__grab { padding-bottom: 6px; }

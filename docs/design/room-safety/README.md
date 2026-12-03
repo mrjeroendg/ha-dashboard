@@ -35,6 +35,7 @@ Told apart by the entity's `device_class` (Developer tools → States). Other de
 | `smoke` | Ok | Rook (red) |
 | `smoke` + `battery` under 15% | | Batterij 14% (orange) |
 | `smoke` + `battery` under 10% | | Batterij 9% (red) |
+| `battery` (a battery on its own, e.g. a thermometer's) | Ok | Batterij 17% (orange under 20%), Batterij 9% (red under 10%) |
 
 Smoke beats the battery. `battery` is optional: a sensor with the percentage.
 

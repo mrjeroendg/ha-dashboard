@@ -1,0 +1,45 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Radiator status</title><style>
+body{margin:0;padding:32px;background:#e9e6dd;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:repeat(3,390px);gap:28px}
+.cap{min-height:110px;font-size:15px;font-weight:600;color:#3d3c38;margin:0 0 10px}.cap small{display:block;font-weight:400;color:#73726c;margin-top:3px;line-height:1.35}
+.phone{--bg:#262624;--surface:#30302e;--text:#f5f4ef;--muted:#a6a39b;--border:rgba(245,244,239,.08);--accent:#d97757;--soft:rgba(217,119,87,.18);
+width:390px;border-radius:44px 44px 0 0;overflow:hidden;background:var(--bg);color:var(--text);padding:26px 24px 30px;box-sizing:border-box}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.head{display:flex;justify-content:space-between;align-items:baseline}
+h1{margin:6px 0 4px;font-family:ui-serif,Georgia,serif;font-weight:400;font-size:34px}
+.temp{font-family:ui-serif,Georgia,serif;font-size:34px;text-align:right}.temp small{display:block;font-family:inherit;font-size:13px;color:var(--muted)}
+.line{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:2px 0}.dot{width:6px;height:6px;border-radius:50%}
+.card{margin-top:18px;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.tile{flex:none;width:36px;height:36px;border-radius:12px;background:var(--bg);color:var(--accent);display:grid;place-items:center}
+.tile.on{background:var(--accent);color:#fff}
+.txt{flex:1;min-width:0}.txt b{display:block;font-size:16px;font-weight:500}.txt small{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px;color:var(--muted);margin-top:2px}
+.txt small.heating{color:var(--text)}.txt small svg{width:13px;height:13px;color:var(--accent)}
+.step{display:flex;align-items:center;gap:8px}.step i{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-style:normal;font-size:20px}
+.step span{min-width:52px;text-align:center;font-size:18px;font-weight:600}
+.valve{margin:-4px 16px 14px 66px}.valve .track{height:6px;border-radius:3px;background:rgba(245,244,239,.08);overflow:hidden}.valve .fill{height:100%;border-radius:3px;background:var(--accent)}
+.valve .lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.ring{position:relative;width:36px;height:36px;flex:none}.ring svg{position:absolute;inset:0;width:36px;height:36px}
+.ring .ic{position:absolute;inset:0;display:grid;place-items:center;color:var(--accent)}.ring .ic svg{position:static;width:18px;height:18px}
+.state{font-size:12px;color:var(--muted);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+</style></head><body></body><script>
+const svg=(inner)=>`<svg viewBox="0 0 24 24">${inner}</svg>`;
+const thermo=svg('<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/>');
+const flame=svg('<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8a7 7 0 0 0 7 7z"/>');
+const stepper=`<div class="step"><i>−</i><span>21°</span><i>+</i></div>`;
+const head=`<div class="kicker">Kamer</div><div class="head"><div><h1>Badkamer</h1><div class="line"><span class="dot" style="background:#199e70"></span>Alles in orde ›</div><div class="line"><span class="dot" style="background:#d97757"></span>Aan het opwarmen</div></div><div class="temp">19,6°<small>62% vochtigheid</small></div></div>`;
+// A: second line
+const A=(heating,valve)=>`<div class="card"><div class="row"><span class="tile">${thermo}</span><span class="txt"><b>Radiator</b><small class="${heating?'heating':''}">${heating?flame+'Verwarmt · '+valve+'%':'In rust'}</small></span>${stepper}</div></div>`;
+// B: lit tile + second line
+const B=(heating,valve)=>`<div class="card"><div class="row"><span class="tile ${heating?'on':''}">${flame}</span><span class="txt"><b>Radiator</b><small>${heating?'Klep '+valve+'% open':'In rust'}</small></span>${stepper}</div></div>`;
+// C: ring around the icon = valve opening
+const ring=(valve,heating)=>{const r=16,c=2*Math.PI*r;return `<span class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="${r}" stroke="rgba(245,244,239,.1)" stroke-width="3" fill="none"/><circle cx="18" cy="18" r="${r}" stroke="${heating?'#d97757':'#a6a39b'}" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="${c*valve/100} ${c}" transform="rotate(-90 18 18)"/></svg><span class="ic">${heating?flame:thermo}</span></span>`;};
+const C=(heating,valve)=>`<div class="card"><div class="row">${ring(valve,heating)}<span class="txt"><b>Radiator</b><small class="${heating?'heating':''}">${heating?'Verwarmt · '+valve+'%':'In rust'}</small></span>${stepper}</div></div>`;
+const phone=(variant)=>`<div class="phone">${head}${variant(true,64)}<p class="state">In rust</p>${variant(false,0)}</div>`;
+const S=[
+ ['A · Een tweede regel','Onder "Radiator": een vlammetje in de accentkleur met "Verwarmt · 64%" (wit; 64% is hoever de klep open is), of "In rust" (grijs). Het icoon blijft de thermometer.',phone(A)],
+ ['B · Het icoon licht op','Zoals een lamp die aan is: het icoon (een vlam) kleurt vol oranje zolang de radiator verwarmt, met "Klep 64% open" eronder. In rust: het gewone icoon en "In rust".',phone(B)],
+ ['C · Een ring rond het icoon','Een dunne ring rond het icoon toont hoever de klep open is (64% = bijna tweederde rond), oranje met een vlam zolang hij verwarmt, grijs met de thermometer in rust. Daaronder "Verwarmt · 64%".',phone(C)],
+];
+document.body.innerHTML=S.map(([t,sub,h])=>`<div><p class="cap">${t}<small>${sub}</small></p>${h}</div>`).join('');
+</script></html>

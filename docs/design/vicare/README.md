@@ -2,6 +2,12 @@
 
 A page for everything useful the ViCare integration gives for the boiler (`climate.vscotho1_200_11_heating`, a Vitodens 200). Design only; how to get there is still open.
 
+## Round 4 (owner, 3 December): round 2's programmes, no water temperatures
+
+![Round 4](./mockup-4.png) ([`mockup-4.html`](./mockup-4.html))
+
+The thermostat stays `TemperatureStepper`, alone in its card. Below it the programmes as in round 2, with what each is for and its temperature, in the flame's colours from the status band (`BOILER.presets`): V4 as 2×2 cards, V5 as a list with a radio. The heating water and hot water temperatures are dropped.
+
 ## Round 3 (owner, 3 December): with what we already have
 
 ![Round 3](./mockup-3.png) ([`mockup-3.html`](./mockup-3.html), rendered from the real components)

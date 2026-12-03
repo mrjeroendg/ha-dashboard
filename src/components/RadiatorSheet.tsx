@@ -2,6 +2,7 @@ import type { HassEntity } from 'home-assistant-js-websocket';
 import type { SetpointConfig } from '../config/rooms';
 import type { HomeAssistant } from '../types/hass';
 import { BottomSheet } from './BottomSheet';
+import { PinTile } from './PinTile';
 import { TemperatureStepper } from './TemperatureStepper';
 
 interface Props {
@@ -9,19 +10,21 @@ interface Props {
   thermostat: HassEntity;
   name: string;
   setpoint: SetpointConfig;
-  /** Under the setpoint: "Verwarmt · pin 64%" or "In rust". */
+  /** Under the setpoint: "Verwarmt" or "In rust". */
   heatingDetail: string;
+  /** How far the valve is open (%), in the pin tile; no tile without it. */
+  valveOpeningPercentage?: number;
   onClose(): void;
 }
 
 /**
  * A radiator thermostat's sheet (docs/design/bathroom-heating): its name next
- * to the handle, and the setpoint large with − and +, like the airco sheet
- * but without modes. Each tap moves it `setpoint.step` within `min` and
+ * to the handle, the setpoint large with − and +, like the airco sheet but
+ * without modes, and how far the valve's pin is open (P2). Each tap moves it `setpoint.step` within `min` and
  * `max`, sent with `climate.set_temperature`; a change by an automation shows
  * up right away.
  */
-export function RadiatorSheet({ hass, thermostat, name, setpoint, heatingDetail, onClose }: Props) {
+export function RadiatorSheet({ hass, thermostat, name, setpoint, heatingDetail, valveOpeningPercentage, onClose }: Props) {
   const setpointFromEntity = Number.parseFloat(String(thermostat.attributes.temperature ?? ''));
   const hasSetpoint = !Number.isNaN(setpointFromEntity);
 
@@ -42,6 +45,7 @@ export function RadiatorSheet({ hass, thermostat, name, setpoint, heatingDetail,
           <p className="airco-sheet__now">{heatingDetail}</p>
         </div>
       )}
+      {valveOpeningPercentage !== undefined && <PinTile openingPercentage={valveOpeningPercentage} />}
     </BottomSheet>
   );
 }

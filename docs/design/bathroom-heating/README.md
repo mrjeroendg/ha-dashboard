@@ -4,7 +4,7 @@ The bathroom heating on its room page, its batteries in "Alles in orde", and the
 
 > 🛠 **Built** (3 December) from the owner's spec, then adjusted: the radiator's − and + moved into a sheet, heating and the valve on the row's second line for now, and the boiler's flame coloured by its programme.
 >
-> Code: the badkamer in `src/config/rooms.ts`; `TemperatureStepper` (shared with the airco sheet), `RadiatorSheet.tsx`, and `RadiatorRow` and `radiatorDetail` in `EntityControl.tsx`; `roomHeatingStatus` and `batteryItem` in `src/lib/rooms.ts`; the status line in `RoomView.tsx`; `BOILER` in `src/config/status.ts` and `boilerItem` in `src/lib/houseStatus.ts`.
+> Code: the badkamer in `src/config/rooms.ts`; `TemperatureStepper` (shared with the airco sheet), `RadiatorSheet.tsx` and `PinTile.tsx`, and `RadiatorRow` and `radiatorDetail` in `EntityControl.tsx`; `roomHeatingStatus` and `batteryItem` in `src/lib/rooms.ts`; the status line in `RoomView.tsx`; `BOILER` in `src/config/status.ts` and `boilerItem` in `src/lib/houseStatus.ts`.
 
 As built (dev mode, mock values):
 
@@ -17,7 +17,7 @@ As built (dev mode, mock values):
 | Room temperature, humidity | `sensor.0xf044d3fffe4f87fe_temperature`, `…_humidity` | temperature given; humidity **not yet** |
 | Thermometer battery | `sensor.0xf044d3fffe4f87fe_battery` | **not yet** |
 | Radiator thermostat (Danfoss Ally) | `climate.0x881a14fffe672db5` | given |
-| Valve opening (for part 3) | `sensor.0x881a14fffe672db5_pi_heating_demand` | **not yet** |
+| Valve opening (the pin) | `sensor.0x881a14fffe672db5_pi_heating_demand` | given (3 December) |
 | Radiator thermostat battery | `sensor.0x881a14fffe672db5_battery` | **not yet** |
 | Boiler (Viessmann) | `climate.vscotho1_200_11_heating` | given |
 
@@ -48,7 +48,7 @@ The owner likes **R1, without the boiler note and without the temperature tile**
 - **P2 · The pin sideways:** the pin slides out of its sleeve over a scale from dicht to open; the orange tip is the pin's end.
 - **P3 · The opening from above:** the valve seat seen from above; the hole the water flows through grows with the pin.
 
-**Chosen (3 December): P2**, the pin sideways, in a tile "Pin 34%" under the setpoint (R1 without the temperature and the boiler note). Not built yet.
+**Chosen and built (3 December): P2**, the pin sideways, in a tile "Pin 64%" under the setpoint (R1 without the temperature and the boiler note); the line under the setpoint then says only "Verwarmt" or "In rust". The pin slides to each new value (600 ms; not with reduced motion), its rod always running back into the sleeve. A drawing, not a chart (`PinTile.tsx`); no tile without the valve sensor.
 
 ## 3. Heating or idle, and the valve
 

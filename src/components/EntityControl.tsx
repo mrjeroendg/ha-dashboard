@@ -340,8 +340,9 @@ function RadiatorRow({ hass, thermostat, name, icon, setpoint }: RadiatorRowProp
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const valveOpeningEntity = setpoint.valveOpening ? hass.states[setpoint.valveOpening] : undefined;
   const heatingDetail = radiatorDetail(thermostat, valveOpeningEntity, true);
-  // The sheet shows the setpoint large, so its line leaves it out: "Verwarmt · pin 64%".
-  const heatingDetailInSheet = radiatorDetail(thermostat, valveOpeningEntity, false);
+  // The sheet shows the setpoint large and the pin in its own tile, so its line is just "Verwarmt".
+  const heatingDetailInSheet = radiatorDetail(thermostat, undefined, false);
+  const valveOpeningPercentage = Number.parseFloat(valveOpeningEntity?.state ?? '');
 
   const openSheet = () => {
     haptic('selection');
@@ -369,6 +370,7 @@ function RadiatorRow({ hass, thermostat, name, icon, setpoint }: RadiatorRowProp
           name={name}
           setpoint={setpoint}
           heatingDetail={heatingDetailInSheet}
+          valveOpeningPercentage={Number.isNaN(valveOpeningPercentage) ? undefined : valveOpeningPercentage}
           onClose={() => setIsSheetOpen(false)}
         />
       )}

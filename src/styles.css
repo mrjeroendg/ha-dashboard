@@ -590,6 +590,20 @@ button.quick-card:active { transform: scale(0.97); }
 .safety-dot.is-high { background: #e5534b; }
 .safety-dot.is-medium { background: #e8913a; }
 
+/* The radiator's pin in its sheet (docs/design/bathroom-heating, P2): sliding out of its sleeve, dicht to open. */
+.pin-tile { margin-top: 18px; padding: 12px 14px 12px; border-radius: 16px; background: rgba(245, 244, 239, 0.04); }
+.pin-tile__head { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: 12px; color: var(--text-muted); }
+.pin-tile__head strong { font-size: 22px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.pin-tile__head small { margin-left: 2px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.pin-tile__drawing { display: block; width: 100%; margin-top: 8px; }
+.pin-tile__sleeve { fill: #45443f; }
+.pin-tile__rod { fill: #6c6a64; }
+.pin-tile__tip { fill: var(--accent); }
+.pin-tile__pin { transform: translateX(var(--pin-shift)); transition: transform 600ms ease; }
+.pin-tile__mark { stroke: var(--text-muted); stroke-width: 1; }
+.pin-tile__scale { display: flex; justify-content: space-between; margin: 2px 0 0 calc(141 / 330 * 100%); font-size: 11px; color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { .pin-tile__pin { transition: none; } }
+
 /* A heated room's "Sensor offline" under its name (docs/design/bathroom-heating): the safety line's look, but not a button. */
 .room-heating-status { display: flex; align-items: center; gap: 6px; margin: 0; padding: 2px 0 4px; font-size: 13px; color: var(--text-muted); }
 .safety-dot.is-offline { background: #e5534b; }

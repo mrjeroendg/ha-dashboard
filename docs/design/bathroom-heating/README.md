@@ -34,6 +34,14 @@ The room header, like the other rooms: the wall thermometer's temperature large,
 - **0,5° per tap, 15–25°** (`setpoint` in the room config). Sent with `climate.set_temperature` 0,7 s after the last tap, so three quick taps make one call of +1,5°, like the airco.
 - **Always the live setpoint:** when an automation changes it (21° in the morning, 17–18° later), the sheet and the row follow; only while you're tapping does the sheet show your own value.
 
+### More body for the sheet (options, not chosen)
+
+[`sheet-options.png`](./sheet-options.png) ([`sheet-options.html`](./sheet-options.html)):
+
+- **R1 · Now and the boiler:** two tiles under the setpoint, the bathroom now (temperature, humidity) and the pin with a small bar, and an orange note while the boiler is on Eco or Nacht ("de badkamer warmt maar traag op").
+- **R2 · Today as a line:** the bathroom's temperature today against the setpoint (dashed, with the automations' jumps), from HA's history; "nu 19,6°" on the line under the setpoint.
+- **R3 · R2 with quick picks:** three fixed temperatures to pick in one tap (e.g. Nacht 17°, Dag 20°, Douche 22°).
+
 ## 3. Heating or idle, and the valve
 
 **For now on the row's second line,** like a light's "Aan · 80%" (owner, 3 December): **"Verwarmt naar 21° · pin 64%"** while `hvac_action` is `heating`, **"In rust · 21°"** otherwise ("pin", the valve's pin, was "klep" until the owner preferred "pin"); without the valve sensor (`setpoint.valveOpening`), without "pin". **In the sheet** without the setpoint, which is shown large there: "Verwarmt · pin 64%" or "In rust" (the owner: "verwarmt naar" is useless there). A final design comes later and should also cover the aircos, which can cool. The first options (A: a line with a flame, B: the icon lights up, C: a ring around the icon), none chosen: [`status-options.png`](./status-options.png) ([`status-options.html`](./status-options.html)).

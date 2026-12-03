@@ -2,6 +2,12 @@
 
 A page for everything useful the ViCare integration gives for the boiler (`climate.vscotho1_200_11_heating`, a Vitodens 200). Design only; how to get there is still open.
 
+## Round 5 (owner, 3 December): V5, with the burner under the setpoint
+
+![Round 5](./mockup-5.png) ([`mockup-5.html`](./mockup-5.html))
+
+V5 chosen. Under the setpoint no programme name any more, but the burner: a bright orange flame (`#ff8a1f`, a soft glow) and "Brandt · 42%" (its modulation) while it burns, a grey flame and "In rust" when it doesn't. Needs the burner's binary sensor and modulation sensor (names to check).
+
 ## Round 4 (owner, 3 December): round 2's programmes, no water temperatures
 
 ![Round 4](./mockup-4.png) ([`mockup-4.html`](./mockup-4.html))

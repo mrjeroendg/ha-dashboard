@@ -545,16 +545,14 @@ button.quick-card:active { transform: scale(0.97); }
 /* Only the icon and name turn orange; no area behind them. */
 .bottom-nav__item[aria-current='page'] { color: var(--accent); }
 
-/* The categories together, left of Thuis (docs/design/nav-categories, C). */
-.bottom-nav__group {
+/* Between the categories and Thuis (docs/design/nav-categories). */
+.bottom-nav__divider {
   flex: none;
-  display: flex;
-  gap: 2px;
-  margin-right: 6px;
-  padding: 0 2px;
-  border-radius: 26px;
-  background: rgba(245, 244, 239, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(245, 244, 239, 0.06);
+  align-self: center;
+  width: 1px;
+  height: 30px;
+  margin: 0 4px;
+  background: rgba(245, 244, 239, 0.14);
 }
 
 /* ---------------------------------------------------------------- heating page */

@@ -15,11 +15,11 @@ The options (A: one category at the front; B: several, peeking in from the left;
 ## The bar (A)
 
 - **Categories first,** in the order of `src/config/categories.ts`, then a **thin line** (1px, 30px high), then Thuis and the rooms as before.
-- **Thuis stays the start page.** The bar opens at its start, so Energie is visible; nothing is hidden to the left.
+- **Thuis stays the start page.** With one category the bar opened at its start; with two it opens on Thuis with the categories scrolled off to the left (see below).
 - A category is an ordinary bar item: icon and name, orange when you're on it.
-- **Option C built (3 December)** with the second category, Verwarming (docs/design/vicare), left of Energie: the categories together in a lightly outlined group (`.bottom-nav__group`) instead of the line.
+- **With a second category (3 December),** Verwarming (docs/design/vicare) left of Energie, the bar works like **option B**: still the thin line, no group of their own (owner), but on Thuis the bar is scrolled so the categories sit off to the left, Energie half peeking in at the soft edge; swipe right to reach them. On a category the bar centres it as usual. (Option C, the outlined group, was built briefly and dropped.)
 
-![The group](./built-group.png)
+![Scrolled on Thuis](./built-scrolled.png)
 
 ## Switching
 

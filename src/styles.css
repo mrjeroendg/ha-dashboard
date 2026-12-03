@@ -604,10 +604,6 @@ button.quick-card:active { transform: scale(0.97); }
 .pin-tile__scale { display: flex; justify-content: space-between; margin: 2px 0 0 calc(141 / 330 * 100%); font-size: 11px; color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .pin-tile__pin { transition: none; } }
 
-/* A heated room's "Sensor offline" under its name (docs/design/bathroom-heating): the safety line's look, but not a button. */
-.room-heating-status { display: flex; align-items: center; gap: 6px; margin: 0; padding: 2px 0 4px; font-size: 13px; color: var(--text-muted); }
-.safety-dot.is-offline { background: #e5534b; }
-.room-heating-status { color: var(--text); }
 
 
 /* Veiligheid's own spacing inside the shared bottom sheet. */

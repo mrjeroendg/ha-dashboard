@@ -30,15 +30,6 @@ export interface SetpointConfig {
   valveOpening?: Entity;
 }
 
-/**
- * A room heated by a radiator thermostat (docs/design/bathroom-heating): the
- * status line under the room name ("Op temperatuur", "Aan het opwarmen",
- * "Sensor offline") compares the room's `temperature` with its setpoint.
- */
-export interface RoomHeating {
-  thermostat: Entity;
-}
-
 /** The mower's other entities, each optional: leave one out to hide its line in the sheet. */
 export interface MowerConfig {
   /** The select entity with the active zone (only shown, not chosen). */
@@ -88,7 +79,6 @@ interface RoomBase {
   temperature?: Entity;
   humidity?: Entity;
   safety?: Array<Entity | RoomSafety>;
-  heating?: RoomHeating;
 }
 
 export type RoomConfig =
@@ -223,7 +213,6 @@ export const ROOMS: RoomConfig[] = [
     icon: 'shower',
     temperature: Entity.BATHROOM_TEMPERATURE,
     humidity: Entity.BATHROOM_HUMIDITY,
-    heating: { thermostat: Entity.BATHROOM_RADIATOR_THERMOSTAT },
     safety: [
       { entity: Entity.BATHROOM_THERMOMETER_BATTERY, name: 'Thermometer' },
       { entity: Entity.BATHROOM_RADIATOR_THERMOSTAT_BATTERY, name: 'Radiator' }

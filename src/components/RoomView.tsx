@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { haptic } from '../lib/haptic';
 import { useNow } from '../hooks/useNow';
-import { roomClimate, roomHeatingStatus, roomSafety, type ResolvedRoom } from '../lib/rooms';
+import { roomClimate, roomSafety, type ResolvedRoom } from '../lib/rooms';
 import type { HomeAssistant } from '../types/hass';
 import { EntityControl } from './EntityControl';
 import { Icon } from './Icon';
@@ -23,7 +23,6 @@ export function RoomView({ room, hass }: Props) {
   const climate = roomClimate(room, hass.states);
   const now = useNow();
   const safety = roomSafety(room, hass.states, now);
-  const heatingStatus = roomHeatingStatus(room, hass.states, now);
 
   return (
     <>
@@ -45,12 +44,6 @@ export function RoomView({ room, hass }: Props) {
                 {safety.summary}
                 <Icon name="chevron" />
               </button>
-            )}
-            {heatingStatus && (
-              <p className="room-heating-status">
-                <span className="safety-dot is-offline" aria-hidden />
-                {heatingStatus.text}
-              </p>
             )}
           </div>
           {climate && (

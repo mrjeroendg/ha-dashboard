@@ -126,7 +126,7 @@ function baseStates(): HassEntities {
     entity('sensor.0x0015bc003106405f_battery', '91', { unit_of_measurement: '%', device_class: 'battery' }),
     // The boiler (src/config/status.ts BOILER): in Eco, so the status band shows "Ketel Eco".
     entity('climate.vscotho1_200_11_heating', 'heat', { friendly_name: 'Ketel', preset_mode: 'eco', preset_modes: ['home', 'eco', 'sleep', 'comfort'] }),
-    // The bathroom (docs/design/bathroom-heating): 19,6° against a setpoint of 21°, so "Aan het opwarmen";
+    // The bathroom (docs/design/bathroom-heating): 19,6° against a setpoint of 21°;
     // the radiator heats with its valve 64% open, and the thermostat's battery is low.
     entity('sensor.0xf044d3fffe4f87fe_temperature', '19.6', { unit_of_measurement: '°C', device_class: 'temperature' }),
     entity('sensor.0xf044d3fffe4f87fe_humidity', '62', { unit_of_measurement: '%', device_class: 'humidity' }),

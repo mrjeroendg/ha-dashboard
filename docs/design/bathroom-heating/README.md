@@ -54,11 +54,9 @@ The owner likes **R1, without the boiler note and without the temperature tile**
 
 **For now on the row's second line,** like a light's "Aan · 80%" (owner, 3 December): **"Verwarmt · 21° · pin 64%"** while `hvac_action` is `heating` (it was "Verwarmt naar 21°" until the owner dropped "verwarmt naar" everywhere), **"In rust · 21°"** otherwise ("pin", the valve's pin, was "klep" until the owner preferred "pin"); without the valve sensor (`setpoint.valveOpening`), without "pin". **In the sheet** only "Verwarmt" or "In rust": the setpoint is shown large there and the pin has its own tile. A final design comes later and should also cover the aircos, which can cool. The first options (A: a line with a flame, B: the icon lights up, C: a ring around the icon), none chosen: [`status-options.png`](./status-options.png) ([`status-options.html`](./status-options.html)).
 
-## 4. The status line: only "Sensor offline"
+## 4. No status line under the room name (removed, 3 December)
 
-Under the room name, under "Alles in orde", the safety line's look (a red dot and the words), but not a button, and **only while the thermometer is unavailable or has sent nothing for over 30 minutes**. "Sent nothing" is the newest `last_updated` of its temperature and humidity: HA only updates it when a value changes, so a temperature alone that stays the same could look offline; the humidity changes more often. Checked again every minute.
-
-"Aan het opwarmen" and "Op temperatuur" were built first and dropped (3 December): the owner sees that for himself.
+There is no heating line under the room name any more. "Aan het opwarmen" and "Op temperatuur" went first: the owner can see that for themselves. "Sensor offline" followed: it went off for a thermometer that worked fine, because HA only changes `last_updated` when a value changes, so a steady temperature and humidity looked silent. A thermometer that really drops out still shows "Offline sinds HH:MM" through its battery entry in Veiligheid.
 
 ## 5. Batteries in "Alles in orde"
 

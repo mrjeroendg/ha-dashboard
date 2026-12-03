@@ -1,7 +1,7 @@
 import type { HassEntities, HassEntity } from 'home-assistant-js-websocket';
 import type { IconName } from '../components/Icon';
 import type { Entity } from '../config/entities';
-import type { MowerConfig, RoomConfig, RoomEntity, RoomHeating, RoomSafety, SetpointConfig } from '../config/rooms';
+import type { MowerConfig, RoomConfig, RoomEntity, RoomSafety, SetpointConfig } from '../config/rooms';
 import type { Shortcut } from '../config/shortcuts';
 import type { HomeAssistant } from '../types/hass';
 import { aircoDetail, isAircoOn, toggleAirco } from './airco';
@@ -42,7 +42,6 @@ export interface ResolvedRoom {
   temperature?: string;
   humidity?: string;
   safety?: Array<Entity | RoomSafety>;
-  heating?: RoomHeating;
   sections: ResolvedSection[];
 }
 
@@ -72,14 +71,13 @@ export function resolveRows(entities: Array<Entity | RoomEntity>, states: HassEn
  */
 export function resolveRooms(rooms: RoomConfig[], states: HassEntities): ResolvedRoom[] {
   return rooms
-    .map(({ id, name, icon, temperature, humidity, safety, heating, ...list }) => ({
+    .map(({ id, name, icon, temperature, humidity, safety, ...list }) => ({
       id,
       name,
       icon,
       temperature,
       humidity,
       safety,
-      heating,
       sections: (list.sections ?? [{ title: undefined, shortcuts: [], entities: list.entities ?? [] }])
         .map((s) => ({ title: s.title, shortcuts: s.shortcuts ?? [], rows: resolveRows(s.entities, states) }))
         .filter((s) => s.rows.length > 0 || s.shortcuts.length > 0),
@@ -541,32 +539,4 @@ export function roomSafety(room: ResolvedRoom, states: HassEntities, now: Date) 
       : `${attention.length} ${attention.length === 1 ? 'vraagt' : 'vragen'} aandacht`;
 
   return { items, attention, ok, level, summary };
-}
-
-/** How long the room's thermometer may stay silent before it counts as offline. */
-const THERMOMETER_OFFLINE_AFTER_MILLISECONDS = 30 * 60_000;
-export interface HeatingStatus {
-  text: 'Sensor offline';
-}
-
-/**
- * A heated room's status line (docs/design/bathroom-heating): only "Sensor
- * offline", when the room's thermometer is unavailable or has sent nothing for
- * over 30 minutes; otherwise no line. ("Aan het opwarmen" and "Op
- * temperatuur" were dropped: the owner sees that for himself.)
- */
-export function roomHeatingStatus(room: ResolvedRoom, states: HassEntities, now: Date): HeatingStatus | undefined {
-  const thermostat = room.heating && states[room.heating.thermostat];
-  if (!thermostat || !room.temperature) return undefined;
-
-  const roomTemperature = sensorValue(states, room.temperature);
-  // The thermometer's newest report: also its humidity, which changes more often than the temperature.
-  const lastReports = [room.temperature, room.humidity]
-    .map((entityId) => (entityId ? states[entityId]?.last_updated : undefined))
-    .filter((lastUpdated): lastUpdated is string => lastUpdated !== undefined)
-    .map((lastUpdated) => Date.parse(lastUpdated));
-  const millisecondsSinceLastReport = now.getTime() - Math.max(0, ...lastReports);
-  const isThermometerOffline = roomTemperature === undefined || millisecondsSinceLastReport > THERMOMETER_OFFLINE_AFTER_MILLISECONDS;
-
-  return isThermometerOffline ? { text: 'Sensor offline' } : undefined;
 }

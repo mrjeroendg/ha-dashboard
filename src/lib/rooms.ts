@@ -396,8 +396,16 @@ function readableState(entity: HassEntity): string {
 // ---------------------------------------------------------------- header
 
 /** A sensor's value as a number, or undefined when missing or unavailable. */
-function sensorValue(states: HassEntities, id?: string): number | undefined {
-  const value = id ? Number.parseFloat(states[id]?.state ?? '') : Number.NaN;
+/**
+ * A sensor's value as a number. A climate entity gives its `current_temperature`
+ * instead, so a thermostat can be a room's thermometer (the boiler for Living).
+ */
+function sensorValue(states: HassEntities, entityId?: string): number | undefined {
+  const entityFromHass = entityId ? states[entityId] : undefined;
+  const isClimate = entityId?.startsWith('climate.') ?? false;
+  const rawValue = isClimate ? entityFromHass?.attributes.current_temperature : entityFromHass?.state;
+  const value = Number.parseFloat(String(rawValue ?? ''));
+
   return Number.isNaN(value) ? undefined : value;
 }
 

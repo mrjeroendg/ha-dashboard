@@ -76,6 +76,7 @@ interface RoomBase {
   id: string;
   name: string;
   icon: IconName;
+  /** A temperature sensor, or a climate entity: then its `current_temperature`. */
   temperature?: Entity;
   humidity?: Entity;
   safety?: Array<Entity | RoomSafety>;
@@ -90,6 +91,8 @@ export const ROOMS: RoomConfig[] = [
     id: 'living',
     name: 'Living',
     icon: 'sofa',
+    // The boiler's room thermostat (ViCare): its current_temperature.
+    temperature: Entity.BOILER_HEATING,
     safety: [
       {
         entity: Entity.LIVING_FRONT_DOOR_CONTACT, name: 'Voordeur',

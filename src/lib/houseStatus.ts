@@ -48,23 +48,44 @@ function listed(states: HassEntities, statusEntries: StatusEntity[]): ListedEnti
     });
 }
 
-/** One person above the greeting on Thuis: their name, and whether they're home. */
+/** One person above the greeting on Thuis: their name, whether they're home, and how far away when not. */
 export interface PersonPresence {
   name: string;
   isHome: boolean;
+  distance?: string;
+}
+
+/** A proximity distance as "800 m", "12 km" or "4,5 km"; whole metres below a kilometre, rounded to 100. */
+function readableDistance(distanceEntity: HassEntity | undefined): string | undefined {
+  const distanceFromEntity = Number.parseFloat(distanceEntity?.state ?? '');
+  if (Number.isNaN(distanceFromEntity)) return undefined;
+
+  const isInKilometres = distanceEntity?.attributes.unit_of_measurement === 'km';
+  const distanceInMetres = isInKilometres ? distanceFromEntity * 1000 : distanceFromEntity;
+  if (distanceInMetres < 1000) return `${Math.max(100, Math.round(distanceInMetres / 100) * 100)} m`;
+
+  const distanceInKilometres = distanceInMetres / 1000;
+  const decimals = distanceInKilometres < 10 ? 1 : 0;
+  return `${distanceInKilometres.toLocaleString('nl-BE', { maximumFractionDigits: decimals })} km`;
 }
 
 /**
  * Who's home, above the greeting on Thuis where the date used to be
  * (docs/design/now-ticker): each listed person with a house, coloured when
- * they're home, greyed out when they're not.
+ * they're home, greyed out with their distance when they're not.
  */
 export function presence(states: HassEntities): PersonPresence[] {
-  return listed(states, STATUS.people).map((person) => {
-    // Without a name in the config, the first word of HA's name ("Jeroen De Groote" → "Jeroen").
-    const firstName = person.name.split(' ')[0];
+  return STATUS.people.flatMap((personEntry) => {
+    const personEntity = states[personEntry.entity];
+    if (personEntity === undefined || UNAVAILABLE.has(personEntity.state)) return [];
 
-    return { name: firstName, isHome: person.entity.state === 'home' };
+    // Without a name in the config, the first word of HA's name ("Jeroen De Groote" → "Jeroen").
+    const nameFromHass = String(personEntity.attributes.friendly_name ?? personEntry.entity);
+    const firstName = (personEntry.name ?? nameFromHass).split(' ')[0];
+    const isHome = personEntity.state === 'home';
+    const distance = isHome || personEntry.distance === undefined ? undefined : readableDistance(states[personEntry.distance]);
+
+    return [{ name: firstName, isHome, distance }];
   });
 }
 

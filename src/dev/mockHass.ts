@@ -36,6 +36,7 @@ function baseStates(): HassEntities {
     entity('person.jeroen', 'home', { friendly_name: 'Jeroen' }),
     entity('person.an', 'home', { friendly_name: 'An' }),
     entity('person.eline', 'not_home', { friendly_name: 'Eline' }),
+    entity('sensor.homeproximity_eline_distance', '12430', { unit_of_measurement: 'm', device_class: 'distance' }),
     // supported_color_modes like real lights: dimmable, colour, or on/off only.
     entity('light.keuken', 'off', { friendly_name: 'Keuken', supported_color_modes: ['brightness'] }),
     entity('light.gang', 'off', { friendly_name: 'Gang', supported_color_modes: ['onoff'] }),

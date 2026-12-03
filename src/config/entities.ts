@@ -6,6 +6,8 @@ export enum Entity {
   // People
   PERSON_JEROEN = 'person.jeroen',
   PERSON_ELINE = 'person.eline',
+  PERSON_JEROEN_DISTANCE = 'sensor.homeproximity_jeroen_distance',
+  PERSON_ELINE_DISTANCE = 'sensor.homeproximity_eline_distance',
 
   // Living
   LIVING_FLOOR_LAMP = 'light.living_switch_dining_table',

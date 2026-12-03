@@ -71,6 +71,8 @@
 .header__person { display: inline-flex; align-items: center; gap: 6px; opacity: 0.55; }
 .header__person .icon { width: 15px; height: 15px; }
 .header__person.is-home { color: var(--text); opacity: 1; }
+/* The distance in normal case, so "km" doesn't read as "KM". */
+.header__distance { margin-left: 2px; text-transform: none; letter-spacing: 0; }
 .header__person.is-home .icon { color: var(--accent); }
 
 .header__greeting {

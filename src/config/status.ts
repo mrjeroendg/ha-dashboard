@@ -9,7 +9,8 @@ import { Entity } from './entities';
  * name where it's shown ("Jeroen thuis", the rows in "Nu").
  *
  * - people: person entities. A house and a name each, above the greeting
- *   (where the date was), in colour when home, grey when away; not in the band.
+ *   (where the date was), in colour when home, grey when away, then with
+ *   their distance (`distance`, a proximity sensor): "Eline 12 km". Not in the band.
  * - lights: everything that counts as a light that's on (`on`), so a switch
  *   that powers a lamp can be listed too. Also the "Lichten" in "Nu".
  * - aircos: climate entities, on in any mode but `off`. "2 airco's aan"; left
@@ -24,10 +25,15 @@ export interface StatusEntity {
   name?: string;
 }
 
-export const STATUS: { people: StatusEntity[]; lights: StatusEntity[]; aircos: StatusEntity[]; openings: StatusEntity[] } = {
+/** A person, with their distance from home from the proximity integration, shown while they're away. */
+export interface PersonStatusEntity extends StatusEntity {
+  distance?: Entity;
+}
+
+export const STATUS: { people: PersonStatusEntity[]; lights: StatusEntity[]; aircos: StatusEntity[]; openings: StatusEntity[] } = {
   people: [
-    { entity: Entity.PERSON_JEROEN, name: 'Jeroen' },
-    { entity: Entity.PERSON_ELINE, name: 'Eline' }
+    { entity: Entity.PERSON_JEROEN, name: 'Jeroen', distance: Entity.PERSON_JEROEN_DISTANCE },
+    { entity: Entity.PERSON_ELINE, name: 'Eline', distance: Entity.PERSON_ELINE_DISTANCE }
   ],
   lights: [
     { entity: Entity.LIVING_CUPBOARD_LIGHTS, name: 'CB3' },

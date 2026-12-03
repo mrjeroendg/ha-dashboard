@@ -48,6 +48,7 @@ function PresenceLine({ people }: { people: PersonPresence[] }) {
         <span key={person.name} className={person.isHome ? 'header__person is-home' : 'header__person'}>
           <Icon name="home" />
           {person.name}
+          {person.distance && <span className="header__distance">{person.distance}</span>}
         </span>
       ))}
     </p>

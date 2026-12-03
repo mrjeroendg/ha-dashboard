@@ -20,14 +20,3 @@ export function greeting(date: Date, name?: string): string {
   return first ? `${GREETINGS[dayPart(date)]}, ${first}` : GREETINGS[dayPart(date)];
 }
 
-const dateFormat = new Intl.DateTimeFormat('nl-BE', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-});
-
-/** "Dinsdag 20 oktober" */
-export function formatDate(date: Date): string {
-  const s = dateFormat.format(date);
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}

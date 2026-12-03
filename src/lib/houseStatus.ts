@@ -48,7 +48,8 @@ function listed(states: HassEntities, statusEntries: StatusEntity[]): ListedEnti
     });
 }
 
-function presence(states: HassEntities): string | undefined {
+/** Who's home, above the greeting on Thuis where the date used to be: "Iedereen thuis", "Jeroen thuis", "Niemand thuis". */
+export function presence(states: HassEntities): string | undefined {
   const people = listed(states, STATUS.people);
   if (people.length === 0) return undefined;
 
@@ -159,13 +160,12 @@ function birthdaysItem(birthdayNames: string[]): StatusItem | undefined {
 
 /**
  * The status band on Thuis (docs/design/now-ticker), in this order: the
- * boiler's programme, who's home, today's birthdays, the travel time home,
+ * boiler's programme, today's birthdays, the travel time home,
  * lights, aircos, doors and windows. Only the entities in
  * src/config/status.ts count.
  */
 export function houseStatusItems(hass: HomeAssistant, now: Date, birthdayNames: string[]): StatusItem[] {
   const states = hass.states;
-  const whoIsHome = presence(states);
   const travelTimeHome = commute(hass, now);
   const lightsPart = lights(states);
   const aircosPart = aircos(states);
@@ -173,7 +173,6 @@ export function houseStatusItems(hass: HomeAssistant, now: Date, birthdayNames: 
 
   const statusItems: Array<StatusItem | undefined> = [
     boilerItem(states),
-    whoIsHome ? { icon: 'home', iconColor: 'var(--accent)', highlighted: whoIsHome } : undefined,
     birthdaysItem(birthdayNames),
     travelTimeHome ? { icon: 'car', highlighted: travelTimeHome } : undefined,
     lightsPart ? { icon: 'bulb', text: lightsPart } : undefined,

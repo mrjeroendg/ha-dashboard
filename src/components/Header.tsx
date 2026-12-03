@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { BIRTHDAYS } from '../config/status';
 import { useNow } from '../hooks/useNow';
 import { useTodoItems } from '../hooks/useTodoItems';
-import { formatDate, greeting } from '../lib/greeting';
-import { commute, houseStatusItems, type StatusItem } from '../lib/houseStatus';
+import { greeting } from '../lib/greeting';
+import { commute, houseStatusItems, presence, type StatusItem } from '../lib/houseStatus';
 import { haptic } from '../lib/haptic';
 import type { DashboardConfig, HomeAssistant } from '../types/hass';
 import { StatusTicker } from './StatusTicker';
@@ -20,10 +20,12 @@ export function Header({ hass, config }: Props) {
   const birthdayItems = useTodoItems(hass, BIRTHDAYS.todoList) ?? [];
   const birthdayNames = birthdayItems.filter((todoItem) => todoItem.status === 'needs_action').map((todoItem) => todoItem.summary);
   const statusItems = hass ? houseStatusItems(hass, now, birthdayNames) : [];
+  const whoIsHome = hass ? presence(hass.states) : undefined;
 
   return (
     <header className="header">
-      <p className="header__date">{formatDate(now)}</p>
+      {/* Who's home, where the date used to be (the owner dropped the date, 3 December). */}
+      {whoIsHome && <p className="header__date">{whoIsHome}</p>}
       <h1 className="header__greeting">{greeting(now, name)}</h1>
       {/* Nothing listed in src/config/status.ts: no status band. */}
       {hass && statusItems.length > 0 && <StatusBand hass={hass} now={now} statusItems={statusItems} birthdayNames={birthdayNames} />}

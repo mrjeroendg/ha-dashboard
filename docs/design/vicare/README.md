@@ -6,7 +6,7 @@ A page for everything useful the ViCare integration gives for the boiler (`clima
 
 ![Round 5](./mockup-5.png) ([`mockup-5.html`](./mockup-5.html))
 
-V5 chosen. Under the setpoint no programme name any more, but the burner: a bright orange flame (`#ff8a1f`, a soft glow) and "Brandt · 42%" (its modulation) while it burns, a grey flame and "In rust" when it doesn't. Needs the burner's binary sensor and modulation sensor (names to check).
+V5 chosen. Titled "Verwarming", with "Viessmann" small above it (owner). Under the setpoint no programme name any more, but the burner: a bright orange flame (`#ff8a1f`, a soft glow) and "Brandt · 42%" (its modulation) while it burns, a grey flame and "In rust" when it doesn't. Needs the burner's binary sensor and modulation sensor (names to check).
 
 The hot water's one-time charge stays off (owner): pressing it only makes sense when you know the tank is low, which needs its temperature too. If it comes back, as a row that only shows when the tank is clearly below its target and not already heating.
 

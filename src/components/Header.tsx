@@ -40,13 +40,13 @@ export function Header({ hass, config }: Props) {
   );
 }
 
-/** A house and a name per person: in colour when they're home, grey when they're not. */
+/** Per person a house and their name when home, a map pin, their name and the distance when away. */
 function PresenceLine({ people }: { people: PersonPresence[] }) {
   return (
     <p className="header__presence">
       {people.map((person) => (
         <span key={person.name} className={person.isHome ? 'header__person is-home' : 'header__person'}>
-          <Icon name="home" />
+          <Icon name={person.isHome ? 'home' : 'away'} />
           {person.name}
           {person.distance && <span className="header__distance">{person.distance}</span>}
         </span>

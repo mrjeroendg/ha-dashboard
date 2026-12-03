@@ -48,7 +48,7 @@ The owner likes **R1, without the boiler note and without the temperature tile**
 - **P2 · The pin sideways:** the pin slides out of its sleeve over a scale from dicht to open; the orange tip is the pin's end.
 - **P3 · The opening from above:** the valve seat seen from above; the hole the water flows through grows with the pin.
 
-**Chosen and built (3 December): P2**, the pin sideways, in a tile "Pin 64%" under the setpoint (R1 without the temperature and the boiler note); the line under the setpoint then says only "Verwarmt" or "In rust". The pin slides to each new value (600 ms; not with reduced motion). The sleeve became a pipe of flowing blue water, coming in from the left (owner, 3 December): closed, the rod fills the whole pipe; opening, it pulls out and the water takes its place, so 40% shows 40% water; fully open, the rod is out of the pipe. A drawing, not a chart (`PinTile.tsx`); no tile without the valve sensor.
+**Chosen and built (3 December): P2**, the pin sideways, in a tile "Pin 64%" under the setpoint (R1 without the temperature and the boiler note); the line under the setpoint then says only "Verwarmt" or "In rust". The pin slides to each new value (600 ms; not with reduced motion). The sleeve became a pipe of flowing blue water, coming in from the left (owner, 3 December): closed, the rod fills the whole pipe; opening, it pulls out and the water takes its place, so 40% shows 40% water; fully open, the rod is just out of the pipe, its end touching the pipe's edge (the pipe is as long as the pin's travel). A drawing, not a chart (`PinTile.tsx`); no tile without the valve sensor.
 
 ## 3. Heating or idle, and the valve
 

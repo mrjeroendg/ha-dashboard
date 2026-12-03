@@ -604,7 +604,7 @@ button.quick-card:active { transform: scale(0.97); }
 .pin-tile__tip { fill: var(--accent); }
 .pin-tile__pin { transform: translateX(var(--pin-shift)); transition: transform 600ms ease; }
 .pin-tile__mark { stroke: var(--text-muted); stroke-width: 1; }
-.pin-tile__scale { display: flex; justify-content: space-between; margin: 2px 0 0 calc(141 / 330 * 100%); font-size: 11px; color: var(--text-muted); }
+.pin-tile__scale { display: flex; justify-content: space-between; margin: 2px 0 0 calc(173 / 330 * 100%); font-size: 11px; color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .pin-tile__pin { transition: none; } .pin-tile__flow { animation: none; } }
 
 

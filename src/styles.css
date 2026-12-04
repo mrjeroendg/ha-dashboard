@@ -1892,8 +1892,6 @@ a.pill-button { text-decoration: none; }
    between the background and the content. */
 .favorite-tile {
   --favorite-tint: 14%;
-  appearance: none;
-  border: 0;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -1913,16 +1911,27 @@ a.pill-button { text-decoration: none; }
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 1px 0 rgba(0, 0, 0, 0.35),
     0 4px 6px -3px rgba(0, 0, 0, 0.55);
-  font: inherit;
-  text-align: left;
   color: #fff;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
   transition: transform 120ms ease, background-color 200ms ease, box-shadow 200ms ease;
 }
 
-.favorite-tile:active:not(:disabled) { transform: scale(0.97); }
-.favorite-tile:disabled { cursor: default; }
+/* The tile's button lies over the whole tile; the content lets taps through,
+   except the icon when it's a switch of its own. */
+.favorite-tile__tap {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  position: absolute;
+  inset: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.favorite-tile__tap:disabled { cursor: default; }
+.favorite-tile:has(.favorite-tile__tap:active:not(:disabled)) { transform: scale(0.97); }
+.favorite-tile__top,
+.favorite-tile__text { position: relative; pointer-events: none; }
 
 .favorite-tile::before {
   content: '';
@@ -1973,6 +1982,18 @@ a.pill-button { text-decoration: none; }
 }
 
 .favorite-tile__icon .icon { width: 21px; height: 21px; }
+
+.favorite-tile__icon--switch {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.favorite-tile__icon--switch:active:not(:disabled) { transform: scale(0.92); }
 .favorite-tile__icon .spinner { width: 18px; height: 18px; }
 
 .favorite-tile.is-on .favorite-tile__icon {
@@ -2019,18 +2040,6 @@ a.pill-button { text-decoration: none; }
   font-size: 24px;
 }
 
-/* A favourite's light or airco sheet: the room row's switch, top right. */
-.sheet-power-switch {
-  appearance: none;
-  border: 0;
-  padding: 0;
-  position: absolute;
-  z-index: 1;
-  top: 14px;
-  right: 18px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
 
 /* ---------------------------------------------------------------- Energie: Nu (docs/design/energie-nu) */
 

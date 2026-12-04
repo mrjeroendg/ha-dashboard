@@ -10,7 +10,6 @@ import { BottomSheet } from './BottomSheet';
 import { EntityControl } from './EntityControl';
 import { Icon, type IconName } from './Icon';
 import { LightSheet } from './LightSheet';
-import { SheetPowerSwitch } from './SheetPowerSwitch';
 
 interface Props {
   hass: HomeAssistant;
@@ -180,12 +179,12 @@ function EntityFavorite({ hass, favorite }: EntityFavoriteProps) {
   const canBeOn = behaviour === 'toggle' || behaviour === 'light-sheet' || behaviour === 'airco-sheet';
   const isOn = canBeOn && model.on;
   const color = lightColorOf(row.entity) ?? favorite.color;
-  const switchSheetEntity = () => {
+  // A light or airco with a sheet: the icon switches it, the rest of the tile opens the sheet.
+  const hasSwitchOnIcon = behaviour === 'light-sheet' || behaviour === 'airco-sheet';
+  const onIconTap = () => {
+    haptic('light');
     run(runEntity);
-    // An off light has nothing left to set; an airco can be set while off.
-    if (behaviour === 'light-sheet') setIsSheetOpen(false);
   };
-  const powerSwitch = <SheetPowerSwitch isOn={model.on} label={`${row.name} aan of uit`} onToggle={switchSheetEntity} />;
 
   return (
     <>
@@ -200,18 +199,18 @@ function EntityFavorite({ hass, favorite }: EntityFavoriteProps) {
         opensSheet={behaviour === 'light-sheet' || behaviour === 'airco-sheet' || behaviour === 'control-sheet'}
         isPressed={behaviour === 'toggle' ? model.on : undefined}
         onTap={onTap}
+        onIconTap={hasSwitchOnIcon ? onIconTap : undefined}
       />
       {isSheetOpen && behaviour === 'light-sheet' && (
         <LightSheet
           hass={hass}
           name={row.name}
           members={row.members?.length ? row.members : [{ entity: row.entity, name: row.name }]}
-          powerSwitch={powerSwitch}
           onClose={() => setIsSheetOpen(false)}
         />
       )}
       {isSheetOpen && behaviour === 'airco-sheet' && (
-        <AircoSheet hass={hass} airco={row.entity} name={row.name} powerSwitch={powerSwitch} onClose={() => setIsSheetOpen(false)} />
+        <AircoSheet hass={hass} airco={row.entity} name={row.name} onClose={() => setIsSheetOpen(false)} />
       )}
       {isSheetOpen && behaviour === 'control-sheet' && (
         <ControlsSheet hass={hass} name={row.name} rows={[row]} onClose={() => setIsSheetOpen(false)} />
@@ -272,39 +271,72 @@ interface FavoriteTileProps {
   /** For a switch: read out as pressed while on. */
   isPressed?: boolean;
   onTap(): void;
+  /** A light or airco with a sheet: the icon square is its on/off switch. */
+  onIconTap?(): void;
 }
 
 /**
  * The tile (docs/design/favorieten, G3 with D5): its colour as a glow top
  * right, a fine grain, slightly raised. On: brighter, a bigger glow, the icon
  * square filled with its colour and the shadow in its colour.
+ *
+ * The whole tile is one button, except with `onIconTap`: then the icon square
+ * is a switch of its own, on top of the tile's button.
  */
-function FavoriteTile({ name, icon, color, stateLine, isOn, isBusy, isUnavailable, opensSheet, isPressed, onTap }: FavoriteTileProps) {
+function FavoriteTile({
+  name,
+  icon,
+  color,
+  stateLine,
+  isOn,
+  isBusy,
+  isUnavailable,
+  opensSheet,
+  isPressed,
+  onTap,
+  onIconTap,
+}: FavoriteTileProps) {
   const classes = ['favorite-tile', isOn && 'is-on', isUnavailable && 'is-unavailable'].filter(Boolean).join(' ');
+  const iconContent = isBusy ? <span className="spinner" aria-hidden /> : <Icon name={icon} />;
 
   return (
-    <button
-      type="button"
-      className={classes}
-      style={{ '--favorite-color': color } as CSSProperties}
-      aria-pressed={isPressed}
-      aria-haspopup={opensSheet ? 'dialog' : undefined}
-      disabled={isUnavailable || isBusy}
-      onClick={onTap}
-    >
+    <div className={classes} style={{ '--favorite-color': color } as CSSProperties}>
+      <button
+        type="button"
+        className="favorite-tile__tap"
+        aria-label={name}
+        aria-pressed={isPressed}
+        aria-haspopup={opensSheet ? 'dialog' : undefined}
+        disabled={isUnavailable || isBusy}
+        onClick={onTap}
+      />
       <span className="favorite-tile__top">
-        <span className="favorite-tile__icon">{isBusy ? <span className="spinner" aria-hidden /> : <Icon name={icon} />}</span>
+        {onIconTap ? (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isOn}
+            aria-label={`${name} aan of uit`}
+            className="favorite-tile__icon favorite-tile__icon--switch"
+            disabled={isBusy}
+            onClick={onIconTap}
+          >
+            {iconContent}
+          </button>
+        ) : (
+          <span className="favorite-tile__icon">{iconContent}</span>
+        )}
         {opensSheet && (
           <span className="favorite-tile__chevron" aria-hidden>
             <Icon name="chevron" />
           </span>
         )}
       </span>
-      <span className="favorite-tile__text">
+      <span className="favorite-tile__text" aria-hidden>
         <span className="favorite-tile__name">{name}</span>
         {stateLine && <span className="favorite-tile__state">{stateLine}</span>}
       </span>
-    </button>
+    </div>
   );
 }
 

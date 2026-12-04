@@ -1,6 +1,6 @@
 import type { HassEntity } from 'home-assistant-js-websocket';
 import Wheel from '@uiw/react-color-wheel';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePager } from '../hooks/usePager';
 import { useControlValue } from '../hooks/useControlValue';
 import { haptic } from '../lib/haptic';
@@ -28,8 +28,6 @@ interface Props {
   hass: HomeAssistant;
   name: string;
   members: LightMember[];
-  /** A favourite's switch (SheetPowerSwitch), top right. */
-  powerSwitch?: ReactNode;
   onClose(): void;
 }
 
@@ -86,7 +84,7 @@ const LIGHT_PAGES: LightPage[] = [
  * The chosen pill carries over between pages; where it can't, the page uses
  * the first pill that can.
  */
-export function LightSheet({ hass, name, members, powerSwitch, onClose }: Props) {
+export function LightSheet({ hass, name, members, onClose }: Props) {
   const pager = usePager();
   const [chosenMemberIndex, setChosenMemberIndex] = useState(0);
   const availablePages = LIGHT_PAGES.filter((page) => members.some((member) => page.canControl(member.entity)));
@@ -105,7 +103,6 @@ export function LightSheet({ hass, name, members, powerSwitch, onClose }: Props)
 
   return (
     <BottomSheet label={name} className="light-sheet" besideHandle={nameAndPageDots} onClose={onClose}>
-      {powerSwitch}
       {/* The page in view; it changes as you swipe. */}
       <h2 className="light-sheet__title">{availablePages[pageInView]?.title}</h2>
       <div className="media-card__pages light-sheet__pages" ref={pager.ref} onScroll={pager.onScroll}>

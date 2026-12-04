@@ -1,5 +1,4 @@
 import type { HassEntity } from 'home-assistant-js-websocket';
-import type { ReactNode } from 'react';
 import {
   aircoSettings,
   currentTemperatureDetail,
@@ -16,8 +15,6 @@ interface Props {
   hass: HomeAssistant;
   airco: HassEntity;
   name: string;
-  /** A favourite's switch (SheetPowerSwitch), top right. */
-  powerSwitch?: ReactNode;
   onClose(): void;
 }
 
@@ -25,7 +22,7 @@ interface Props {
  * Airco sheet (docs/design/airco-sheet, option A): the target temperature, then
  * a row of icons per setting. Everything on one sheet, no swiping.
  */
-export function AircoSheet({ hass, airco, name, powerSwitch, onClose }: Props) {
+export function AircoSheet({ hass, airco, name, onClose }: Props) {
   return (
     <BottomSheet
       label={name}
@@ -33,7 +30,6 @@ export function AircoSheet({ hass, airco, name, powerSwitch, onClose }: Props) {
       besideHandle={<span className="airco-sheet__name">{name}</span>}
       onClose={onClose}
     >
-      {powerSwitch}
       <TargetTemperature hass={hass} airco={airco} />
       {aircoSettings(airco).map((setting) => (
         <ChoiceRow

@@ -22,6 +22,8 @@
 
 **The state line from another entity** (`state: Entity.…` in the config) replaces the line above, as that entity's state. Only where it helps: Garagedeur (a script) shows the garage door's state (`Entity.GARAGE_DOOR_STATE`), "Open" / "Dicht".
 
+While on, the icon square is filled with the tile's colour and the icon is white (owner: the white square was too bright).
+
 ![G3 with the state line](./g3.png) ([`g3.html`](./g3.html)); Ledstrip and Voordeur are examples.
 
 ### The current favourites

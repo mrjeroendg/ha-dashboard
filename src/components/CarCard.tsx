@@ -11,7 +11,8 @@ interface Props {
 /**
  * The car on Thuis, above Favorieten (docs/design/car, P3): the numbers on the
  * left, the photo on the right, cut off by the card's edge. Read-only. While
- * it charges, the status line, the bar and a glow under the car turn green.
+ * it charges, the photo shows the back, and the status line, the bar and a
+ * glow under the car turn green.
  */
 export function CarCard({ hass }: Props) {
   const now = useNow();
@@ -34,7 +35,7 @@ export function CarCard({ hass }: Props) {
           </span>
           {status.rangeLine && <span className="car-card__range">{status.rangeLine}</span>}
         </div>
-        <img className="car-card__photo" src={CAR.photo} alt="" />
+        <img className="car-card__photo" src={status.isCharging ? CAR.photoWhileCharging : CAR.photo} alt="" />
         <div
           className="car-card__bar"
           role="meter"

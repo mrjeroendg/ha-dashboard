@@ -20,11 +20,12 @@ The Skoda Enyaq on the dashboard (owner, 4 December). Read-only: nothing can be 
 
 ## Built (4 December)
 
-P3 as in round 3, right under the warnings and above Favorieten. Code: `src/config/car.ts` (name, photo, entities), `src/lib/car.ts` (what the card says), `src/components/CarCard.tsx`, `.car-card*` in `src/styles.css`. The photo is `src/assets/enyaq.webp` (760 px wide, 36 kB), built into the bundle.
+P3 as in round 3, right under the warnings and above Favorieten. Code: `src/config/car.ts` (name, photo, entities), `src/lib/car.ts` (what the card says), `src/components/CarCard.tsx`, `.car-card*` in `src/styles.css`. The photos are 760 px wide (about 35 kB each), built into the bundle.
 
 - **Charging:** while `sensor.enyaq_charging_state` is "charging" (assumed; HA showed "Cable not connected" when it wasn't). Then "7,4 kW · vol om 06:40"; "vol morgen om …" after midnight; only the power when the time to full is unknown.
 - **Time to full:** read as a duration in its unit (minutes when it has none), or as the moment itself when it's a timestamp.
 - **No card** while HA doesn't know the battery.
+- **Two photos** (owner): from the front while it isn't charging (`src/assets/enyaq.webp`), from the back while it charges (`src/assets/enyaq-rear.webp`, [`enyaq-rear.webp`](./enyaq-rear.webp) here). Same size and place.
 
 As built (dev mode, charging):
 

@@ -1,13 +1,17 @@
 import enyaqPhoto from '../assets/enyaq.webp';
+import enyaqRearPhoto from '../assets/enyaq-rear.webp';
 import { Entity } from './entities';
 
 /**
  * The car on Thuis (docs/design/car, P3): read-only, so the card only shows.
- * The photo has a transparent background and is built into the bundle.
+ * The photos have a transparent background and are built into the bundle.
  */
 export const CAR = {
   name: 'Enyaq RS',
+  /** From the front, while it isn't charging. */
   photo: enyaqPhoto,
+  /** From the back (the charging port's side), while it charges. */
+  photoWhileCharging: enyaqRearPhoto,
   batteryPercentage: Entity.ENYAQ_BATTERY_STATE_OF_CHARGE,
   range: Entity.ENYAQ_ELECTRIC_RANGE,
   mileage: Entity.ENYAQ_MILEAGE,

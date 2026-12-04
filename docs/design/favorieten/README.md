@@ -55,7 +55,7 @@ F3 chosen, without the "Aan" label (on = brighter, the icon filled white). Six w
 - **F3 · Two columns, full colour:** cards in their colour (a gradient), white icon and name, like Shortcuts on iOS. On: brighter, with "Aan".
 - **F4 · Four columns, app icons:** coloured icons like a home screen, names under them, together in one card. Off: softly tinted; on: fully coloured.
 
-In all of them a sheet favourite shows "›" (CLAUDE.md: what opens more shows "›"), instead of Snel's orange ring.
+In all of them a sheet favourite shows "›" (CLAUDE.md: what opens more shows "›"), instead of Snel's orange ring. **Everything a tap opens gets "›"** (owner, 4 December): a sheet favourite, a light with more than on/off, a cover, an airco.
 
 ## New in the config
 

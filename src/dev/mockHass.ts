@@ -112,6 +112,13 @@ function baseStates(): HassEntities {
     }),
     entity('switch.koffiemachine', 'off', { friendly_name: 'Koffiemachine' }),
     entity('cover.rolluiken', 'closed', { friendly_name: 'Rolluiken' }),
+    // The car (src/config/car.ts): cable out; set the charging state to 'charging' to see it charge.
+    entity('sensor.enyaq_battery_state_of_charge', '69', { unit_of_measurement: '%', device_class: 'battery' }),
+    entity('sensor.enyaq_electric_range', '293.0', { unit_of_measurement: 'km', device_class: 'distance' }),
+    entity('sensor.enyaq_mileage', '1495.0', { unit_of_measurement: 'km', device_class: 'distance' }),
+    entity('sensor.enyaq_charging_state', 'connect_cable', { friendly_name: 'Charging state' }),
+    entity('sensor.enyaq_charging_power', '7.4', { unit_of_measurement: 'kW', device_class: 'power' }),
+    entity('sensor.enyaq_time_to_full_charge', '130', { unit_of_measurement: 'min', device_class: 'duration' }),
     // The living's screens (the Screens favourite): RTS, so HA never knows their state.
     entity('cover.screens', 'unknown', { friendly_name: 'Screens', supported_features: 11 }),
     entity('cover.rts_16774497', 'unknown', { friendly_name: 'Screen links', supported_features: 11 }),

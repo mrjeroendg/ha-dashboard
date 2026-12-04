@@ -5,6 +5,7 @@ import { CategoryPage } from './components/CategoryPage';
 import { Header } from './components/Header';
 import { MediaShortcuts } from './components/media/MediaShortcuts';
 import { MiniPlayer } from './components/media/MiniPlayer';
+import { CarCard } from './components/CarCard';
 import { Favorites } from './components/Favorites';
 import { RoomView } from './components/RoomView';
 import { CATEGORIES } from './config/categories';
@@ -75,6 +76,7 @@ export function App({ hass, config }: Props) {
             <>
               <Header hass={hass} config={config} />
               {hass && <Attention hass={hass} />}
+              {hass && <CarCard hass={hass} />}
               {hass && <Favorites hass={hass} />}
             </>
           )}

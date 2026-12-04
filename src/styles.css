@@ -1879,6 +1879,90 @@ a.pill-button { text-decoration: none; }
 .whats-on-sheet .safety-sheet__section { margin-top: 16px; }
 .whats-on-sheet .row-group { margin-top: 0; }
 
+/* ---------------------------------------------------------------- the car (docs/design/car, P3) */
+
+/* The numbers on the left, the photo on the right, cut off by the card's edge. */
+.car-card {
+  position: relative;
+  overflow: hidden;
+  height: 128px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* While charging: a green glow under the car. */
+.car-card.is-charging::before {
+  content: '';
+  position: absolute;
+  right: -20px;
+  bottom: -30px;
+  width: 260px;
+  height: 120px;
+  background: radial-gradient(closest-side, rgba(127, 207, 114, 0.3), transparent);
+}
+
+.car-card__text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+}
+
+.car-card__name { font-size: 15px; font-weight: 600; }
+.car-card__status { font-size: 13px; color: var(--text-muted); }
+.car-card.is-charging .car-card__status { color: #7fcf72; }
+
+.car-card__percentage {
+  margin-top: 10px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.car-card__percentage small { margin-left: 2px; font-size: 14px; font-weight: 500; color: var(--text-muted); }
+.car-card__range { margin-top: 2px; font-size: 12px; color: var(--text-muted); }
+
+.car-card__photo {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: -60px;
+  width: 250px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Short, under the numbers, clear of the car. */
+.car-card__bar {
+  position: absolute;
+  z-index: 2;
+  left: 16px;
+  bottom: 14px;
+  width: 108px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(245, 244, 239, 0.08);
+  overflow: hidden;
+}
+
+.car-card__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--car-battery);
+  border-radius: 3px;
+  background: var(--text-muted);
+}
+
+.car-card.is-charging .car-card__bar::after {
+  background: linear-gradient(90deg, #4f9e49, #7fcf72);
+  box-shadow: 0 0 12px rgba(127, 207, 114, 0.5);
+}
+
 /* ---------------------------------------------------------------- Favorieten (docs/design/favorieten, G3 with D5) */
 
 .favorites {

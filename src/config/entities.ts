@@ -151,6 +151,14 @@ export enum Entity {
   BOILER_REDUCED_TEMPERATURE = 'number.vscotho1_200_11_reduced_temperature',
   BOILER_COMFORT_TEMPERATURE = 'number.vscotho1_200_11_comfort_temperature',
 
+  // The car (Skoda Enyaq RS, read-only)
+  ENYAQ_BATTERY_STATE_OF_CHARGE = 'sensor.enyaq_battery_state_of_charge',
+  ENYAQ_ELECTRIC_RANGE = 'sensor.enyaq_electric_range',
+  ENYAQ_MILEAGE = 'sensor.enyaq_mileage',
+  ENYAQ_CHARGING_STATE = 'sensor.enyaq_charging_state',
+  ENYAQ_CHARGING_POWER = 'sensor.enyaq_charging_power',
+  ENYAQ_TIME_TO_FULL_CHARGE = 'sensor.enyaq_time_to_full_charge',
+
   // General groups
   ALL_ROLLER_SHUTTERS = 'cover.roller_shutters',
 }

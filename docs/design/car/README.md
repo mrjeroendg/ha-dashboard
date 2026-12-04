@@ -23,7 +23,7 @@ The Skoda Enyaq on the dashboard (owner, 4 December). Read-only: nothing can be 
 P3 chosen ("incredibly nice"), with three changes (owner):
 
 - **The bar stays clear of the car:** short (108 px), on the left under the numbers.
-- **No climate on the card;** charging stays: one chip under the card, "7,4 kW · vol om 06:40". The status line says "Aan het laden · AC", so the power isn't there twice.
+- **No climate on the card, and no chip:** while charging, the status line itself says "7,4 kW · vol om 06:40", in green (owner: instead of "Aan het laden"). When the time to full is unknown, only the power.
 - **Above Favorieten:** right under the status band (and the warnings, when there are any), titled "Auto".
 
 ![P3](./p3.png) ([`p3.html`](./p3.html))

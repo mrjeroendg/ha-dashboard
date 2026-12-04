@@ -1969,14 +1969,12 @@ a.pill-button { text-decoration: none; }
   gap: 14px;
 }
 
-/* The tile in its colour, a darker bottom inside and a small shadow that
-   stays inside the 14px gap; the glow (::before) and the grain (::after) sit
-   between the background and the content. */
+/* The tile: only its shape, the small shadow that stays inside the 14px gap,
+   and the press animation. Its surface is the button below. */
 .favorite-tile {
   --favorite-tint: 14%;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   min-width: 0;
   height: 104px;
   box-sizing: border-box;
@@ -1985,40 +1983,59 @@ a.pill-button { text-decoration: none; }
   justify-content: space-between;
   padding: 13px 14px 12px;
   border-radius: 22px;
-  background:
-    linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, 0.16)),
-    color-mix(in srgb, var(--favorite-color) var(--favorite-tint), var(--surface));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--favorite-color) 28%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 1px 0 rgba(0, 0, 0, 0.35),
-    0 4px 6px -3px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 4px 6px -3px rgba(0, 0, 0, 0.55);
   color: #fff;
-  transition: transform 120ms ease, background-color 200ms ease, box-shadow 200ms ease;
+  transition: transform 120ms ease, box-shadow 200ms ease;
 }
 
-/* The tile's button lies over the whole tile; the content lets taps through,
-   except the icon when it's a switch of its own. */
+.favorite-tile.is-on {
+  --favorite-tint: 30%;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 5px 8px -4px color-mix(in srgb, var(--favorite-color) 50%, transparent);
+}
+
+.favorite-tile:has(.favorite-tile__tap:active:not(:disabled)) { transform: scale(0.97); }
+
+/* The tile's button lies over the whole tile and is its surface: the colour
+   with a darker bottom, the glow (::before) and the grain (::after). It clips
+   them itself; the mask keeps iOS clipping to the rounded corners while the
+   tile scales (without it the square corners show during the animation).
+   The content lets taps through, except the icon when it's a switch. */
 .favorite-tile__tap {
   appearance: none;
   border: 0;
   padding: 0;
   position: absolute;
+  z-index: -1;
   inset: 0;
-  background: none;
+  overflow: hidden;
+  border-radius: inherit;
+  -webkit-mask-image: linear-gradient(#000, #000);
+  mask-image: linear-gradient(#000, #000);
+  background:
+    linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, 0.16)),
+    color-mix(in srgb, var(--favorite-color) var(--favorite-tint), var(--surface));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--favorite-color) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  outline: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 200ms ease;
+}
+
+.favorite-tile.is-on .favorite-tile__tap {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--favorite-color) 40%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .favorite-tile__tap:disabled { cursor: default; }
-.favorite-tile:has(.favorite-tile__tap:active:not(:disabled)) { transform: scale(0.97); }
 .favorite-tile__top,
 .favorite-tile__text { position: relative; pointer-events: none; }
 
-.favorite-tile::before {
+.favorite-tile__tap::before {
   content: '';
   position: absolute;
-  z-index: -1;
   top: -70px;
   right: -60px;
   width: 150px;
@@ -2029,27 +2046,17 @@ a.pill-button { text-decoration: none; }
   transition: all 250ms ease;
 }
 
-.favorite-tile::after {
+.favorite-tile.is-on .favorite-tile__tap::before { top: -90px; right: -70px; width: 200px; height: 200px; opacity: 1; }
+
+.favorite-tile__tap::after {
   content: '';
   position: absolute;
-  z-index: -1;
   inset: 0;
   background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
   opacity: 0.22;
   mix-blend-mode: overlay;
   pointer-events: none;
 }
-
-.favorite-tile.is-on {
-  --favorite-tint: 30%;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--favorite-color) 40%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 1px 0 rgba(0, 0, 0, 0.35),
-    0 5px 8px -4px color-mix(in srgb, var(--favorite-color) 50%, transparent);
-}
-
-.favorite-tile.is-on::before { top: -90px; right: -70px; width: 200px; height: 200px; opacity: 1; }
 
 .favorite-tile__top { display: flex; justify-content: space-between; align-items: flex-start; }
 
@@ -2069,6 +2076,7 @@ a.pill-button { text-decoration: none; }
   appearance: none;
   border: 0;
   padding: 0;
+  outline: none;
   color: inherit;
   pointer-events: auto;
   cursor: pointer;
@@ -2108,12 +2116,12 @@ a.pill-button { text-decoration: none; }
 }
 
 /* Offline or not supported: grey, with only a hint of its colour. */
-.favorite-tile.is-unavailable {
+.favorite-tile.is-unavailable .favorite-tile__tap {
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border), 0 1px 0 rgba(0, 0, 0, 0.35), 0 4px 6px -3px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
-.favorite-tile.is-unavailable::before { opacity: 0.2; }
+.favorite-tile.is-unavailable .favorite-tile__tap::before { opacity: 0.2; }
 .favorite-tile.is-unavailable .favorite-tile__icon,
 .favorite-tile.is-unavailable .favorite-tile__name { color: var(--text-muted); }
 

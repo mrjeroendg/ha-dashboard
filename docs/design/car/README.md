@@ -18,6 +18,16 @@ The Skoda Enyaq on the dashboard (owner, 4 December). Read-only: nothing can be 
 
 "Unknown" (time to full, climate) means it isn't happening: then it's not shown at all.
 
+## Round 3 (owner, 4 December): P3, above Favorieten
+
+P3 chosen ("incredibly nice"), with three changes (owner):
+
+- **The bar stays clear of the car:** short (108 px), on the left under the numbers.
+- **No climate on the card;** charging stays: one chip under the card, "7,4 kW · vol om 06:40". The status line says "Aan het laden · AC", so the power isn't there twice.
+- **Above Favorieten:** right under the status band (and the warnings, when there are any), titled "Auto".
+
+![P3](./p3.png) ([`p3.html`](./p3.html))
+
 ## Round 2 (owner, 4 December): with the car
 
 The owner's photo of the Enyaq RS (grey, black wheels) has to be visible somewhere. It already has a transparent background and a soft shadow, so it sits on the dark cards as is: [`enyaq.webp`](./enyaq.webp) (cropped to the car, 1000 px wide, 56 kB).

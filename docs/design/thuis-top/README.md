@@ -38,6 +38,8 @@ Chosen: **H2**. The warning banners go away and become the first status tile.
   - each row has its level's colour;
   - a warning with its own sheet (babysit, catsit) gets "›" after its title, and tapping it opens that sheet.
 
+The people pills sit above the greeting, in a smaller size and all the same width (that of the widest).
+
 Every status tile gets a "›" in its corner, like the favourites that open a sheet.
 
 The date is the entity's `last_changed`, which is already used as `since` for sorting. HA resets it on a restart, so after a restart every warning shows the restart time.

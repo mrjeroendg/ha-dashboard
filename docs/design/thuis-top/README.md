@@ -32,13 +32,15 @@ Chosen: **H2**. The warning banners go away and become the first status tile.
 
 - **M1 · Three warnings**: the first tile shows how many warnings there are ("3 meldingen"). It takes the colour of the most urgent one: red for high, pink for babysit, purple for catsit, orange for low (updates). Tapping it opens the list.
 - **M2 · One warning**: the same tile, still showing a number, so it keeps its size.
-- **M3 · No warnings**: the tile disappears and the row starts with the lights. There's no empty or "all OK" tile.
+- **M3 · No warnings**: the tile disappears and the row starts with the next tile. There's no empty or "all OK" tile.
 - **M4 · The list**: a bottom sheet "Meldingen", newest first, grouped by Vandaag / Gisteren / Eerder:
   - each row shows the time today, or the date for older days;
   - each row has its level's colour;
   - a warning with its own sheet (babysit, catsit) gets "›" after its title, and tapping it opens that sheet.
 
 The people pills sit above the greeting, in a smaller size, each as wide as its content: only the name, with a small dot and the distance after it when away ("Eline · 12 km"). The orange initial means home.
+
+Order: warnings, then birthdays (only on a birthday), then lights, open doors and the commute.
 
 The doors tile counts what's open ("0 deuren open"): every entry under `openings` in `src/config/status.ts`, so the sliding windows and the garage door too.
 

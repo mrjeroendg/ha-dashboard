@@ -6,23 +6,30 @@
 
 **A colour light sets the tile's colour:** while a favourite is a light that's on in a colour (`rgb_color`, e.g. an RGB led), the tile and its glow take that colour instead of the configured one. Only real colours (owner): a white light (warm to cool) keeps the configured colour, as does a light that's off.
 
-### Rules per kind of entity (proposal, 4 December)
+### Rules per kind of entity (owner, 4 December)
 
-| Kind | A tap | On (brighter, glow) | State line (proposal) |
+| Kind | A tap | On (brighter, glow) | State line |
 |---|---|---|---|
-| Scene, script, button | Runs it: spinner, then a check | Never | When it last ran: "Om 21:12", "Gisteren" |
-| Light, only on/off | Switches it | While on | "Aan" / "Uit" |
-| Light with more (brightness, colour, white tone) | Opens the light sheet | While on | "Aan · 80%" / "Uit" |
-| Switch, input boolean, fan | Switches it | While on | "Aan" / "Uit" |
-| Cover | Opens a sheet with its control | Never | "Open" / "Dicht" / "60% open" |
-| Airco, thermostat | Opens its sheet | While on | "Verwarmen · 21°" / "Uit" |
-| Lock | Opens a sheet with its control | Never | "Op slot" / "Open" |
-| Media player | Opens a sheet with its control | While playing | What's playing, or "Uit" |
-| Anything else | Opens a sheet with its control | Never | HA's state |
-| A sheet with several | Opens the sheet | While any of them is on | A count: "2 van 4 open", "Alles dicht", "1 aan" |
+| Scene, script, button | Runs it: spinner, then a check | Never | Empty |
+| Light, only on/off | Switches it | While on | As on its control in a room: "Aan" / "Uit" |
+| Light with more (brightness, colour, white tone) | Opens the light sheet | While on | As on its control in a room: "Aan · 80% · 2700 K" / "Uit" |
+| Switch, input boolean, fan | Switches it | While on | As on its control in a room: "Aan" / "Uit" |
+| Cover | Opens a sheet with its control | Never | As on its control in a room: "Open · 60%" / "Dicht", and empty for a cover that doesn't report its state (RTS) |
+| Airco, thermostat | Opens its sheet | While on | As on its control in a room |
+| A sheet with several | Opens the sheet | While any of them is on | Empty |
 | Unavailable | Nothing; dimmed | – | "Offline" |
+| Any other kind (lock, media player, …) | Nothing | – | "Niet ondersteund", so it's clear something has to be built for it |
 
-**The state line can come from another entity** (`state: Entity.…` in the config), shown as that entity's state: e.g. Garagedeur (a script) shows the garage door's "Open" / "Dicht", a favourite can show a temperature.
+**The state line from another entity** (`state: Entity.…` in the config) replaces the line above, as that entity's state. Only where it helps: Garagedeur (a script) shows the garage door's state (`Entity.GARAGE_DOOR_STATE`), "Open" / "Dicht".
+
+![G3 with the state line](./g3.png) ([`g3.html`](./g3.html)); Ledstrip and Voordeur are examples.
+
+### The current favourites
+
+- **Slapen:** a scene; no state line.
+- **Garagedeur:** the script; the state line from the garage door, "Open" / "Dicht".
+- **Centris:** a light; "Aan · 80% · 2700 K", like its control in a room.
+- **Screens, Covers:** sheets; no state line (they don't report back anyway).
 
 ## Round 2 (owner): F3, without "Aan", with more depth
 

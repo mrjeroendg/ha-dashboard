@@ -32,7 +32,7 @@ Chosen: **H2**. The warning banners go away and become the first status tile.
 
 - **M1 · Three warnings**: the first tile shows how many warnings there are ("3 meldingen"). It takes the colour of the most urgent one: red for high, pink for babysit, purple for catsit, orange for low (updates). Tapping it opens the list.
 - **M2 · One warning**: the same tile, still showing a number, so it keeps its size.
-- **M3 · No warnings**: the tile disappears and the row starts with the next tile. There's no empty or "all OK" tile.
+- **M3 · No warnings**: the tile disappears and the next tile moves up. There's no empty or "all OK" tile.
 - **M4 · The list**: a bottom sheet "Meldingen", newest first, grouped by Vandaag / Gisteren / Eerder:
   - each row shows the time today, or the date for older days;
   - each row has its level's colour;
@@ -40,7 +40,16 @@ Chosen: **H2**. The warning banners go away and become the first status tile.
 
 The people pills sit above the greeting, in a smaller size, each as wide as its content: only the name, with a small dot and the distance after it when away ("Eline · 12 km"). The orange initial means home.
 
-Order: warnings, then birthdays (only on a birthday), then lights, open doors and the commute.
+Order: the three conditional tiles first, then the ones that always show:
+
+1. Commute ("24 min / naar huis"): only for Jeroen, Tue/Wed 16:00–18:00 while at Banqup
+2. Birthdays ("2 / jarigen", or "Jan / is jarig"): only on a birthday
+3. Warnings ("3 / meldingen"): only when there's a warning; opens the warnings list
+4. Lights ("1 / licht aan")
+5. Aircos ("1 / airco aan"): only when one is on
+6. Open doors ("0 / deuren open")
+
+Everything except the warnings tile opens "Nu".
 
 The doors tile counts what's open ("0 deuren open"): every entry under `openings` in `src/config/status.ts`, so the sliding windows and the garage door too.
 

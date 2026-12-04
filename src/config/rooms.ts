@@ -167,9 +167,17 @@ export const ROOMS: RoomConfig[] = [
     icon: 'baby',
     temperature: Entity.MARIELOU_TEMPERATURE,
     humidity: Entity.MARIELOU_HUMIDITY,
+    safety: [
+      { entity: Entity.MARIELOU_RADIATOR_THERMOSTAT_BATTERY, name: 'Radiator' }
+    ],
     entities: [
       { entity: Entity.MARIELOU_HERSTAL_LIGHT, name: 'Herstal' },
       { entity: Entity.MARIELOU_AIRCO, name: 'Airco' },
+      {
+        entity: Entity.MARIELOU_RADIATOR_THERMOSTAT,
+        name: 'Radiator',
+        setpoint: { min: 15, max: 25, step: 0.5, valveOpening: Entity.MARIELOU_RADIATOR_VALVE_OPENING }
+      },
       { entity: Entity.MARIELOU_ROLLER_SHUTTER, name: 'Rolluik', myPosition: Entity.MARIELOU_ROLLER_SHUTTER_MY_POSITION }
     ],
   },

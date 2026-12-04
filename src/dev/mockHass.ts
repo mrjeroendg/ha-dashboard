@@ -160,6 +160,12 @@ function baseStates(): HassEntities {
     }),
     entity('sensor.0x881a14fffe672db5_pi_heating_demand', '64', { unit_of_measurement: '%' }),
     entity('sensor.0x881a14fffe672db5_battery', '17', { unit_of_measurement: '%', device_class: 'battery' }),
+    entity('climate.0x0ceff6fffed6c71b', 'heat', {
+      friendly_name: 'Radiator Marielou', temperature: 19, current_temperature: 19.2, hvac_action: 'idle',
+      min_temp: 5, max_temp: 35, target_temp_step: 0.5, hvac_modes: ['heat'],
+    }),
+    entity('sensor.0x0ceff6fffed6c71b_pi_heating_demand', '0', { unit_of_measurement: '%' }),
+    entity('sensor.0x0ceff6fffed6c71b_battery', '96', { unit_of_measurement: '%', device_class: 'battery' }),
     // The media card uses the IDs from src/config/media.ts, so mock those.
     entity(SONOS, 'idle', { friendly_name: 'Woonkamer', volume_level: 0.3, supported_features: 1 | 4 | 16 | 32 | 4096 }),
     entity(CHROMECAST, 'playing', {

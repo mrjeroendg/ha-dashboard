@@ -56,6 +56,10 @@ export enum Entity {
   MARIELOU_HUMIDITY = 'sensor.0xf044d3fffecd20d8_humidity',
   MARIELOU_ROLLER_SHUTTER = 'cover.rts_16767817',
   MARIELOU_ROLLER_SHUTTER_MY_POSITION = 'button.rts_16767817_my_position',
+  // The radiator thermostat (Danfoss Ally), like the bathroom's.
+  MARIELOU_RADIATOR_THERMOSTAT = 'climate.0x0ceff6fffed6c71b',
+  MARIELOU_RADIATOR_VALVE_OPENING = 'sensor.0x0ceff6fffed6c71b_pi_heating_demand',
+  MARIELOU_RADIATOR_THERMOSTAT_BATTERY = 'sensor.0x0ceff6fffed6c71b_battery',
   PRE_SLEEP_SCENE = 'scene.pre_sleep',
 
   // Garage

@@ -33,6 +33,12 @@ While on, the icon square is filled with the tile's colour and the icon is white
 - **Centris:** a light; "Aan · 80% · 2700 K", like its control in a room.
 - **Screens, Covers:** sheets; no state line (they don't report back anyway).
 
+## Round 5 (owner, 4 December): D2 + a subtler D3
+
+![Depth 2](./depth-2.png) ([`depth-2.html`](./depth-2.html))
+
+**D5 · Grain + subtly raised:** D2's grain, and D3 toned down so its shadow stays inside the 10 px gap and never reaches the tile below (`0 4px 6px -3px`, on: `0 5px 8px -4px` in the tile's colour, plus a 1 px dark line under the tile). The darker bottom inside is lighter too (16% instead of 22%). Last round's D3 is next to it for comparison.
+
 ## Round 4 (owner, 4 December): more depth
 
 G3 looked good but missed something. Four ways to give the tiles more depth, on top of G3:

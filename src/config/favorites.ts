@@ -42,7 +42,7 @@ export type Favorite = FavoriteEntity | FavoriteSheet;
  * Icons: sun coffee blinds leave thermometer car sofa tv moon lock power
  * window music sprout home bulb plug door monitor droplet gauge play radio
  * alert update garage garageCar bed shower up down left right stop star baby phone
- * tablet centris
+ * tablet centris livingLights
  */
 export const FAVORITES: Favorite[] = [
   { entity: Entity.PRE_SLEEP_SCENE, name: 'Slaapritueel', icon: 'baby', color: '#8f76d6' },
@@ -55,7 +55,7 @@ export const FAVORITES: Favorite[] = [
   },
   { entity: Entity.CENTRIS_LIGHT, name: 'Overloop', icon: 'centris', color: '#e8a33a' },
   // Only on and off (simple): a tap switches every light in the living, nothing opens.
-  { entity: Entity.LIVING_ALL_LIGHTS, name: 'Living', icon: 'sofa', color: '#d0698f', simple: true },
+  { entity: Entity.LIVING_ALL_LIGHTS, name: 'Living', icon: 'livingLights', color: '#d0698f', simple: true },
   {
     name: 'Screens',
     icon: 'sun',

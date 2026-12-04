@@ -62,6 +62,13 @@ const PATHS = {
     </>
   ),
   home: <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
+  // The living's lights: a bulb above a sofa.
+  livingLights: (
+    <>
+      <path d="M12 1.8a3.4 3.4 0 0 0-2 6.2v1.3h4V8a3.4 3.4 0 0 0-2-6.2zM10.8 11.3h2.4" />
+      <path d="M4 16.5v-1a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1M2.5 18a1.5 1.5 0 0 1 3 0v1.5h13V18a1.5 1.5 0 0 1 3 0v4h-19z" />
+    </>
+  ),
   // A Philips Hue Centris: a ceiling plate with three angled spots.
   centris: (
     <>

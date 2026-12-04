@@ -45,6 +45,9 @@ export type Favorite = FavoriteEntity | FavoriteSheet;
  * tablet centris livingLights
  */
 export const FAVORITES: Favorite[] = [
+  // Only on and off (simple): a tap switches every light in the living, nothing opens.
+  { entity: Entity.LIVING_ALL_LIGHTS, name: 'Living', icon: 'livingLights', color: '#d0698f', simple: true },
+  { entity: Entity.CENTRIS_LIGHT, name: 'Overloop', icon: 'centris', color: '#e8a33a' },
   { entity: Entity.PRE_SLEEP_SCENE, name: 'Slaapritueel', icon: 'baby', color: '#8f76d6' },
   {
     entity: Entity.GARAGE_DOOR_IMPULSE_SCRIPT,
@@ -52,37 +55,6 @@ export const FAVORITES: Favorite[] = [
     icon: 'garage',
     color: '#4c9be8',
     state: Entity.GARAGE_DOOR_STATE,
-  },
-  { entity: Entity.CENTRIS_LIGHT, name: 'Overloop', icon: 'centris', color: '#e8a33a' },
-  // Only on and off (simple): a tap switches every light in the living, nothing opens.
-  { entity: Entity.LIVING_ALL_LIGHTS, name: 'Living', icon: 'livingLights', color: '#d0698f', simple: true },
-  {
-    name: 'Screens',
-    icon: 'sun',
-    color: '#d97757',
-    sheet: [
-      {
-        entity: Entity.LIVING_SCREENS_ALL,
-        name: 'Alle'
-      },
-      {
-        entity: Entity.LIVING_SCREEN_LEFT_FRONT,
-        name: 'Linksvoor',
-        icon: 'left',
-        myPosition: Entity.LIVING_SCREEN_LEFT_FRONT_MY_POSITION,
-      },
-      {
-        entity: Entity.LIVING_SCREEN_RIGHT_FRONT,
-        name: 'Rechtsvoor',
-        icon: 'right',
-        myPosition: Entity.LIVING_SCREEN_RIGHT_FRONT_MY_POSITION
-      },
-      {
-        entity: Entity.LIVING_SCREEN_SIDE,
-        name: 'Zijkant',
-        myPosition: Entity.LIVING_SCREEN_SIDE_MY_POSITION
-      }
-    ],
   },
   {
     name: 'Covers',
@@ -124,6 +96,34 @@ export const FAVORITES: Favorite[] = [
         icon: 'shower',
         myPosition: Entity.BATHROOM_VELUX_MY_POSITION
       },
+    ],
+  },
+  {
+    name: 'Screens',
+    icon: 'sun',
+    color: '#d97757',
+    sheet: [
+      {
+        entity: Entity.LIVING_SCREENS_ALL,
+        name: 'Alle'
+      },
+      {
+        entity: Entity.LIVING_SCREEN_LEFT_FRONT,
+        name: 'Linksvoor',
+        icon: 'left',
+        myPosition: Entity.LIVING_SCREEN_LEFT_FRONT_MY_POSITION,
+      },
+      {
+        entity: Entity.LIVING_SCREEN_RIGHT_FRONT,
+        name: 'Rechtsvoor',
+        icon: 'right',
+        myPosition: Entity.LIVING_SCREEN_RIGHT_FRONT_MY_POSITION
+      },
+      {
+        entity: Entity.LIVING_SCREEN_SIDE,
+        name: 'Zijkant',
+        myPosition: Entity.LIVING_SCREEN_SIDE_MY_POSITION
+      }
     ],
   },
 ];

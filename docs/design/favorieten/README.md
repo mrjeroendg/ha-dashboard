@@ -2,6 +2,12 @@
 
 "Snel" becomes **Favorieten** (owner, 4 December): bigger tiles, more colour, and more favourites go **down**, not sideways in pages. Everything else of Snel stays: the same config (an entity like a room's control, or a sheet with several), a tap does the control's main thing (scene, script, light, switch), a sheet favourite opens its sheet with the room controls. Dark mode only. Replaces [snel-dock](../snel-dock/README.md).
 
+## Chosen: G3, the glow in the corner (owner, 4 December)
+
+**A colour light sets the tile's colour:** while a favourite is a light that's on in a colour (`rgb_color`, e.g. an RGB led), the tile and its glow take that colour instead of the configured one. Off, or a light without colour, keeps the configured colour.
+
+**Rules per kind of entity:** to be agreed, see the proposal in the conversation of 4 December (scene/script/button run, light/switch toggle, everything else opens a sheet with its control).
+
 ## Round 2 (owner): F3, without "Aan", with more depth
 
 F3 chosen, without the "Aan" label (on = brighter, the icon filled white). Six ways to make the tiles less flat:

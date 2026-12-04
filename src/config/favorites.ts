@@ -45,7 +45,7 @@ export type Favorite = FavoriteEntity | FavoriteSheet;
  * tablet centris
  */
 export const FAVORITES: Favorite[] = [
-  { entity: Entity.PRE_SLEEP_SCENE, name: "Marielou's slapengaan", icon: 'baby', color: '#8f76d6' },
+  { entity: Entity.PRE_SLEEP_SCENE, name: 'Slaapritueel', icon: 'baby', color: '#8f76d6' },
   {
     entity: Entity.GARAGE_DOOR_IMPULSE_SCRIPT,
     name: 'Garagedeur',

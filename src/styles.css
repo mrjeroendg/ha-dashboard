@@ -1885,7 +1885,7 @@ a.pill-button { text-decoration: none; }
 .car-card {
   position: relative;
   overflow: hidden;
-  height: 128px;
+  min-height: 128px;
   border-radius: 22px;
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--border);
@@ -1936,12 +1936,10 @@ a.pill-button { text-decoration: none; }
   user-select: none;
 }
 
-/* Short, under the numbers, clear of the car. */
+/* Short, under the numbers, clear of the car; in the text's flow, so the range never touches it. */
 .car-card__bar {
-  position: absolute;
-  z-index: 2;
-  left: 16px;
-  bottom: 14px;
+  position: relative;
+  margin-top: 10px;
   width: 108px;
   height: 5px;
   border-radius: 3px;

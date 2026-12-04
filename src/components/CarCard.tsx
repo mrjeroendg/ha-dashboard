@@ -34,17 +34,17 @@ export function CarCard({ hass }: Props) {
             <small>%</small>
           </span>
           {status.rangeLine && <span className="car-card__range">{status.rangeLine}</span>}
+          <div
+            className="car-card__bar"
+            role="meter"
+            aria-label="Batterij"
+            aria-valuenow={status.batteryPercentage}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            style={barFill}
+          />
         </div>
         <img className="car-card__photo" src={status.isCharging ? CAR.photoWhileCharging : CAR.photo} alt="" />
-        <div
-          className="car-card__bar"
-          role="meter"
-          aria-label="Batterij"
-          aria-valuenow={status.batteryPercentage}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          style={barFill}
-        />
       </div>
     </section>
   );

@@ -38,7 +38,7 @@ Chosen: **H2**. The warning banners go away and become the first status tile.
   - each row has its level's colour;
   - a warning with its own sheet (babysit, catsit) gets "›" after its title, and tapping it opens that sheet.
 
-The people pills sit above the greeting, in a smaller size and all the same width (that of the widest): only the name, with the distance after it when away. The orange initial means home.
+The people pills sit above the greeting, in a smaller size and all the same width (that of the widest): only the name, with a small dot and the distance after it when away ("Eline · 12 km"). The orange initial means home.
 
 Every status tile gets a "›" in its corner, like the favourites that open a sheet.
 

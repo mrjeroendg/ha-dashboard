@@ -2331,6 +2331,8 @@ a.pill-button { text-decoration: none; }
   border-radius: 18px;
   overflow: hidden;
   background: var(--camera-placeholder);
+  /* A button: without this its name is in the browser's font. */
+  font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }

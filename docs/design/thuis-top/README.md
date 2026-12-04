@@ -56,3 +56,20 @@ The doors tile counts what's open ("0 deuren open"): every entry under `openings
 The status tiles are low: no icon row, just the value with "›" after it and the label. The icon sits large and faint in the background, cut off by the tile's right edge, in the tile's colour (white on the warnings tile).
 
 The date is the entity's `last_changed`, which is already used as `since` for sorting. HA resets it on a restart, so after a restart every warning shows the restart time.
+
+## Round 3 · Overflow
+
+Many days have more status tiles than fit next to each other, so the swipe row from round 2 often hides tiles (the doors first, being last).
+
+![overflow](overflow.png)
+
+- **O1 · Grid of three**: wraps to a second row. Everything stays visible and every tile is the same size; with 4 or 5 tiles there's a gap, as in Favorieten.
+- **O2 · Swipe with a half tile**: always 3.4 tiles wide, so the half tile shows there's more, with dots below. It stays one row, but on busy days the doors are off screen.
+- **O3 · Compact grid**: like O1, with lower tiles (smaller text) so two rows take hardly more room than one normal row.
+- **O4 · House folded**:
+  - the tiles that come and go (commute, birthdays, warnings) stay tiles;
+  - lights, aircos and open doors become one wide "house" strip under them ("1 licht aan · 1 airco aan · 0 deuren open ›", opening "Nu");
+  - never more than two rows, and the doors are always in view;
+  - on a quiet day, it's only the strip.
+
+Recommendation: **O4**.

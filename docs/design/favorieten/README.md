@@ -2,6 +2,21 @@
 
 "Snel" becomes **Favorieten** (owner, 4 December): bigger tiles, more colour, and more favourites go **down**, not sideways in pages. Everything else of Snel stays: the same config (an entity like a room's control, or a sheet with several), a tap does the control's main thing (scene, script, light, switch), a sheet favourite opens its sheet with the room controls. Dark mode only. Replaces [snel-dock](../snel-dock/README.md).
 
+## Round 2 (owner): F3, without "Aan", with more depth
+
+F3 chosen, without the "Aan" label (on = brighter, the icon filled white). Six ways to make the tiles less flat:
+
+![Tiles](./tiles.png) ([`tiles.html`](./tiles.html))
+
+- **G1 · Sheen and a coloured shadow:** a soft light along the top, a thin light/dark edge, and a shadow in the tile's own colour: it seems to float. On: the shadow glows.
+- **G2 · Large icon as a watermark:** the icon again, very large and faint, tilted in the bottom-right corner.
+- **G3 · Glow in the corner:** a darker tile with a coloured light top-right, like a lamp. On: bigger and brighter.
+- **G4 · Two tones, raised:** light top-left and shadow bottom-right in its colour, with an edge below: it reads as a button. On: fully coloured.
+- **G5 · Glass over colour:** a frosted tile with a blurred coloured light behind it, bottom-left. On: the light gets stronger.
+- **G6 · G1 + G2.**
+
+## Round 1
+
 ![Options](./options.png) ([`options.html`](./options.html))
 
 - **F1 · Two columns, tinted:** each favourite its own colour; the tile lightly tinted, the icon in a coloured square, the name and what it is below it ("Scène", "Aan", "4 screens"). On: the icon square fully coloured.

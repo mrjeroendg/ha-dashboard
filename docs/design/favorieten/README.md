@@ -37,6 +37,8 @@ While on, the icon square is filled with the tile's colour and the icon is white
 
 ![Depth 2](./depth-2.png) ([`depth-2.html`](./depth-2.html))
 
+**Chosen (owner, 4 December): D5.**
+
 **D5 · Grain + subtly raised:** D2's grain, and D3 toned down so its shadow stays inside the 10 px gap and never reaches the tile below (`0 4px 6px -3px`, on: `0 5px 8px -4px` in the tile's colour, plus a 1 px dark line under the tile). The darker bottom inside is lighter too (16% instead of 22%). Last round's D3 is next to it for comparison.
 
 ## Round 4 (owner, 4 December): more depth

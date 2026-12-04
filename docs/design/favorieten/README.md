@@ -4,9 +4,25 @@
 
 ## Chosen: G3, the glow in the corner (owner, 4 December)
 
-**A colour light sets the tile's colour:** while a favourite is a light that's on in a colour (`rgb_color`, e.g. an RGB led), the tile and its glow take that colour instead of the configured one. Off, or a light without colour, keeps the configured colour.
+**A colour light sets the tile's colour:** while a favourite is a light that's on in a colour (`rgb_color`, e.g. an RGB led), the tile and its glow take that colour instead of the configured one. Only real colours (owner): a white light (warm to cool) keeps the configured colour, as does a light that's off.
 
-**Rules per kind of entity:** to be agreed, see the proposal in the conversation of 4 December (scene/script/button run, light/switch toggle, everything else opens a sheet with its control).
+### Rules per kind of entity (proposal, 4 December)
+
+| Kind | A tap | On (brighter, glow) | State line (proposal) |
+|---|---|---|---|
+| Scene, script, button | Runs it: spinner, then a check | Never | When it last ran: "Om 21:12", "Gisteren" |
+| Light, only on/off | Switches it | While on | "Aan" / "Uit" |
+| Light with more (brightness, colour, white tone) | Opens the light sheet | While on | "Aan · 80%" / "Uit" |
+| Switch, input boolean, fan | Switches it | While on | "Aan" / "Uit" |
+| Cover | Opens a sheet with its control | Never | "Open" / "Dicht" / "60% open" |
+| Airco, thermostat | Opens its sheet | While on | "Verwarmen · 21°" / "Uit" |
+| Lock | Opens a sheet with its control | Never | "Op slot" / "Open" |
+| Media player | Opens a sheet with its control | While playing | What's playing, or "Uit" |
+| Anything else | Opens a sheet with its control | Never | HA's state |
+| A sheet with several | Opens the sheet | While any of them is on | A count: "2 van 4 open", "Alles dicht", "1 aan" |
+| Unavailable | Nothing; dimmed | – | "Offline" |
+
+**The state line can come from another entity** (`state: Entity.…` in the config), shown as that entity's state: e.g. Garagedeur (a script) shows the garage door's "Open" / "Dicht", a favourite can show a temperature.
 
 ## Round 2 (owner): F3, without "Aan", with more depth
 

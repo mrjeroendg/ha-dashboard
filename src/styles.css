@@ -1936,10 +1936,10 @@ a.pill-button { text-decoration: none; }
   user-select: none;
 }
 
-/* Short, under the numbers, clear of the car; in the text's flow, so the range never touches it. */
+/* Short, under the numbers, clear of the car; in the text's flow, so the range never touches it (6px). */
 .car-card__bar {
   position: relative;
-  margin-top: 10px;
+  margin-top: 6px;
   width: 108px;
   height: 5px;
   border-radius: 3px;

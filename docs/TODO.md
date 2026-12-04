@@ -2,6 +2,10 @@
 
 Ideas that are agreed on but not built yet. Each one still needs an approved design before it's built.
 
+## House in 3D
+
+A "dollhouse" model of the house on Thuis (docs/design/house-3d): rooms glow when their lights are on, open doors light up red, and tapping a room opens its controls. There's a first look made from the ground-floor plan. To continue it needs the first-floor plan, one real measurement, which side faces the street, and a check of which room is which.
+
 ## Thuis after Favorieten
 
 Since 4 December Thuis ends with Favorieten (formerly Snel): Verbruik was removed and the cameras got their own page. The owner wants to look at what goes there (or whether it stays this short) later on.

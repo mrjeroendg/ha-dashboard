@@ -62,7 +62,7 @@ function baseStates(): HassEntities {
     entity('sensor.badkamer_vochtigheid', '64', { unit_of_measurement: '%', device_class: 'humidity' }),
     entity('climate.woonkamer', 'heat', { current_temperature: 19.5, temperature: 19 }),
     // The status line's lights (src/config/status.ts), also listed in "Wat staat aan" (docs/design/whats-on).
-    entity('light.huecupboard', 'on', { friendly_name: 'CB3', brightness: 153, supported_color_modes: ['brightness'], color_mode: 'brightness' }),
+    entity('light.hue_play_bars', 'on', { friendly_name: 'CB3', brightness: 153, supported_color_modes: ['brightness'], color_mode: 'brightness' }),
     entity('light.centris', 'on', { friendly_name: 'Centris', brightness: 204, supported_color_modes: ['color_temp'], color_mode: 'color_temp', color_temp_kelvin: 2700, min_color_temp_kelvin: 2200, max_color_temp_kelvin: 6500 }),
     // Favorieten on Thuis (src/config/favorites.ts, docs/design/favorieten).
     // A scene's state is when it last ran; 'unknown' if it never has.

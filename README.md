@@ -225,7 +225,7 @@ Instead of `entities`, a room can have `sections`. Each section becomes a tab un
 {
   id: 'living', name: 'Living', icon: 'sofa',
   sections: [
-    { title: 'Verlichting', entities: ['switch.0x94a081fffe4fce2f', 'light.huecupboard'] },
+    { title: 'Verlichting', entities: ['switch.0x94a081fffe4fce2f', 'light.hue_play_bars'] },
     { title: 'Klimaat', entities: ['climate.airco_living', 'sensor.living_vochtigheid'] },
   ],
 },
@@ -243,7 +243,7 @@ Instead of `entities`, a room can have `sections`. Each section becomes a tab un
 ```ts
 export const STATUS = {
   people: ['person.jeroen', 'person.an'],
-  lights: ['switch.0x94a081fffe4fce2f', 'light.huecupboard'],
+  lights: ['switch.0x94a081fffe4fce2f', 'light.hue_play_bars'],
   openings: ['sensor.garage_door_state_classification'],
   temperature: 'sensor.woonkamer_temperatuur',
 };

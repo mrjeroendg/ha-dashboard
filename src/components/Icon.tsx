@@ -65,7 +65,7 @@ const PATHS = {
   // The living's lights: a bulb above a sofa.
   livingLights: (
     <>
-      <path d="M12 1.8a3.4 3.4 0 0 0-2 6.2v1.3h4V8a3.4 3.4 0 0 0-2-6.2zM10.8 11.3h2.4" />
+      <path d="M12 1.2a3.1 3.1 0 0 0-1.8 5.6v1.2h3.6V6.8A3.1 3.1 0 0 0 12 1.2zM10.9 10h2.2" />
       <path d="M4 16.5v-1a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1M2.5 18a1.5 1.5 0 0 1 3 0v1.5h13V18a1.5 1.5 0 0 1 3 0v4h-19z" />
     </>
   ),

@@ -11,7 +11,7 @@ interface Props {
 }
 
 /**
- * "Camera's" on Thuis (docs/design/cameras): the first camera as one large
+ * The Camera's page (docs/design/cameras; on Thuis until 4 December): the first camera as one large
  * 16:9 tile, the others as 4:3 tiles two by two. Fixed order, still images
  * refreshed every 10 s. Tapping a tile opens the live sheet on that camera.
  */
@@ -24,8 +24,7 @@ export function Cameras({ hass }: Props) {
   if (cameras.length === 0) return null;
 
   return (
-    <section>
-      <h2 className="section-title">Camera's</h2>
+    <section className="cameras-page">
       <div className="camera-grid">
         {cameras.map((camera, cameraNumber) => (
           <CameraTile

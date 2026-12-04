@@ -2,6 +2,7 @@ import type { Category } from '../config/categories';
 import type { HomeAssistant } from '../types/hass';
 import { EnergyPage } from './energy/EnergyPage';
 import { HeatingPage } from './heating/HeatingPage';
+import { Cameras } from './cameras/Cameras';
 
 interface Props {
   category: Category;
@@ -18,6 +19,7 @@ export function CategoryPage({ category, hass }: Props) {
       </header>
       {hass && category.id === 'verwarming' && <HeatingPage hass={hass} />}
       {hass && category.id === 'energie' && <EnergyPage hass={hass} />}
+      {hass && category.id === 'cameras' && <Cameras hass={hass} />}
     </>
   );
 }

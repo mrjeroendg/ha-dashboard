@@ -8,7 +8,7 @@ import type { IconName } from '../components/Icon';
  * `id` must differ from every room's id in src/config/rooms.ts.
  */
 /** Each category's page has its own content (CategoryPage.tsx), so the ids are fixed. */
-export type CategoryId = 'verwarming' | 'energie';
+export type CategoryId = 'verwarming' | 'energie' | 'cameras';
 
 export interface Category {
   id: CategoryId;
@@ -21,4 +21,6 @@ export interface Category {
 export const CATEGORIES: Category[] = [
   { id: 'verwarming', name: 'Warmte', icon: 'flame', label: 'Viessmann' },
   { id: 'energie', name: 'Energie', icon: 'bolt' },
+  // Closest to Thuis: on Thuis it's the one peeking in from the left.
+  { id: 'cameras', name: "Camera's", icon: 'camera' },
 ];

@@ -1,5 +1,9 @@
 # Cameras
 
+> **Its own page (4 December):** the overview moved from Thuis to a category page "Camera's" (camera icon) in the bottom bar, like Warmte and Energie ([nav-categories](../nav-categories/README.md)): Warmte, Energie, Camera's, then Thuis, so on Thuis it's Camera's that peeks in from the left. The grid and the live sheet are unchanged; the section title is gone, the page has its own.
+>
+> ![The Camera's page](./built-page.png)
+
 Cameras on **Thuis**, with a live sheet. Dark mode only. Builds on the [media card](../media-card/README.md) and uses the same handle, dots and snapping swipe patterns; the sheet is the shared `BottomSheet`.
 
 | Part | Status |

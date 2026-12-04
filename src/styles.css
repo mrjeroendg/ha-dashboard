@@ -2230,6 +2230,9 @@ a.pill-button { text-decoration: none; }
 
 /* ---------------------------------------------------------------- cameras (docs/design/cameras) */
 
+/* The Camera's page (docs/design/cameras): the grid right under the header, like the Warmte card. */
+.cameras-page { margin-top: 22px; }
+
 .camera-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

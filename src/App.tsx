@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Attention } from './components/Attention';
 import { BottomNav } from './components/BottomNav';
-import { Cameras } from './components/cameras/Cameras';
 import { CategoryPage } from './components/CategoryPage';
 import { Header } from './components/Header';
 import { MediaShortcuts } from './components/media/MediaShortcuts';
@@ -77,7 +76,6 @@ export function App({ hass, config }: Props) {
               <Header hass={hass} config={config} />
               {hass && <Attention hass={hass} />}
               {hass && <QuickActions hass={hass} />}
-              {hass && <Cameras hass={hass} />}
             </>
           )}
         </div>

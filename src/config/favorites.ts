@@ -54,6 +54,8 @@ export const FAVORITES: Favorite[] = [
     state: Entity.GARAGE_DOOR_STATE,
   },
   { entity: Entity.CENTRIS_LIGHT, name: 'Overloop', icon: 'centris', color: '#e8a33a' },
+  // Only on and off (simple): a tap switches every light in the living, nothing opens.
+  { entity: Entity.LIVING_ALL_LIGHTS, name: 'Living', icon: 'sofa', color: '#d0698f', simple: true },
   {
     name: 'Screens',
     icon: 'sun',

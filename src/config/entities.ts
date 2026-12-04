@@ -11,6 +11,8 @@ export enum Entity {
 
   // Living
   LIVING_FLOOR_LAMP = 'light.living_switch_dining_table',
+  // A light group with every light in the living
+  LIVING_ALL_LIGHTS = 'light.all_lights_living',
   LIVING_CUPBOARD_LIGHTS = 'light.hue_play_bars',
   LIVING_CUPBOARD_LIGHT_LEFT = 'light.0x001788010efb449a',
   LIVING_CUPBOARD_LIGHT_RIGHT = 'light.0x001788010efb4490',

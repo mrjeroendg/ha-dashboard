@@ -18,6 +18,18 @@ The Skoda Enyaq on the dashboard (owner, 4 December). Read-only: nothing can be 
 
 "Unknown" (time to full, climate) means it isn't happening: then it's not shown at all.
 
+## Round 2 (owner, 4 December): with the car
+
+The owner's photo of the Enyaq RS (grey, black wheels) has to be visible somewhere. It already has a transparent background and a soft shadow, so it sits on the dark cards as is: [`enyaq.webp`](./enyaq.webp) (cropped to the car, 1000 px wide, 56 kB).
+
+![With the car](./photo.png) ([`photo.html`](./photo.html))
+
+- **P1 · C1 with the car in it:** C1's card, the photo between the head and the bar, on a soft floor of light. While charging the floor and the bar turn green.
+- **P2 · The car as the eye-catcher:** the car large, over the full width, on a lit floor; battery and range top left, name and status top right. While charging the floor glows green.
+- **P3 · Compact, the car on the right:** the numbers left, the car right, cut off by the card's edge; a thin bar along the bottom. The chips go under the card.
+
+The name becomes "Enyaq RS".
+
 ## Round 1
 
 ![Options](./options.png) ([`options.html`](./options.html))

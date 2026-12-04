@@ -2235,14 +2235,14 @@ a.pill-button { text-decoration: none; }
 
 .camera-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
 
 .camera-tile {
   appearance: none;
   position: relative;
-  aspect-ratio: 4 / 3;
+  /* Every camera large, one under the other (4 December; the first was large, the rest 4:3 two by two). */
+  aspect-ratio: 16 / 9;
   padding: 0;
   border: 0;
   border-radius: 18px;
@@ -2252,7 +2252,6 @@ a.pill-button { text-decoration: none; }
   -webkit-tap-highlight-color: transparent;
 }
 
-.camera-tile--large { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
 
 /* A camera in a room (docs/design/room-camera, B): the still image under the
    name, lined up with it (36px icon tile + 14px gap), like a cover's strip. */

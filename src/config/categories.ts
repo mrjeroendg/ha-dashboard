@@ -19,8 +19,8 @@ export interface Category {
 }
 
 export const CATEGORIES: Category[] = [
-  { id: 'verwarming', name: 'Warmte', icon: 'flame', label: 'Viessmann' },
   { id: 'energie', name: 'Energie', icon: 'bolt' },
+  { id: 'verwarming', name: 'Warmte', icon: 'flame', label: 'Viessmann' },
   // Closest to Thuis: on Thuis it's the one peeking in from the left.
   { id: 'cameras', name: "Camera's", icon: 'camera' },
 ];

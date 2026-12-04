@@ -11,8 +11,8 @@ interface Props {
 }
 
 /**
- * The Camera's page (docs/design/cameras; on Thuis until 4 December): the first camera as one large
- * 16:9 tile, the others as 4:3 tiles two by two. Fixed order, still images
+ * The Camera's page (docs/design/cameras; on Thuis until 4 December): every camera as a large
+ * 16:9 tile, one under the other. Fixed order, still images
  * refreshed every 10 s. Tapping a tile opens the live sheet on that camera.
  */
 export function Cameras({ hass }: Props) {
@@ -32,7 +32,6 @@ export function Cameras({ hass }: Props) {
             cameraEntity={hass.states[camera.entity]}
             hass={hass}
             refreshStamp={refreshStamp}
-            isLarge={cameraNumber === 0}
             onOpen={() => {
               haptic('light');
               setOpenedCameraNumber(cameraNumber);
@@ -51,15 +50,14 @@ interface CameraTileProps {
   cameraEntity: HassEntity;
   hass: HomeAssistant;
   refreshStamp: number;
-  isLarge: boolean;
   onOpen(): void;
 }
 
-function CameraTile({ cameraEntity, hass, refreshStamp, isLarge, onOpen }: CameraTileProps) {
+function CameraTile({ cameraEntity, hass, refreshStamp, onOpen }: CameraTileProps) {
   const imageUrl = stillImageUrl(hass, cameraEntity, refreshStamp);
 
   return (
-    <button type="button" className={`camera-tile${isLarge ? ' camera-tile--large' : ''}`} onClick={onOpen}>
+    <button type="button" className="camera-tile" onClick={onOpen}>
       {imageUrl && <img className="camera-tile__image" src={imageUrl} alt="" />}
     </button>
   );

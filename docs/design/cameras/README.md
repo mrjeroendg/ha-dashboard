@@ -1,6 +1,6 @@
 # Cameras
 
-> **Its own page (4 December):** the overview moved from Thuis to a category page "Camera's" (camera icon) in the bottom bar, like Warmte and Energie ([nav-categories](../nav-categories/README.md)): Warmte, Energie, Camera's, then Thuis, so on Thuis it's Camera's that peeks in from the left. The grid and the live sheet are unchanged; the section title is gone, the page has its own.
+> **Its own page (4 December):** the overview moved from Thuis to a category page "Camera's" (camera icon) in the bottom bar, like Warmte and Energie ([nav-categories](../nav-categories/README.md)): Energie, Warmte, Camera's, then Thuis, so on Thuis it's Camera's that peeks in from the left. The section title is gone, the page has its own. **Every camera is a large 16:9 tile now,** one under the other (owner; before, the first was large and the rest 4:3 two by two). The live sheet is unchanged.
 >
 > ![The Camera's page](./built-page.png)
 

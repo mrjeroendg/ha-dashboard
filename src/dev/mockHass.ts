@@ -54,6 +54,8 @@ function baseStates(): HassEntities {
     entity('light.bureau', 'off', { friendly_name: 'Bureau', supported_color_modes: ['onoff'] }),
     entity('binary_sensor.raam_badkamer', 'off', { friendly_name: 'Raam badkamer', device_class: 'window' }),
     entity('camera.back_door_fluent_lens_0', 'idle', { friendly_name: 'Achterdeur', entity_picture: cameraImage('#2f3a33', '#1a201c', '#788c6e'), access_token: 'mock' }),
+    entity('camera.right_pathway_fluent_lens_0', 'idle', { friendly_name: 'Zijpad', entity_picture: cameraImage('#3a3630', '#1f1c18', '#8c7f6e'), access_token: 'mock' }),
+    entity('camera.living_clear', 'idle', { friendly_name: 'Garage', entity_picture: cameraImage('#2e3340', '#191c24', '#6e7a8c'), access_token: 'mock' }),
     entity('sensor.woonkamer_temperatuur', '19.5', { unit_of_measurement: '°C', device_class: 'temperature' }),
     entity('sensor.slaapkamer_temperatuur', '18.2', { unit_of_measurement: '°C', device_class: 'temperature', friendly_name: 'Temperatuur' }),
     entity('sensor.badkamer_temperatuur', '20.1', { unit_of_measurement: '°C', device_class: 'temperature' }),

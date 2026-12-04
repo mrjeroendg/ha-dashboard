@@ -1,5 +1,9 @@
 # To do
 
+## Thuis after Snel
+
+Since 4 December Thuis ends with Snel: Verbruik was removed and the cameras got their own page. The owner wants to look at what goes there (or whether it stays this short) later on.
+
 Ideas that are agreed on but not built yet. Each one still needs an approved design before it's built.
 
 ## Solar surplus hint on the power card

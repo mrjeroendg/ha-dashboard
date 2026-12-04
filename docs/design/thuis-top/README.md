@@ -40,6 +40,8 @@ Chosen: **H2**. The warning banners go away and become the first status tile.
 
 The people pills sit above the greeting, in a smaller size, each as wide as its content: only the name, with a small dot and the distance after it when away ("Eline · 12 km"). The orange initial means home.
 
+The doors tile counts what's open ("0 deuren open"): every entry under `openings` in `src/config/status.ts`, so the sliding windows and the garage door too.
+
 The status tiles are low: no icon row, just the value with "›" after it and the label. The icon sits large and faint in the background, cut off by the tile's right edge, in the tile's colour (white on the warnings tile).
 
 The date is the entity's `last_changed`, which is already used as `since` for sorting. HA resets it on a restart, so after a restart every warning shows the restart time.

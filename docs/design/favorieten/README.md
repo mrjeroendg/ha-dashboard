@@ -6,7 +6,7 @@
 
 G3 with D5. Code: `src/config/favorites.ts` (the favourites, each with its `color` and optional `state`), `src/components/Favorites.tsx`, `.favorite-*` in `src/styles.css`. Snel is gone: `QuickActions`, `src/config/shortcuts.ts` and the `.snel-*` styles were removed. (The small "Snel" cards in a room tab, e.g. Living's "Alles open", are a different feature and stay; their `Shortcut` type moved to `src/config/rooms.ts`.)
 
-**A light with more and an airco (owner, 4 December):** the icon square switches it on and off, the rest of the tile opens its sheet (an off light is turned on first, as in a room). Without a sheet, the whole tile does one thing. (A switch top right in the sheet was tried and dropped: it looked odd.) A single light without `members` gets no pills in the light sheet: one pill with its own name has nothing to choose. As built (dev mode):
+**A light with more and an airco (owner, 4 December):** the icon square switches it on and off, the rest of the tile opens its sheet (an off light is turned on first, as in a room). Without a sheet, the whole tile does one thing. (A switch top right in the sheet was tried and dropped: it looked odd.) A single light without `members` gets no pills in the light sheet: one pill with its own name has nothing to choose. **Later the same day (owner):** Slapen is "Marielou's slapengaan", Centris is "Overloop" with a Hue Centris icon (`centris`: a ceiling plate with three angled spots), and 14 px between the tiles. A long name without a state line wraps to two lines. As built (dev mode):
 
 ![Built](./built.png)
 

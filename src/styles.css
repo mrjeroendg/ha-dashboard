@@ -1884,11 +1884,11 @@ a.pill-button { text-decoration: none; }
 .favorites {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 14px;
 }
 
 /* The tile in its colour, a darker bottom inside and a small shadow that
-   stays inside the 10px gap; the glow (::before) and the grain (::after) sit
+   stays inside the 14px gap; the glow (::before) and the grain (::after) sit
    between the background and the content. */
 .favorite-tile {
   --favorite-tint: 14%;
@@ -2006,6 +2006,15 @@ a.pill-button { text-decoration: none; }
 
 .favorite-tile__text { display: flex; flex-direction: column; min-width: 0; }
 .favorite-tile__name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Without a state line, a long name gets two lines. */
+.favorite-tile__name:only-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+  white-space: normal;
+}
 
 .favorite-tile__state {
   margin-top: 1px;

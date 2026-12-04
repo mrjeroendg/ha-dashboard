@@ -62,6 +62,16 @@ const PATHS = {
     </>
   ),
   home: <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
+  // A Philips Hue Centris: a ceiling plate with three angled spots.
+  centris: (
+    <>
+      <rect x="3" y="5.5" width="18" height="3.5" rx="1.75" />
+      <rect x="10" y="11" width="4" height="7.5" rx="2" />
+      <rect x="4.2" y="10.6" width="4" height="7.5" rx="2" transform="rotate(25 6.2 10.6)" />
+      <rect x="15.8" y="10.6" width="4" height="7.5" rx="2" transform="rotate(-25 17.8 10.6)" />
+      <path d="M12 9v2M6.2 9v1.6M17.8 9v1.6" />
+    </>
+  ),
   bulb: <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" />,
   plug: <path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5" />,
   door: (

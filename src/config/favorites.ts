@@ -42,10 +42,10 @@ export type Favorite = FavoriteEntity | FavoriteSheet;
  * Icons: sun coffee blinds leave thermometer car sofa tv moon lock power
  * window music sprout home bulb plug door monitor droplet gauge play radio
  * alert update garage garageCar bed shower up down left right stop star baby phone
- * tablet
+ * tablet centris
  */
 export const FAVORITES: Favorite[] = [
-  { entity: Entity.PRE_SLEEP_SCENE, name: 'Slapen', icon: 'baby', color: '#8f76d6' },
+  { entity: Entity.PRE_SLEEP_SCENE, name: "Marielou's slapengaan", icon: 'baby', color: '#8f76d6' },
   {
     entity: Entity.GARAGE_DOOR_IMPULSE_SCRIPT,
     name: 'Garagedeur',
@@ -53,7 +53,7 @@ export const FAVORITES: Favorite[] = [
     color: '#4c9be8',
     state: Entity.GARAGE_DOOR_STATE,
   },
-  { entity: Entity.CENTRIS_LIGHT, name: 'Centris', icon: 'moon', color: '#e8a33a' },
+  { entity: Entity.CENTRIS_LIGHT, name: 'Overloop', icon: 'centris', color: '#e8a33a' },
   {
     name: 'Screens',
     icon: 'sun',

@@ -46,7 +46,7 @@ Order: the three conditional tiles first, then the ones that always show:
 2. Birthdays ("2 / jarigen", or "Jan / is jarig"): only on a birthday
 3. Warnings ("3 / meldingen"): only when there's a warning; opens the warnings list
 4. Lights ("1 / licht aan")
-5. Aircos ("1 / airco aan"): only when one is on
+5. Aircos ("1 / airco aan"), "0 / airco's aan" included (since the build)
 6. Open doors ("0 / deuren open")
 
 Everything except the warnings tile opens "Nu".

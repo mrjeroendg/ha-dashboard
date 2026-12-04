@@ -247,7 +247,7 @@ Instead of `entities`, a room can have `sections`. Each section becomes a tab un
   2. Birthdays (`BIRTHDAYS`): "Jan / is jarig" or "2 / jarigen".
   3. Warnings (`src/config/attention.ts`): "3 / meldingen", opens "Meldingen".
   4. Lights (`lights`): how many are `on`, "0 / lichten aan" included.
-  5. Aircos (`aircos`): how many are on, only when at least one is.
+  5. Aircos (`aircos`): how many are on, "0 / airco's aan" included.
   6. Open doors (`openings`): how many are `on`, `open` or `opening`, "0 / deuren open" included.
 
 Every tile but the warnings opens "Nu". Entities that don't exist or are unavailable are skipped; an empty list hides its tile.

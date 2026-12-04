@@ -122,9 +122,12 @@ function lightsOnCount(states: HassEntities): number | undefined {
   return listedLights.filter((light) => light.entity.state === 'on').length;
 }
 
-/** How many of the listed aircos are on, in any mode but `off`. */
-function aircosOnCount(states: HassEntities): number {
-  return listed(states, STATUS.aircos).filter((airco) => isSwitchedOn(airco.entity)).length;
+/** How many of the listed aircos are on, in any mode but `off`; undefined when none are listed. */
+function aircosOnCount(states: HassEntities): number | undefined {
+  const listedAircos = listed(states, STATUS.aircos);
+  if (listedAircos.length === 0) return undefined;
+
+  return listedAircos.filter((airco) => isSwitchedOn(airco.entity)).length;
 }
 
 /** How many of the listed doors, windows and the garage are open; undefined when none are listed. */
@@ -203,7 +206,7 @@ function warningsTile(warnings: Warning[]): StatusTile | undefined {
 /**
  * The status tiles on Thuis (docs/design/thuis-top), in this order: first
  * the ones that come and go (the commute, today's birthdays, the warnings),
- * then the house (lights, aircos while one is on, open doors). Only the
+ * then the house (lights, aircos, open doors). Only the
  * entities in src/config/status.ts count.
  */
 export function houseStatusTiles(hass: HomeAssistant, now: Date, birthdayNames: string[], warnings: Warning[]): StatusTile[] {
@@ -222,7 +225,7 @@ export function houseStatusTiles(hass: HomeAssistant, now: Date, birthdayNames: 
     lightsOn !== undefined
       ? { key: 'lights', icon: 'bulb', color: STATUS_TILE_COLORS.lights, value: String(lightsOn), label: lightsOn === 1 ? 'licht aan' : 'lichten aan' }
       : undefined,
-    aircosOn > 0
+    aircosOn !== undefined
       ? { key: 'aircos', icon: 'snowflake', color: STATUS_TILE_COLORS.aircos, value: String(aircosOn), label: aircosOn === 1 ? 'airco aan' : "airco's aan" }
       : undefined,
     openingsOpen !== undefined

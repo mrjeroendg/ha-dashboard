@@ -13,8 +13,8 @@ import { Entity } from './entities';
  *   a proximity sensor): "Eline · 12 km". Not a tile.
  * - lights: everything that counts as a light that's on (`on`), so a switch
  *   that powers a lamp can be listed too. Also the "Lichten" in "Nu".
- * - aircos: climate entities, on in any mode but `off`. "2 / airco's aan"; no
- *   tile when none are on. Also the "Airco's" in "Nu".
+ * - aircos: climate entities, on in any mode but `off`. "0 / airco's aan".
+ *   Also the "Airco's" in "Nu".
  * - openings: doors, windows, the garage… counted while `on`, `open` or `opening`.
  *   "0 / deuren open".
  *

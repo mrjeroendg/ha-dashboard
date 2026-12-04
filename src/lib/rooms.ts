@@ -1,8 +1,7 @@
 import type { HassEntities, HassEntity } from 'home-assistant-js-websocket';
 import type { IconName } from '../components/Icon';
 import type { Entity } from '../config/entities';
-import type { MowerConfig, RoomConfig, RoomEntity, RoomSafety, SetpointConfig } from '../config/rooms';
-import type { Shortcut } from '../config/shortcuts';
+import type { MowerConfig, RoomConfig, RoomEntity, RoomSafety, SetpointConfig, Shortcut } from '../config/rooms';
 import type { HomeAssistant } from '../types/hass';
 import { aircoDetail, isAircoOn, toggleAirco } from './airco';
 
@@ -45,7 +44,7 @@ export interface ResolvedRoom {
   sections: ResolvedSection[];
 }
 
-/** The configured controls whose entities exist in HA, for a room or for Snel on Thuis. */
+/** The configured controls whose entities exist in HA, for a room or for a favourite on Thuis. */
 export function resolveRows(entities: Array<Entity | RoomEntity>, states: HassEntities): Row[] {
   return entities
     .map((entityConfig) => (typeof entityConfig === 'string' ? { entity: entityConfig } : entityConfig))
@@ -111,6 +110,19 @@ export interface RowModel {
   run?(hass: HomeAssistant): Promise<unknown>;
   /** Cover buttons, from its supported_features. */
   cover?: { open: boolean; stop: boolean; close: boolean };
+  /** HA reports the entity as unavailable (or unknown where that means the same). */
+  isUnavailable?: boolean;
+}
+
+/**
+ * The control's second line as in a room: "Aan · 80% · 2700 K" for a dimmable
+ * light (100% when HA reports no brightness), otherwise the model's detail.
+ */
+export function rowDetail(model: RowModel): string {
+  if (model.brightness === undefined) return model.detail;
+  const kelvinPart = model.kelvin !== undefined && `${model.kelvin} K`;
+
+  return ['Aan', `${model.brightness}%`, kelvinPart].filter(Boolean).join(' · ');
 }
 
 const COLOR_MODES = ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'];
@@ -261,7 +273,7 @@ export function rowModel(entity: HassEntity, { allowUnknownState, simple }: RowO
   // A scene's state is when it last ran, or 'unknown' if it never has: it can still be started.
   const isSceneNeverRun = domain === 'scene' && entity.state === 'unknown';
   if (UNAVAILABLE.has(entity.state) && !coverUnknown && !isSceneNeverRun) {
-    return { kind: 'readonly', icon: iconFor(entity), detail: 'Niet beschikbaar', on: false };
+    return { kind: 'readonly', icon: iconFor(entity), detail: 'Niet beschikbaar', on: false, isUnavailable: true };
   }
 
   switch (domain) {

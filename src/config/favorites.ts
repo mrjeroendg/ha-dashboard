@@ -2,33 +2,39 @@ import type { IconName } from '../components/Icon';
 import { Entity } from './entities';
 import type { RoomEntity } from './rooms';
 
-/** A shortcut in Snel that opens a sheet with these entities, e.g. a group of screens and each screen. */
-export interface SnelSheetShortcut {
+/** A favourite that is one entity, configured like a control in a room. */
+export interface FavoriteEntity extends RoomEntity {
+  /** The tile's colour; a colour light that's on shows its own colour instead. */
+  color: string;
+  /** Another entity whose state replaces the tile's state line, e.g. the garage door for its script. */
+  state?: Entity;
+}
+
+/** A favourite that opens a sheet with these entities, e.g. a group of screens and each screen. */
+export interface FavoriteSheet {
   /** On the tile and as the sheet's title. */
   name: string;
   icon: IconName;
+  color: string;
   /** Each one configured and shown exactly like a control in a room. */
   sheet: RoomEntity[];
 }
 
-/**
- * A shortcut in Snel: an entity, configured like a control in a room, or a
- * sheet with several of them.
- */
-export type SnelShortcut = RoomEntity | SnelSheetShortcut;
+export type Favorite = FavoriteEntity | FavoriteSheet;
 
 /**
- * The shortcuts on Thuis (docs/design/snel-dock), as many as you like, in this
- * order, five per page. There is no time or state logic: what you list here is
- * what you get.
+ * The favourites on Thuis (docs/design/favorieten), as many as you like, in
+ * this order, two per row. What a tap does and the state line follow from the
+ * entity's kind (the rules in the design's README):
  *
- * Two kinds:
- * - An entity, configured exactly like a control in a room (`RoomEntity` in
- *   src/config/rooms.ts). A tap does that control's main thing: start a scene
- *   or script, switch a light or switch on or off. For anything else (a cover,
- *   an airco), use a sheet.
- * - A sheet (`sheet`): the tile gets an orange ring, and a tap opens a sheet
- *   with these entities, each as the same control as in a room.
+ * - scene, script, button: runs it, no state line;
+ * - light with only on/off, switch, input boolean, fan: switches it;
+ * - light with more (brightness, colour, white tone): opens the light sheet;
+ * - cover: opens a sheet with its control;
+ * - airco: opens the airco sheet;
+ * - a sheet (`sheet`): opens a sheet with these entities, each as the same
+ *   control as in a room;
+ * - anything else: "Niet ondersteund", a tap does nothing.
  *
  * `name` and `icon` replace HA's name and the domain's icon. The config is
  * separate from the rooms: nothing is shared or looked up.
@@ -38,12 +44,20 @@ export type SnelShortcut = RoomEntity | SnelSheetShortcut;
  * alert update garage garageCar bed shower up down left right stop star baby phone
  * tablet
  */
-export const SHORTCUTS: SnelShortcut[] = [
-  { entity: Entity.PRE_SLEEP_SCENE, name: 'Slapen', icon: 'baby' },
-  { entity: Entity.GARAGE_DOOR_IMPULSE_SCRIPT, name: 'Garagedeur', icon: 'garage' },
-  { entity: Entity.CENTRIS_LIGHT, name: 'Centris', icon: 'moon' },
+export const FAVORITES: Favorite[] = [
+  { entity: Entity.PRE_SLEEP_SCENE, name: 'Slapen', icon: 'baby', color: '#8f76d6' },
   {
-    name: 'Screens', icon: 'sun',
+    entity: Entity.GARAGE_DOOR_IMPULSE_SCRIPT,
+    name: 'Garagedeur',
+    icon: 'garage',
+    color: '#4c9be8',
+    state: Entity.GARAGE_DOOR_STATE,
+  },
+  { entity: Entity.CENTRIS_LIGHT, name: 'Centris', icon: 'moon', color: '#e8a33a' },
+  {
+    name: 'Screens',
+    icon: 'sun',
+    color: '#d97757',
     sheet: [
       {
         entity: Entity.LIVING_SCREENS_ALL,
@@ -69,7 +83,9 @@ export const SHORTCUTS: SnelShortcut[] = [
     ],
   },
   {
-    name: 'Covers', icon: 'blinds',
+    name: 'Covers',
+    icon: 'blinds',
+    color: '#3fae9c',
     sheet: [
       {
         entity: Entity.ALL_ROLLER_SHUTTERS,
@@ -94,7 +110,6 @@ export const SHORTCUTS: SnelShortcut[] = [
         icon: 'baby',
         myPosition: Entity.MARIELOU_ROLLER_SHUTTER_MY_POSITION
       },
-
       {
         entity: Entity.GUEST_ROOM_ROLLER_SHUTTER,
         name: 'Gasten',
@@ -107,20 +122,6 @@ export const SHORTCUTS: SnelShortcut[] = [
         icon: 'shower',
         myPosition: Entity.BATHROOM_VELUX_MY_POSITION
       },
-
     ],
   },
 ];
-
-/**
- * A small "Snel" card in a room tab (docs/design/screens-snel), e.g. "Alles
- * open": calls `<domain>.<service>` on the entity.
- *
- * - service: defaults to "turn_on"; e.g. "open_cover" for a group of screens.
- */
-export interface Shortcut {
-  label: string;
-  icon: IconName;
-  entity: Entity;
-  service?: string;
-}

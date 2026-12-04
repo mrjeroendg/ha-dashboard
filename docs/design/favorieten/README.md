@@ -2,6 +2,16 @@
 
 "Snel" becomes **Favorieten** (owner, 4 December): bigger tiles, more colour, and more favourites go **down**, not sideways in pages. Everything else of Snel stays: the same config (an entity like a room's control, or a sheet with several), a tap does the control's main thing (scene, script, light, switch), a sheet favourite opens its sheet with the room controls. Dark mode only. Replaces [snel-dock](../snel-dock/README.md).
 
+## Built (4 December)
+
+G3 with D5. Code: `src/config/favorites.ts` (the favourites, each with its `color` and optional `state`), `src/components/Favorites.tsx`, `.favorite-*` in `src/styles.css`. Snel is gone: `QuickActions`, `src/config/shortcuts.ts` and the `.snel-*` styles were removed. (The small "Snel" cards in a room tab, e.g. Living's "Alles open", are a different feature and stay; their `Shortcut` type moved to `src/config/rooms.ts`.)
+
+A light with more and an airco open their own sheet, which has no on/off of its own; from a favourite they get the room row's switch top right (`SheetPowerSwitch`). Switching a light off closes its sheet. A single light without `members` gets no pills in the light sheet. As built (dev mode):
+
+![Built](./built.png)
+
+![Built, Centris's sheet](./built-light-sheet.png)
+
 ## Chosen: G3, the glow in the corner (owner, 4 December)
 
 **A colour light sets the tile's colour:** while a favourite is a light that's on in a colour (`rgb_color`, e.g. an RGB led), the tile and its glow take that colour instead of the configured one. Only real colours (owner): a white light (warm to cool) keeps the configured colour, as does a light that's off.

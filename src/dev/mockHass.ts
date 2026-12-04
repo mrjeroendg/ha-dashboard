@@ -63,8 +63,8 @@ function baseStates(): HassEntities {
     entity('climate.woonkamer', 'heat', { current_temperature: 19.5, temperature: 19 }),
     // The status line's lights (src/config/status.ts), also listed in "Wat staat aan" (docs/design/whats-on).
     entity('light.huecupboard', 'on', { friendly_name: 'CB3', brightness: 153, supported_color_modes: ['brightness'], color_mode: 'brightness' }),
-    entity('light.centris', 'on', { friendly_name: 'Centris', supported_color_modes: ['onoff'], color_mode: 'onoff' }),
-    // Snel on Thuis (src/config/shortcuts.ts, docs/design/snel-list).
+    entity('light.centris', 'on', { friendly_name: 'Centris', brightness: 204, supported_color_modes: ['color_temp'], color_mode: 'color_temp', color_temp_kelvin: 2700, min_color_temp_kelvin: 2200, max_color_temp_kelvin: 6500 }),
+    // Favorieten on Thuis (src/config/favorites.ts, docs/design/favorieten).
     // A scene's state is when it last ran; 'unknown' if it never has.
     entity('scene.pre_sleep', '2026-10-24T19:12:03+00:00', { friendly_name: 'Pré slaapje' }),
     entity('script.garage_door_impuls', 'off', { friendly_name: 'Garage door impuls' }),
@@ -112,6 +112,10 @@ function baseStates(): HassEntities {
     }),
     entity('switch.koffiemachine', 'off', { friendly_name: 'Koffiemachine' }),
     entity('cover.rolluiken', 'closed', { friendly_name: 'Rolluiken' }),
+    // The living's screens (the Screens favourite): RTS, so HA never knows their state.
+    entity('cover.screens', 'unknown', { friendly_name: 'Screens', supported_features: 11 }),
+    entity('cover.rts_16774497', 'unknown', { friendly_name: 'Screen links', supported_features: 11 }),
+    entity('button.rts_16774497_my_position', 'unknown', { friendly_name: 'My position' }),
     entity('lock.voordeur', 'locked', { friendly_name: 'Voordeur' }),
     // Warnings (src/config/attention.ts): the garage has been open for 25 min.
     { ...entity('sensor.garage_door_state_classification', 'open', { friendly_name: 'Garage door' }), last_changed: minutesAgo(25) },

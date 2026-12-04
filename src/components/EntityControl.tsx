@@ -4,7 +4,7 @@ import { useRunAction, type RunStatus } from '../hooks/useRunAction';
 import { haptic } from '../lib/haptic';
 import { readableTemperature } from '../lib/airco';
 import { mowerRowDetail, mowerStatus } from '../lib/mower';
-import { rowModel, type LightMember, turnOnLight, type RowOptions, type RGB } from '../lib/rooms';
+import { rowDetail, rowModel, type LightMember, turnOnLight, type RowOptions, type RGB } from '../lib/rooms';
 import type { MowerConfig, SetpointConfig } from '../config/rooms';
 import type { HomeAssistant } from '../types/hass';
 import { AircoSheet } from './AircoSheet';
@@ -25,12 +25,12 @@ interface Props {
   /** Radiator thermostat: − and + around its setpoint instead of the airco sheet (docs/design/bathroom-heating). */
   setpoint?: SetpointConfig;
   hass: HomeAssistant;
-  /** Overrides the icon that goes with the entity's domain, e.g. a shortcut's own icon. */
+  /** Overrides the icon that goes with the entity's domain, e.g. a favourite's own icon. */
   icon?: IconName;
 }
 
 /**
- * One entity as a control, as in a room and in Snel: what it looks like and
+ * One entity as a control, as in a room and in a favourite's sheet: what it looks like and
  * what a tap does follows from its domain (`rowModel`). A switch for lights and
  * switches, "Start" for scenes and scripts, the strip for covers, the airco
  * sheet, the mower sheet. Nothing extra by itself: a light only opens the light sheet when its
@@ -40,11 +40,7 @@ export function EntityControl({ entity, name, options = {}, myPosition, members,
   const model = rowModel(entity, options);
   const [status, run] = useRunAction();
   const isBusy = status === 'busy';
-  const detailWhileOn =
-    model.brightness !== undefined
-      ? ['Aan', `${model.brightness}%`, model.kelvin !== undefined && `${model.kelvin} K`].filter(Boolean).join(' · ')
-      : model.detail;
-  const detail = status === 'error' ? 'Dat lukte niet' : detailWhileOn;
+  const detail = status === 'error' ? 'Dat lukte niet' : rowDetail(model);
 
   // The icon tile shows a colour light's current colour.
   const tint = model.color ? tintFor(model.color.rgb) : undefined;

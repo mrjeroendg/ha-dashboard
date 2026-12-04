@@ -12,7 +12,7 @@ src/
 ├── components/Header.tsx
 ├── lib/greeting.ts     Time-of-day greeting + Dutch date (all logic in React, not HA templates)
 ├── lib/houseStatus.ts  "Iedereen thuis · 3 lichten aan · 21,5° binnen"
-├── config/shortcuts.ts YOUR shortcuts on Thuis ("Snel"), in order (edit this)
+├── config/favorites.ts YOUR favourites on Thuis ("Favorieten"), in order (edit this)
 ├── config/attention.ts YOUR warnings on Thuis, under the status line (edit this)
 ├── components/Attention.tsx  Warning banners (docs/design/attention-banner)
 ├── components/media/            Media card (docs/design/media-card)
@@ -22,7 +22,7 @@ src/
 │   ├── CastExpanded.tsx / SonosExpanded.tsx   Large pages
 │   └── parts/                   Shared: progress bar, LIVE pill, volume slider, rows of the large card
 ├── hooks/useMediaPlayer.ts      Shared data + actions for one media_player (small and large use it)
-├── components/QuickActions.tsx  "Snel" grid with your shortcuts
+├── components/Favorites.tsx     "Favorieten" tiles with your favourites
 ├── components/BottomNav.tsx     Floating room navigation ("Thuis" + your rooms)
 ├── components/RoomView.tsx      Room page: rows with switches, buttons, read-only sensors
 ├── components/BrightnessSlider.tsx  Slider for dimmable lights
@@ -152,16 +152,17 @@ Copy `dist\ha-dashboard.js` to `\\192.168.1.100\config\www\`. Then go to **Setti
 2. To make it the default **on this device**, tap your **profile** (bottom of the sidebar) and set **Dashboard** to "Thuis". This setting is stored per device, so other devices keep their own default.
 3. If you still see an old version after a deploy, pull down to refresh. If that doesn't help, go to **Companion App settings → Debugging → Reset frontend cache**.
 
-## Shortcuts (Snel)
+## Favourites (Favorieten)
 
-`src/config/shortcuts.ts` lists the shortcuts on Thuis. They show in that order, always, with no time or state logic:
+`src/config/favorites.ts` lists the favourites on Thuis, two per row in that order; more go down. Each has its own `color`. A favourite is one entity, configured like a control in a room, or a `sheet` with several:
 
 ```ts
-{ label: 'Film kijken', icon: 'tv', entity: 'script.film_kijken', detail: 'Dimmen & tv aan' },
-{ label: 'Keuken', icon: 'bulb', entity: 'light.keuken', service: 'toggle' },
+{ entity: Entity.PRE_SLEEP_SCENE, name: 'Slapen', icon: 'baby', color: '#8f76d6' },
+{ entity: Entity.GARAGE_DOOR_IMPULSE_SCRIPT, name: 'Garagedeur', icon: 'garage', color: '#4c9be8', state: Entity.GARAGE_DOOR_STATE },
+{ name: 'Screens', icon: 'sun', color: '#d97757', sheet: [{ entity: Entity.LIVING_SCREENS_ALL, name: 'Alle' }] },
 ```
 
-A tap calls `<domain>.<service>` on the entity (default `turn_on`), and shows "Dat lukte niet" only if the call fails. A card whose entity is `on` is highlighted. An empty list shows no "Snel" section.
+A scene, script or button runs; a light with only on/off, a switch, input boolean or fan switches; a light with more opens the light sheet; a cover opens a sheet with its control; an airco opens the airco sheet; a sheet favourite opens its sheet. Everything that opens a sheet shows "›". The state line is the one from its room control, or another entity's state with `state`. A colour light that's on in a colour gives the tile its colour. Any other kind shows "Niet ondersteund". See docs/design/favorieten for the rules. An empty list shows no "Favorieten" section.
 
 ## Warnings
 
@@ -231,9 +232,9 @@ Instead of `entities`, a room can have `sections`. Each section becomes a tab un
 ```
 
 - Only the active tab's rows are shown. A room always opens on its first tab.
-- A section can have `shortcuts` (same fields as `src/config/shortcuts.ts`): small "Snel" cards at the top of its tab, e.g. `{ label: 'Alles dicht', icon: 'down', entity: 'script.screens_dicht' }`.
+- A section can have `shortcuts` (`Shortcut` in `src/config/rooms.ts`: label, icon, entity, optional service): small "Snel" cards at the top of its tab, e.g. `{ label: 'Alles dicht', icon: 'down', entity: 'script.screens_dicht' }`.
 - A section whose entities don't exist (and without shortcuts) is hidden. With only one section left, there are no tabs.
-- Cover buttons and "Snel" cards (also on Thuis) give haptic feedback in the Companion app: a light tick on tap, a failure pattern if the call fails.
+- Cover buttons, "Snel" cards and favourites give haptic feedback in the Companion app: a light tick on tap, a failure pattern if the call fails.
 
 ## Status line logic
 

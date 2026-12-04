@@ -1,4 +1,4 @@
-import type { Shortcut } from '../config/shortcuts';
+import type { Shortcut } from '../config/rooms';
 import { useRunAction } from '../hooks/useRunAction';
 import { haptic } from '../lib/haptic';
 import type { HomeAssistant } from '../types/hass';
@@ -11,8 +11,7 @@ interface Props {
 
 /**
  * A "Snel" card in a room tab (docs/design/screens-snel): icon and label on one
- * line, calls `<domain>.<service>` (default turn_on) on the entity. Snel on
- * Thuis is a list of `EntityControl`s instead (docs/design/snel-list).
+ * line, calls `<domain>.<service>` (default turn_on) on the entity.
  */
 export function QuickCard({ shortcut, hass }: Props) {
   const [status, run] = useRunAction();

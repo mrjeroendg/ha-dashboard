@@ -1,8 +1,7 @@
 import type { IconName } from '../components/Icon';
-import type { Shortcut } from './shortcuts';
 import { Entity } from './entities';
 
-/** One control: in a room, and the same config for Snel on Thuis (src/config/shortcuts.ts). */
+/** One control: in a room, and the same config for a favourite on Thuis (src/config/favorites.ts). */
 export interface RoomEntity {
   entity: Entity;
   name?: string;
@@ -64,6 +63,19 @@ export interface RoomSafety {
   battery?: Entity;
   /** The device's tamper sensor: "Gesaboteerd" while on. */
   tamper?: Entity;
+}
+
+/**
+ * A small "Snel" card in a room tab (docs/design/screens-snel), e.g. "Alles
+ * open": calls `<domain>.<service>` on the entity.
+ *
+ * - service: defaults to "turn_on"; e.g. "open_cover" for a group of screens.
+ */
+export interface Shortcut {
+  label: string;
+  icon: IconName;
+  entity: Entity;
+  service?: string;
 }
 
 export interface RoomSection {

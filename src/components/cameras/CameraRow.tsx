@@ -10,6 +10,7 @@ import type { HomeAssistant } from '../../types/hass';
 import { Icon, type IconName } from '../Icon';
 import { CameraSheet } from './CameraSheet';
 import { LiveImage } from './LiveImage';
+import { StillImage } from './StillImage';
 import { StreamStatus } from './StreamStatus';
 
 interface Props {
@@ -86,7 +87,7 @@ export function CameraRow({ hass, cameraEntity, name, icon }: Props) {
           {isStreamingHere ? (
             <LiveImage stillImageUrl={imageUrl} source={stream.source} onPlaying={stream.onPlaying} onError={stream.onError} />
           ) : (
-            imageUrl && <img className="camera-tile__image" src={imageUrl} alt="" />
+            imageUrl && <StillImage url={imageUrl} />
           )}
         </div>
       </div>

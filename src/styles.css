@@ -2247,7 +2247,7 @@ a.pill-button { text-decoration: none; }
   border: 0;
   border-radius: 18px;
   overflow: hidden;
-  background: #1b1c1d;
+  background: var(--camera-placeholder);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -2271,10 +2271,29 @@ a.pill-button { text-decoration: none; }
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
-  background: #1b1c1d;
+  background: var(--camera-placeholder);
   /* Tapping the picture opens the live sheet. */
   cursor: pointer;
 }
+
+/* While a still image loads (or when it can't), a soft dusk in its place:
+   a vertical fade with a glow low on the left. Each camera on the page gets
+   the next of three tints: green, warm, blue. */
+.camera-tile,
+.camera-row__image {
+  --camera-placeholder-top: #2f3a33;
+  --camera-placeholder-bottom: #1a201c;
+  --camera-placeholder-glow: rgba(120, 140, 110, 0.55);
+  --camera-placeholder:
+    radial-gradient(50% 50% at 35% 75%, var(--camera-placeholder-glow), transparent),
+    linear-gradient(var(--camera-placeholder-top), var(--camera-placeholder-bottom));
+}
+.camera-tile:nth-child(3n + 2) { --camera-placeholder-top: #3a3630; --camera-placeholder-bottom: #1f1c18; --camera-placeholder-glow: rgba(140, 127, 110, 0.55); }
+.camera-tile:nth-child(3n + 3) { --camera-placeholder-top: #2e3340; --camera-placeholder-bottom: #191c24; --camera-placeholder-glow: rgba(110, 122, 140, 0.55); }
+
+/* Hidden until it has loaded, so the broken-image icon never shows. */
+.camera-tile__image { opacity: 0; transition: opacity 250ms ease; }
+.camera-tile__image.is-loaded { opacity: 1; }
 
 .camera-tile__image,
 .camera-live__media {

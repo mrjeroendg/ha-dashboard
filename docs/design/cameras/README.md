@@ -1,6 +1,6 @@
 # Cameras
 
-> **Its own page (4 December):** the overview moved from Thuis to a category page "Camera's" (camera icon) in the bottom bar, like Warmte and Energie ([nav-categories](../nav-categories/README.md)): Energie, Warmte, Camera's, then Thuis, so on Thuis it's Camera's that peeks in from the left. The section title is gone, the page has its own. **Every camera is a large 16:9 tile now,** one under the other (owner; before, the first was large and the rest 4:3 two by two). The live sheet is unchanged.
+> **Its own page (4 December):** the overview moved from Thuis to a category page "Camera's" (camera icon) in the bottom bar, like Warmte and Energie ([nav-categories](../nav-categories/README.md)): Energie, Warmte, Camera's, then Thuis, so on Thuis it's Camera's that peeks in from the left. The section title is gone, the page has its own. **Every camera is a large 16:9 tile now,** one under the other (owner; before, the first was large and the rest 4:3 two by two). The live sheet is unchanged. **While a still image loads** (or when it can't), the tile shows a soft placeholder instead of the browser's broken-image icon: a dark fade with a glow low on the left, green, warm and blue for the 1st, 2nd and 3rd camera (the same as the dev mock's pictures); the image fades in once it has loaded (`StillImage.tsx`). A camera in a room gets the green one.
 >
 > ![The Camera's page](./built-page.png)
 

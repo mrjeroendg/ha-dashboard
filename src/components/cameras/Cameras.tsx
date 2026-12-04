@@ -5,6 +5,7 @@ import { configuredCameras, stillImageUrl } from '../../lib/cameras';
 import { haptic } from '../../lib/haptic';
 import type { HomeAssistant } from '../../types/hass';
 import { CameraSheet } from './CameraSheet';
+import { StillImage } from './StillImage';
 
 interface Props {
   hass: HomeAssistant;
@@ -58,7 +59,7 @@ function CameraTile({ cameraEntity, hass, refreshStamp, onOpen }: CameraTileProp
 
   return (
     <button type="button" className="camera-tile" onClick={onOpen}>
-      {imageUrl && <img className="camera-tile__image" src={imageUrl} alt="" />}
+      {imageUrl && <StillImage url={imageUrl} />}
     </button>
   );
 }

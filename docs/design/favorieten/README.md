@@ -33,6 +33,17 @@ While on, the icon square is filled with the tile's colour and the icon is white
 - **Centris:** a light; "Aan · 80% · 2700 K", like its control in a room.
 - **Screens, Covers:** sheets; no state line (they don't report back anyway).
 
+## Round 4 (owner, 4 December): more depth
+
+G3 looked good but missed something. Four ways to give the tiles more depth, on top of G3:
+
+![Depth](./depth.png) ([`depth.html`](./depth.html))
+
+- **D1 · Lit edge:** the border catches the glow's light: bright top-right, fading out bottom-left, with a thin highlight along the top. The icon square gets a light rim.
+- **D2 · Grain:** a fine noise over the colour, like printed paper or a photo: less digital, more material (subtle; best seen up close on the phone).
+- **D3 · Raised:** a shadow under the tile and a darker inside edge at the bottom: the tile sits on the page. On: the shadow takes the tile's colour, as if it glows on the page.
+- **D4 · All together:** D1, D2 and D3.
+
 ## Round 2 (owner): F3, without "Aan", with more depth
 
 F3 chosen, without the "Aan" label (on = brighter, the icon filled white). Six ways to make the tiles less flat:

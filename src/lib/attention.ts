@@ -9,6 +9,7 @@ export interface Warning {
   level: AttentionLevel;
   icon: IconName;
   title: string;
+  /** Below the title in "Meldingen"; empty when there is nothing to add (the row already shows when it started). */
   detail: string;
   /** When the state started (ms), for sorting newest first. */
   since: number;
@@ -16,6 +17,15 @@ export interface Warning {
   /** Opened with "Bekijk"; without it the warning only warns. */
   sheet?: ComponentType<WarningSheetProps>;
 }
+
+/** Each level's colour: the warnings tile, and the warning's row in "Meldingen" (docs/design/thuis-top). */
+export const WARNING_LEVEL_COLORS: Record<AttentionLevel, string> = {
+  high: '#d8473a',
+  medium: '#e5534b',
+  babysit: '#e0559b',
+  catsit: '#8f6ee0',
+  low: '#e8913a',
+};
 
 const ORDER: Record<AttentionLevel, number> = { high: 0, medium: 1, babysit: 2, catsit: 3, low: 4 };
 
@@ -47,8 +57,6 @@ function defaultIcon(entity: HassEntity): IconName {
   return 'alert';
 }
 
-const clock = (ms: number) => new Date(ms).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
-
 function warningFor(rule: AttentionRule, entity: HassEntity, states: HassEntities): Warning | undefined {
   const when = rule.when ?? triggerStates(entity);
   const active = typeof when === 'function' ? when(entity, states) : when.includes(entity.state);
@@ -70,14 +78,14 @@ function warningFor(rule: AttentionRule, entity: HassEntity, states: HassEntitie
       ? rule.detail(entity, states)
       : isUpdate
         ? `${a.installed_version ?? '?'} → ${a.latest_version ?? '?'}`
-        : `Sinds ${clock(since)}`,
+        : '',
     since,
     entity,
     sheet: rule.sheet,
   };
 }
 
-/** Every active warning: highest level first, newest first within a level. */
+/** Every active warning: highest level first, newest first within a level (the warnings tile takes its colour from the first). */
 export function activeWarnings(states: HassEntities, rules: AttentionRule[]): Warning[] {
   return rules
     .map((rule) => states[rule.entity] && warningFor(rule, states[rule.entity], states))

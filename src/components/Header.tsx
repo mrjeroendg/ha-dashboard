@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { ATTENTION } from '../config/attention';
 import { BIRTHDAYS } from '../config/status';
 import { useNow } from '../hooks/useNow';
 import { useTodoItems } from '../hooks/useTodoItems';
+import { activeWarnings } from '../lib/attention';
 import { greeting } from '../lib/greeting';
-import { commute, houseStatusItems, presence, type PersonPresence, type StatusItem } from '../lib/houseStatus';
+import { commute, houseStatusTiles, presence, type PersonPresence, type StatusTile } from '../lib/houseStatus';
 import { haptic } from '../lib/haptic';
 import type { DashboardConfig, HomeAssistant } from '../types/hass';
-import { Icon } from './Icon';
-import { StatusTicker } from './StatusTicker';
+import { StatusTiles } from './StatusTiles';
+import { WarningsSheet } from './WarningsSheet';
 import { WhatIsOnSheet } from './WhatIsOnSheet';
 
 interface Props {
@@ -15,22 +17,19 @@ interface Props {
   config: DashboardConfig;
 }
 
+/** The top of Thuis (docs/design/thuis-top): who's home, the greeting and the status tiles. */
 export function Header({ hass, config }: Props) {
   const now = useNow();
   const name = config.name ?? hass?.user?.name;
-  const birthdayItems = useTodoItems(hass, BIRTHDAYS.todoList) ?? [];
-  const birthdayNames = birthdayItems.filter((todoItem) => todoItem.status === 'needs_action').map((todoItem) => todoItem.summary);
-  const statusItems = hass ? houseStatusItems(hass, now, birthdayNames) : [];
   const people = hass ? presence(hass.states) : [];
 
   return (
     <header className="header">
-      {/* Who's home, where the date used to be (the owner dropped the date, 3 December). */}
-      {people.length > 0 && <PresenceLine people={people} />}
-      <h1 className="header__greeting">{greeting(now, name)}</h1>
-      {/* Nothing listed in src/config/status.ts: no status band. */}
-      {hass && statusItems.length > 0 && <StatusBand hass={hass} now={now} statusItems={statusItems} birthdayNames={birthdayNames} />}
-      {!hass && (
+      {people.length > 0 && <PresencePills people={people} />}
+      <h1 className="header__greeting header__greeting--thuis">{greeting(now, name)}</h1>
+      {hass ? (
+        <HouseStatus hass={hass} now={now} />
+      ) : (
         <p className="header__status">
           <span className="header__dot header__dot--idle" aria-hidden />
           Verbinden met Home Assistant…
@@ -40,43 +39,55 @@ export function Header({ hass, config }: Props) {
   );
 }
 
-/** Per person a house and their name when home, a map pin, their name and the distance when away. */
-function PresenceLine({ people }: { people: PersonPresence[] }) {
+/** A pill per person: their initial (orange when home), their name, and the distance when away. */
+function PresencePills({ people }: { people: PersonPresence[] }) {
   return (
-    <p className="header__presence">
+    <div className="presence-pills">
       {people.map((person) => (
-        <span key={person.name} className={person.isHome ? 'header__person is-home' : 'header__person'}>
-          <Icon name={person.isHome ? 'home' : 'away'} />
-          {person.name}
-          {person.distance && <span className="header__distance">{person.distance}</span>}
+        <span
+          key={person.name}
+          className={person.isHome ? 'presence-pill is-home' : 'presence-pill'}
+          role="img"
+          aria-label={person.isHome ? `${person.name} thuis` : [person.name, person.distance].filter(Boolean).join(' ')}
+        >
+          <span className="presence-pill__initial" aria-hidden>
+            {person.name.charAt(0)}
+          </span>
+          <span className="presence-pill__name">{person.name}</span>
+          {person.distance && (
+            <>
+              <span className="presence-pill__dot" aria-hidden />
+              <span className="presence-pill__distance">{person.distance}</span>
+            </>
+          )}
         </span>
       ))}
-    </p>
+    </div>
   );
 }
 
-interface StatusBandProps {
-  hass: HomeAssistant;
-  now: Date;
-  statusItems: StatusItem[];
-  birthdayNames: string[];
-}
+/** The status tiles and the sheets they open: "Meldingen" from the warnings tile, "Nu" from the others. */
+function HouseStatus({ hass, now }: { hass: HomeAssistant; now: Date }) {
+  const [openSheet, setOpenSheet] = useState<'now' | 'warnings' | null>(null);
+  const birthdayItems = useTodoItems(hass, BIRTHDAYS.todoList) ?? [];
+  const birthdayNames = birthdayItems.filter((todoItem) => todoItem.status === 'needs_action').map((todoItem) => todoItem.summary);
+  const warnings = useMemo(() => activeWarnings(hass.states, ATTENTION), [hass.states]);
+  const statusTiles = houseStatusTiles(hass, now, birthdayNames, warnings);
 
-/** The scrolling status band; tapping it opens "Nu" (docs/design/now-ticker). */
-function StatusBand({ hass, now, statusItems, birthdayNames }: StatusBandProps) {
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-
-  const openSheet = () => {
+  const openSheetFor = (statusTile: StatusTile) => {
     haptic('selection');
-    setIsSheetOpen(true);
+    setOpenSheet(statusTile.key === 'warnings' ? 'warnings' : 'now');
   };
+  const closeSheet = () => setOpenSheet(null);
 
   return (
     <>
-      <StatusTicker statusItems={statusItems} onOpen={openSheet} />
-      {isSheetOpen && (
-        <WhatIsOnSheet hass={hass} travelTimeHome={commute(hass, now)} birthdayNames={birthdayNames} onClose={() => setIsSheetOpen(false)} />
+      {/* Nothing listed in src/config/status.ts and no warnings: no tiles. */}
+      {statusTiles.length > 0 && <StatusTiles statusTiles={statusTiles} onOpen={openSheetFor} />}
+      {openSheet === 'now' && (
+        <WhatIsOnSheet hass={hass} travelTimeHome={commute(hass, now)} birthdayNames={birthdayNames} onClose={closeSheet} />
       )}
+      {openSheet === 'warnings' && <WarningsSheet hass={hass} warnings={warnings} onClose={closeSheet} />}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { BIRTHDAYS, STATUS, type StatusEntity } from '../config/status';
 import type { HomeAssistant } from '../types/hass';
 import { isAircoOn } from './airco';
 import { Entity } from '../config/entities';
+import { WARNING_LEVEL_COLORS, type Warning } from './attention';
 
 const UNAVAILABLE = new Set(['unavailable', 'unknown']);
 const OPEN = new Set(['on', 'open', 'opening']);
@@ -70,9 +71,8 @@ function readableDistance(distanceEntity: HassEntity | undefined): string | unde
 }
 
 /**
- * Who's home, above the greeting on Thuis where the date used to be
- * (docs/design/now-ticker): each listed person with a house, coloured when
- * they're home, greyed out with their distance when they're not.
+ * Who's home, as pills above the greeting on Thuis (docs/design/thuis-top):
+ * each listed person, whether they're home, and their distance when not.
  */
 export function presence(states: HassEntities): PersonPresence[] {
   return STATUS.people.flatMap((personEntry) => {
@@ -91,7 +91,7 @@ export function presence(states: HassEntities): PersonPresence[] {
 
 /**
  * The groups of "Nu" (docs/design/whats-on, now-ticker): exactly the switchable
- * things the status band counts, grouped by their list in src/config/status.ts.
+ * things the status tiles count, grouped by their list in src/config/status.ts.
  * Doors and windows count too, but can't be switched off, so they're not here.
  */
 export const WHAT_IS_ON_GROUPS = [
@@ -99,7 +99,7 @@ export const WHAT_IS_ON_GROUPS = [
   { title: "Airco's", statusEntries: STATUS.aircos },
 ];
 
-/** On, as the status band counts it: an airco in any mode but `off`, anything else when it's `on`. */
+/** On, as the status tiles count it: an airco in any mode but `off`, anything else when it's `on`. */
 function isSwitchedOn(entity: HassEntity): boolean {
   const isAirco = entity.entity_id.startsWith('climate.');
 
@@ -114,37 +114,32 @@ export function entriesThatAreOn(states: HassEntities, statusEntries: StatusEnti
     .filter((statusEntry): statusEntry is StatusEntity => statusEntry !== undefined);
 }
 
-function lights(states: HassEntities): string | undefined {
+/** How many of the listed lights are on; undefined when none are listed. */
+function lightsOnCount(states: HassEntities): number | undefined {
   const listedLights = listed(states, STATUS.lights);
   if (listedLights.length === 0) return undefined;
 
-  const lightsOn = listedLights.filter((light) => light.entity.state === 'on').length;
-  if (lightsOn === 0) return 'alle lichten uit';
-  return lightsOn === 1 ? '1 licht aan' : `${lightsOn} lichten aan`;
+  return listedLights.filter((light) => light.entity.state === 'on').length;
 }
 
-/** "2 airco's aan"; nothing when none are on, so the band stays short. */
-function aircos(states: HassEntities): string | undefined {
-  const aircosOn = listed(states, STATUS.aircos).filter((airco) => isSwitchedOn(airco.entity)).length;
-  if (aircosOn === 0) return undefined;
-
-  return aircosOn === 1 ? '1 airco aan' : `${aircosOn} airco's aan`;
+/** How many of the listed aircos are on, in any mode but `off`. */
+function aircosOnCount(states: HassEntities): number {
+  return listed(states, STATUS.aircos).filter((airco) => isSwitchedOn(airco.entity)).length;
 }
 
-function openings(states: HassEntities): string | undefined {
+/** How many of the listed doors, windows and the garage are open; undefined when none are listed. */
+function openingsOpenCount(states: HassEntities): number | undefined {
   const listedOpenings = listed(states, STATUS.openings);
   if (listedOpenings.length === 0) return undefined;
 
-  const openingsOpen = listedOpenings.filter((opening) => OPEN.has(opening.entity.state)).length;
-  if (openingsOpen === 0) return 'alles gesloten';
-  return openingsOpen === 1 ? '1 deur of raam open' : `${openingsOpen} deuren of ramen open`;
+  return listedOpenings.filter((opening) => OPEN.has(opening.entity.state)).length;
 }
 
 /**
- * "34 min naar huis", in the status band and in "Nu". Only for Jeroen, on his
- * office days between 16:00 and 18:00, while he's at Banqup; otherwise nothing.
+ * The travel time home in minutes, rounded. Only for Jeroen, on his office
+ * days between 16:00 and 18:00, while he's at Banqup; otherwise nothing.
  */
-export function commute(hass: HomeAssistant, now: Date): string | undefined {
+function travelTimeHomeInMinutes(hass: HomeAssistant, now: Date): number | undefined {
   const isCommuterLoggedIn = hass.user?.id === COMMUTE.userId;
   const isOfficeDay = COMMUTE.officeDays.includes(now.getDay());
   const isTimeToHeadHome = now.getHours() >= COMMUTE.fromHour && now.getHours() < COMMUTE.untilHour;
@@ -154,48 +149,86 @@ export function commute(hass: HomeAssistant, now: Date): string | undefined {
 
   const isCommuting = isCommuterLoggedIn && isOfficeDay && isTimeToHeadHome && isAtOffice && hasTravelTime;
 
-  return isCommuting ? `${Math.round(travelTimeInMinutes)} min naar huis` : undefined;
+  return isCommuting ? Math.round(travelTimeInMinutes) : undefined;
 }
 
-/** One item in the status band: an icon, then white text, then grey text. */
-export interface StatusItem {
+/** "34 min naar huis" for "Nu" (docs/design/now-ticker); nothing outside the commute. */
+export function commute(hass: HomeAssistant, now: Date): string | undefined {
+  const travelTimeInMinutes = travelTimeHomeInMinutes(hass, now);
+
+  return travelTimeInMinutes === undefined ? undefined : `${travelTimeInMinutes} min naar huis`;
+}
+
+/** The colours of the status tiles (docs/design/thuis-top). */
+const STATUS_TILE_COLORS = {
+  commute: '#4c9be8',
+  lights: '#e8a33a',
+  aircos: '#5aa9e6',
+  openings: '#3fae9c',
+};
+
+/**
+ * One status tile on Thuis (docs/design/thuis-top): a value with "›" and a
+ * label below it, its icon large and faint in the background, in its colour.
+ */
+export interface StatusTile {
+  key: 'commute' | 'birthdays' | 'warnings' | 'lights' | 'aircos' | 'openings';
   icon: IconName;
-  /** The icon's colour; without one it's grey like the text. */
-  iconColor?: string;
-  highlighted?: string;
-  text?: string;
+  color: string;
+  value: string;
+  label: string;
 }
 
-/** "Jan is jarig" for one birthday, "2 jarigen vandaag" for more; nothing without. */
-function birthdaysItem(birthdayNames: string[]): StatusItem | undefined {
+/** "Jan / is jarig" for one birthday, "2 / jarigen" for more; nothing without. */
+function birthdaysTile(birthdayNames: string[]): StatusTile | undefined {
   if (birthdayNames.length === 0) return undefined;
 
-  const cake = { icon: BIRTHDAYS.icon, iconColor: BIRTHDAYS.color };
   const isOneBirthday = birthdayNames.length === 1;
+  const value = isOneBirthday ? birthdayNames[0] : String(birthdayNames.length);
+  const label = isOneBirthday ? 'is jarig' : 'jarigen';
 
-  return isOneBirthday ? { ...cake, highlighted: birthdayNames[0], text: 'is jarig' } : { ...cake, text: `${birthdayNames.length} jarigen vandaag` };
+  return { key: 'birthdays', icon: BIRTHDAYS.icon, color: BIRTHDAYS.color, value, label };
+}
+
+/** "3 / meldingen" in the colour of the most urgent one (the first); nothing without warnings. */
+function warningsTile(warnings: Warning[]): StatusTile | undefined {
+  if (warnings.length === 0) return undefined;
+
+  const mostUrgentWarning = warnings[0];
+  const label = warnings.length === 1 ? 'melding' : 'meldingen';
+
+  return { key: 'warnings', icon: 'alert', color: WARNING_LEVEL_COLORS[mostUrgentWarning.level], value: String(warnings.length), label };
 }
 
 /**
- * The status band on Thuis (docs/design/now-ticker), in this order:
- * today's birthdays, the travel time home,
- * lights, aircos, doors and windows. Only the entities in
- * src/config/status.ts count.
+ * The status tiles on Thuis (docs/design/thuis-top), in this order: first
+ * the ones that come and go (the commute, today's birthdays, the warnings),
+ * then the house (lights, aircos while one is on, open doors). Only the
+ * entities in src/config/status.ts count.
  */
-export function houseStatusItems(hass: HomeAssistant, now: Date, birthdayNames: string[]): StatusItem[] {
+export function houseStatusTiles(hass: HomeAssistant, now: Date, birthdayNames: string[], warnings: Warning[]): StatusTile[] {
   const states = hass.states;
-  const travelTimeHome = commute(hass, now);
-  const lightsPart = lights(states);
-  const aircosPart = aircos(states);
-  const openingsPart = openings(states);
+  const travelTimeInMinutes = travelTimeHomeInMinutes(hass, now);
+  const lightsOn = lightsOnCount(states);
+  const aircosOn = aircosOnCount(states);
+  const openingsOpen = openingsOpenCount(states);
 
-  const statusItems: Array<StatusItem | undefined> = [
-    birthdaysItem(birthdayNames),
-    travelTimeHome ? { icon: 'car', highlighted: travelTimeHome } : undefined,
-    lightsPart ? { icon: 'bulb', text: lightsPart } : undefined,
-    aircosPart ? { icon: 'snowflake', text: aircosPart } : undefined,
-    openingsPart ? { icon: 'door', text: openingsPart } : undefined
+  const statusTiles: Array<StatusTile | undefined> = [
+    travelTimeInMinutes !== undefined
+      ? { key: 'commute', icon: 'car', color: STATUS_TILE_COLORS.commute, value: `${travelTimeInMinutes} min`, label: 'naar huis' }
+      : undefined,
+    birthdaysTile(birthdayNames),
+    warningsTile(warnings),
+    lightsOn !== undefined
+      ? { key: 'lights', icon: 'bulb', color: STATUS_TILE_COLORS.lights, value: String(lightsOn), label: lightsOn === 1 ? 'licht aan' : 'lichten aan' }
+      : undefined,
+    aircosOn > 0
+      ? { key: 'aircos', icon: 'snowflake', color: STATUS_TILE_COLORS.aircos, value: String(aircosOn), label: aircosOn === 1 ? 'airco aan' : "airco's aan" }
+      : undefined,
+    openingsOpen !== undefined
+      ? { key: 'openings', icon: 'door', color: STATUS_TILE_COLORS.openings, value: String(openingsOpen), label: openingsOpen === 1 ? 'deur open' : 'deuren open' }
+      : undefined,
   ];
 
-  return statusItems.filter((statusItem): statusItem is StatusItem => statusItem !== undefined);
+  return statusTiles.filter((statusTile): statusTile is StatusTile => statusTile !== undefined);
 }

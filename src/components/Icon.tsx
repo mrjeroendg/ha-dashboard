@@ -52,15 +52,7 @@ const PATHS = {
   sprout: <path d="M12 21v-8M12 13c0-4 3-7 7-7 0 4-3 7-7 7zM12 15c0-3-2-5-5-5 0 3 2 5 5 5z" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   chevron: <path d="M9 6l6 6-6 6" />,
-  chevronUp: <path d="M6 15l6-6 6 6" />,
   alert: <path d="M12 8v5M12 16.5v.5M10.3 3.9L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />,
-  // Someone who's away (docs/design/now-ticker): a map pin, the counterpart of the house.
-  away: (
-    <>
-      <path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z" />
-      <circle cx="12" cy="9.5" r="2.5" />
-    </>
-  ),
   home: <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
   // The living's lights: a bulb above a sofa.
   livingLights: (

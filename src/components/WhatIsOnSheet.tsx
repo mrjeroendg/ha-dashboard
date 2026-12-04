@@ -20,8 +20,8 @@ interface Props {
 }
 
 /**
- * "Nu" (docs/design/whats-on, now-ticker), opened from the status band: the
- * route home in Waze on office days, today's birthdays, then what the band counts as on, per
+ * "Nu" (docs/design/whats-on, now-ticker), opened from the status tiles: the
+ * route home in Waze on office days, today's birthdays, then what the tiles count as on, per
  * group, each with only a switch. What you turn off stays in the list until
  * the sheet closes, so you can turn it back on.
  */

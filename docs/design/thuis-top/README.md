@@ -73,3 +73,16 @@ Many days have more status tiles than fit next to each other, so the swipe row f
   - on a quiet day, it's only the strip.
 
 Recommendation: **O4**.
+
+## Built
+
+Round 2 as designed (the swipe row, not an option from round 3), with lights, aircos and open doors after the three conditional tiles.
+
+![built](built.png) ![built: Meldingen](built-meldingen.png)
+
+- `src/components/Header.tsx`: the people pills, the greeting and the status tiles; it holds the "Nu" and "Meldingen" sheets.
+- `src/components/StatusTiles.tsx`: the swipe row.
+- `src/lib/houseStatus.ts`: `houseStatusTiles` for the tiles' order and content.
+- `src/components/WarningsSheet.tsx`: "Meldingen", grouped by day. A warning with its own sheet opens that sheet in place of the list.
+- Removed: the status band (`StatusTicker`), the warning banners and stack (`Attention`, `useWarningStack`) and their CSS.
+- A warning without a `detail` has no second line any more. "Sinds 14:02" only repeated the time on the right of the row.

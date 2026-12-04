@@ -11,10 +11,11 @@ src/
 ├── App.tsx             Dashboard layout
 ├── components/Header.tsx
 ├── lib/greeting.ts     Time-of-day greeting + Dutch date (all logic in React, not HA templates)
-├── lib/houseStatus.ts  "Iedereen thuis · 3 lichten aan · 21,5° binnen"
+├── lib/houseStatus.ts  Who's home and the status tiles on Thuis (docs/design/thuis-top)
 ├── config/favorites.ts YOUR favourites on Thuis ("Favorieten"), in order (edit this)
-├── config/attention.ts YOUR warnings on Thuis, under the status line (edit this)
-├── components/Attention.tsx  Warning banners (docs/design/attention-banner)
+├── config/attention.ts YOUR warnings on Thuis, in the warnings tile (edit this)
+├── components/StatusTiles.tsx   Status tiles under the greeting (docs/design/thuis-top)
+├── components/WarningsSheet.tsx "Meldingen": the warnings, newest first per day
 ├── components/media/            Media card (docs/design/media-card)
 │   ├── MiniPlayer.tsx           Small: Chromecast + Sonos pages, swipe, opens the large one
 │   ├── CastPage.tsx / SonosPage.tsx           Small pages
@@ -30,7 +31,7 @@ src/
 ├── lib/moreInfo.ts     Opens HA's own more-info dialog for an entity
 ├── config/rooms.ts     YOUR rooms: name, icon, which entities (edit this)
 ├── config/media.ts     Sonos entity + stream scripts for the mini player (edit this)
-├── config/status.ts    YOUR entities for the status line on Thuis (edit this)
+├── config/status.ts    YOUR entities for the status tiles on Thuis (edit this)
 ├── lib/rooms.ts        How each entity type is shown and what tapping it does
 ├── hooks/useNow.ts     Ticks every minute, refreshes when the app returns to foreground
 ├── styles.css          Warm neutrals, dark mode only
@@ -166,19 +167,19 @@ A scene, script or button runs; a light with only on/off, a switch, input boolea
 
 ## Warnings
 
-`src/config/attention.ts` lists what deserves a warning on Thuis. Each warning is a banner under the status line, and you can't close it: it disappears once the cause is gone.
+`src/config/attention.ts` lists what deserves a warning on Thuis. They're counted in the warnings tile ("3 / meldingen", in the colour of the most urgent one); tapping it opens "Meldingen", every warning newest first under Vandaag, Gisteren and Eerder. You can't close a warning: it disappears once the cause is gone.
 
 ```ts
 { entity: 'cover.garagepoort', level: 'high', title: 'Garagepoort staat open', icon: 'garage' },
 { entity: 'update.immich', level: 'low' },
 ```
 
-- **level:** `high` (dark red: safety or damage), `medium` (red: needs attention today), `low` (orange: maintenance, such as updates). The highest level is at the top; within a level the newest is first.
+- **level:** `high` (red: safety or damage), `medium` (red: needs attention today), `babysit` (pink), `catsit` (violet), `low` (orange: maintenance, such as updates). The tile takes the colour of the highest level; in "Meldingen" each row has its own.
 - **when:** the states that trigger it. Default: `open`/`opening` for a cover, `unlocked`/`open` for a lock, otherwise `on` (an `update` entity is `on` when there's a new version).
 - **when as a function:** for anything a list of states can't express, give a function that gets the entity (and, as a second argument, all states, to look at other entities) and returns `true` to show the warning. A low battery: `{ entity: 'sensor.iphone_16_pro_battery_level', level: 'low', title: 'iPhone bijna leeg', when: (e, states) => Number(e.state) <= 20 && states['sensor.iphone_16_pro_battery_state']?.state !== 'Charging' }` (not while charging).
-- **detail:** an optional function for the second line, e.g. ``detail: (e) => `${e.state}%` `` to show a battery's percentage instead of "Sinds 14:02".
-- A warning shows as soon as the state matches. For a state, the second line shows how long it has lasted: "Al 25 min · 22:04".
-- A banner has no buttons: it only tells you something needs attention.
+- **detail:** an optional function for the second line in "Meldingen", e.g. ``detail: (e) => `${e.state}%` `` for a battery's percentage. An update shows its versions; anything else has no second line.
+- A warning shows as soon as the state matches. Its row shows when it started (the entity's `last_changed`): the time today and yesterday, the date before that. A restart of HA resets that time.
+- **sheet:** a warning with a sheet (babysit, catsit) gets "›" in "Meldingen" and opens it; the others only tell you something needs attention.
 - `entity` is always an exact entity ID, one rule per entity.
 
 ## Sonos mini player
@@ -236,24 +237,17 @@ Instead of `entities`, a room can have `sections`. Each section becomes a tab un
 - A section whose entities don't exist (and without shortcuts) is hidden. With only one section left, there are no tabs.
 - Cover buttons, "Snel" cards and favourites give haptic feedback in the Companion app: a light tick on tap, a failure pattern if the call fails.
 
-## Status line logic
+## Status tiles
 
-`src/config/status.ts` lists exactly which entities the status line on Thuis uses. Nothing is found automatically:
+`src/config/status.ts` lists exactly which entities the top of Thuis uses (docs/design/thuis-top). Nothing is found automatically.
 
-```ts
-export const STATUS = {
-  people: ['person.jeroen', 'person.an'],
-  lights: ['switch.0x94a081fffe4fce2f', 'light.hue_play_bars'],
-  openings: ['sensor.garage_door_state_classification'],
-  temperature: 'sensor.woonkamer_temperatuur',
-};
-```
+- **People** (`people`): a pill each above the greeting, with the initial in orange when home and "· 12 km" (the `distance` proximity sensor) when away.
+- **Tiles** under the greeting, one row you swipe: first the ones that come and go, then the house.
+  1. Commute: "24 min / naar huis", for Jeroen on his office days 16:00–18:00 at the office.
+  2. Birthdays (`BIRTHDAYS`): "Jan / is jarig" or "2 / jarigen".
+  3. Warnings (`src/config/attention.ts`): "3 / meldingen", opens "Meldingen".
+  4. Lights (`lights`): how many are `on`, "0 / lichten aan" included.
+  5. Aircos (`aircos`): how many are on, only when at least one is.
+  6. Open doors (`openings`): how many are `on`, `open` or `opening`, "0 / deuren open" included.
 
-`src/lib/houseStatus.ts` builds the sentence from these parts:
-
-- **Presence** (`people`): "Iedereen thuis", "Je bent thuis", "Jeroen thuis" or "Niemand thuis".
-- **Lights** (`lights`): how many are `on`, e.g. "3 lichten aan" or "alle lichten uit". A switch that powers a lamp can be listed here too.
-- **Doors and windows** (`openings`): how many are `on`, `open` or `opening`, e.g. "1 deur of raam open", or "alles gesloten" when none are.
-- **Temperature** (`temperature`): "21,5° binnen".
-
-An empty list (or no temperature) hides that part. Entities that don't exist or are unavailable are skipped. With nothing listed at all, there's no status line.
+Every tile but the warnings opens "Nu". Entities that don't exist or are unavailable are skipped; an empty list hides its tile.

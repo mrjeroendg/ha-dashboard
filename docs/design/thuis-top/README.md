@@ -23,3 +23,21 @@ The warning tile is the same in all four options, so it can be combined with any
 ## Recommendation
 
 **H1**, possibly with H4's chips. It's the smallest change: the same information in the same place, now in the material of the tiles below it. H3 is the most striking, but it's one big card on top of the car card and the tiles, which makes the page heavy. H2 brings in a fourth kind of tile.
+
+## Round 2 · H2 with the warnings as the first tile
+
+Chosen: **H2**. The warning banners go away and become the first status tile.
+
+![warnings](warnings.png)
+
+- **M1 · Three warnings**: the first tile shows how many warnings there are ("3 meldingen"). It takes the colour of the most urgent one: red for high, pink for babysit, purple for catsit, orange for low (updates). Tapping it opens the list.
+- **M2 · One warning**: the same tile, still showing a number, so it keeps its size.
+- **M3 · No warnings**: the tile disappears and the row starts with the lights. There's no empty or "all OK" tile.
+- **M4 · The list**: a bottom sheet "Meldingen", newest first, grouped by Vandaag / Gisteren / Eerder:
+  - each row shows the time today, or the date for older days;
+  - each row has its level's colour;
+  - a warning with its own sheet (babysit, catsit) gets "›" after its title, and tapping it opens that sheet.
+
+Every status tile gets a "›" in its corner, like the favourites that open a sheet.
+
+The date is the entity's `last_changed`, which is already used as `since` for sorting. HA resets it on a restart, so after a restart every warning shows the restart time.

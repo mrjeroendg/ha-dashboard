@@ -125,3 +125,13 @@ ApexCharts' data label; "nu" is bold under its bar. No y-axis, no grid.
   Piek (the time).
 
 Tomorrow per hour comes from the same `energy/solar_forecast` as today's hours.
+
+## Round 9: "Morgen" as two cards (chosen)
+
+![Morgen as two cards](r9-morgen-cards.png)
+
+Under the heading "Morgen", two raised cards (a faint gradient, a top
+highlight, a soft shadow; no solar tint), each label with a grey icon:
+
+- **Verwacht** ~4,8 kWh, "iets minder dan vandaag" (or "meer", "evenveel");
+- **Piek** 13:00, "het beste moment om te wassen".

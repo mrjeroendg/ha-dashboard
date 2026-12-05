@@ -2428,3 +2428,63 @@ a.pill-button { text-decoration: none; }
   font-weight: 400;
   font-size: 24px;
 }
+
+/* ---------------------------------------------------------------- confirm sheet (docs/design/confirm-favourite, K1) */
+
+.confirm-sheet__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 4px;
+  text-align: center;
+}
+
+.confirm-sheet__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--confirm-color) 20%, transparent);
+  color: var(--confirm-color);
+}
+
+.confirm-sheet__icon .icon { width: 28px; height: 28px; }
+
+.confirm-sheet__title {
+  margin: 14px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 24px;
+}
+
+.confirm-sheet__text {
+  max-width: 300px;
+  margin: 8px 0 22px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.confirm-sheet__button {
+  appearance: none;
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  font: 600 16px var(--font-sans);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease;
+}
+
+.confirm-sheet__button + .confirm-sheet__button { margin-top: 8px; }
+.confirm-sheet__button:active { transform: scale(0.98); }
+
+.confirm-sheet__button--primary {
+  background: var(--confirm-color);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}

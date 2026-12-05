@@ -32,3 +32,11 @@ A favourite gets an optional `confirm` with the question and the line under it:
 ```
 
 Only for favourites that run something (scene, script, button). Others ignore it.
+
+## Built
+
+`src/components/ConfirmSheet.tsx`, used by `Favorites.tsx` for a favourite
+with `confirm` in `src/config/favorites.ts` (only the Slaapritueel). The
+tile has no "›": it asks a question, it doesn't open more detail.
+
+![Built](built.png)

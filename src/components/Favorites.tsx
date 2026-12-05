@@ -1,12 +1,13 @@
 import type { HassEntities, HassEntity } from 'home-assistant-js-websocket';
 import { useState, type CSSProperties } from 'react';
-import { FAVORITES, type Favorite } from '../config/favorites';
+import { FAVORITES, type Favorite, type FavoriteEntity } from '../config/favorites';
 import { useRunAction } from '../hooks/useRunAction';
 import { haptic } from '../lib/haptic';
 import { lightFeatures, resolveRows, rowDetail, rowModel, turnOnLight, type RowModel, type Row } from '../lib/rooms';
 import type { HomeAssistant } from '../types/hass';
 import { AircoSheet } from './AircoSheet';
 import { BottomSheet } from './BottomSheet';
+import { ConfirmSheet } from './ConfirmSheet';
 import { EntityControl } from './EntityControl';
 import { Icon, type IconName } from './Icon';
 import { LightSheet } from './LightSheet';
@@ -17,7 +18,7 @@ interface Props {
 
 /** A favourite whose entities exist in HA: one entity, or a sheet with the ones that exist. */
 type ResolvedFavorite =
-  | { kind: 'entity'; key: string; row: Row; color: string; stateEntity?: HassEntity }
+  | { kind: 'entity'; key: string; row: Row; color: string; stateEntity?: HassEntity; confirm?: FavoriteEntity['confirm'] }
   | { kind: 'sheet'; key: string; name: string; icon: IconName; color: string; rows: Row[] };
 
 /** The favourite with its entities from HA, or nothing when none of them exist. */
@@ -33,7 +34,16 @@ function resolveFavorite(favorite: Favorite, states: HassEntities): ResolvedFavo
   const [entityRow] = resolveRows([favorite], states);
   const stateEntity = favorite.state ? states[favorite.state] : undefined;
 
-  return entityRow && { kind: 'entity', key: entityRow.entity.entity_id, row: entityRow, color: favorite.color, stateEntity };
+  return (
+    entityRow && {
+      kind: 'entity',
+      key: entityRow.entity.entity_id,
+      row: entityRow,
+      color: favorite.color,
+      stateEntity,
+      confirm: favorite.confirm,
+    }
+  );
 }
 
 /**
@@ -125,11 +135,12 @@ interface EntityFavoriteProps {
 
 /** One entity as a tile: a tap runs it, switches it, or opens its sheet. */
 function EntityFavorite({ hass, favorite }: EntityFavoriteProps) {
-  const { row, stateEntity } = favorite;
+  const { row, stateEntity, confirm } = favorite;
   const model = rowModel(row.entity, { allowUnknownState: row.allowUnknownState, simple: row.simple });
   const behaviour = behaviourOf(row, model);
   const [status, run] = useRunAction();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [domain] = row.entity.entity_id.split('.');
 
   const runEntity = () => {
@@ -154,6 +165,12 @@ function EntityFavorite({ hass, favorite }: EntityFavoriteProps) {
   };
 
   const onTap = () => {
+    const needsConfirmation = behaviour === 'run' && confirm !== undefined;
+    if (needsConfirmation) {
+      haptic('selection');
+      setIsConfirmOpen(true);
+      return;
+    }
     if (behaviour === 'run' || behaviour === 'toggle') {
       haptic('light');
       run(runEntity);
@@ -198,9 +215,24 @@ function EntityFavorite({ hass, favorite }: EntityFavoriteProps) {
         isUnavailable={behaviour === 'offline' || behaviour === 'unsupported'}
         opensSheet={behaviour === 'light-sheet' || behaviour === 'airco-sheet' || behaviour === 'control-sheet'}
         isPressed={behaviour === 'toggle' ? model.on : undefined}
+        asksFirst={behaviour === 'run' && confirm !== undefined}
         onTap={onTap}
         onIconTap={hasSwitchOnIcon ? onIconTap : undefined}
       />
+      {isConfirmOpen && confirm && (
+        <ConfirmSheet
+          title={confirm.title}
+          text={confirm.text}
+          icon={row.icon ?? model.icon}
+          color={favorite.color}
+          onConfirm={() => {
+            setIsConfirmOpen(false);
+            haptic('light');
+            run(runEntity);
+          }}
+          onClose={() => setIsConfirmOpen(false)}
+        />
+      )}
       {isSheetOpen && behaviour === 'light-sheet' && (
         <LightSheet
           hass={hass}
@@ -270,6 +302,8 @@ interface FavoriteTileProps {
   opensSheet: boolean;
   /** For a switch: read out as pressed while on. */
   isPressed?: boolean;
+  /** A tap opens a sheet that asks first (`confirm`), without "›": it's a question, not more detail. */
+  asksFirst?: boolean;
   onTap(): void;
   /** A light or airco with a sheet: the icon square is its on/off switch. */
   onIconTap?(): void;
@@ -293,6 +327,7 @@ function FavoriteTile({
   isUnavailable,
   opensSheet,
   isPressed,
+  asksFirst,
   onTap,
   onIconTap,
 }: FavoriteTileProps) {
@@ -306,7 +341,7 @@ function FavoriteTile({
         className="favorite-tile__tap"
         aria-label={name}
         aria-pressed={isPressed}
-        aria-haspopup={opensSheet ? 'dialog' : undefined}
+        aria-haspopup={opensSheet || asksFirst ? 'dialog' : undefined}
         disabled={isUnavailable || isBusy}
         onClick={onTap}
       />

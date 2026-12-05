@@ -8,6 +8,11 @@ export interface FavoriteEntity extends RoomEntity {
   color: string;
   /** Another entity whose state replaces the tile's state line, e.g. the garage door for its script. */
   state?: Entity;
+  /**
+   * Ask first (docs/design/confirm-favourite): a tap opens a sheet with this
+   * question and line, and only "Starten" runs it. For a scene, script or button.
+   */
+  confirm?: { title: string; text: string };
 }
 
 /** A favourite that opens a sheet with these entities, e.g. a group of screens and each screen. */
@@ -27,7 +32,8 @@ export type Favorite = FavoriteEntity | FavoriteSheet;
  * this order, two per row. What a tap does and the state line follow from the
  * entity's kind (the rules in the design's README):
  *
- * - scene, script, button: runs it, no state line;
+ * - scene, script, button: runs it, no state line; with `confirm`, only
+ *   after "Starten" in a sheet that asks first;
  * - light with only on/off, switch, input boolean, fan: switches it;
  * - light with more (brightness, colour, white tone): opens the light sheet;
  * - cover: opens a sheet with its control;
@@ -48,7 +54,16 @@ export const FAVORITES: Favorite[] = [
   // Only on and off (simple): a tap switches every light in the living, nothing opens.
   { entity: Entity.LIVING_ALL_LIGHTS, name: 'Living', icon: 'livingLights', color: '#d0698f', simple: true },
   { entity: Entity.CENTRIS_LIGHT, name: 'Overloop', icon: 'centris', color: '#e8a33a' },
-  { entity: Entity.PRE_SLEEP_SCENE, name: 'Slaapritueel', icon: 'baby', color: '#8f76d6' },
+  {
+    entity: Entity.PRE_SLEEP_SCENE,
+    name: 'Slaapritueel',
+    icon: 'baby',
+    color: '#8f76d6',
+    confirm: {
+      title: 'Slaapritueel starten?',
+      text: "Dit zet Marielou's kamer klaar om te slapen. Start het enkel als ze echt gaat slapen.",
+    },
+  },
   {
     entity: Entity.GARAGE_DOOR_IMPULSE_SCRIPT,
     name: 'Garagedeur',

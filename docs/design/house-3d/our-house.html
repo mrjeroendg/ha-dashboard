@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Huis in 3D · ons huis</title>
+<!--
+  Huis in 3D with the real house (docs/design/house-3d, round 3): the ground
+  floor from the plan, the plot and garden from the map and the photos.
+  Sizes are estimates. The first floor follows once its plan is there.
+-->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+:root {
+  --bg: #262624; --surface: #30302e; --text: #f5f4ef; --text-muted: #a6a39b;
+  --border: rgba(245, 244, 239, 0.08); --accent: #d97757; --light: #e8a33a; --open: #e5484d;
+  --font-serif: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.screen { position: relative; max-width: 430px; min-height: 100vh; margin: 0 auto; padding: 22px 16px 120px; overflow: hidden; }
+.greeting { margin: 4px 4px 0; font-family: var(--font-serif); font-weight: 400; font-size: 34px; letter-spacing: -0.01em; }
+.section-title { margin: 26px 4px 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+
+.house-card { position: relative; height: 340px; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 80% at 50% 30%, #363533, var(--surface) 70%); box-shadow: inset 0 0 0 1px var(--border); touch-action: none; }
+.house-card canvas { display: block; width: 100%; height: 100%; }
+.floor-switch { position: absolute; z-index: 3; top: 12px; right: 12px; display: flex; padding: 3px; border-radius: 999px; background: rgba(20, 20, 19, 0.55); backdrop-filter: blur(8px); }
+.floor-switch button { padding: 6px 12px; border: 0; border-radius: 999px; background: none; font: 600 13px var(--font-sans); color: var(--text-muted); }
+.floor-switch button[aria-pressed='true'] { background: var(--surface); color: var(--text); }
+.house-summary { position: absolute; z-index: 3; left: 14px; bottom: 12px; margin: 0; font-size: 12px; color: var(--text-muted); }
+.house-summary strong { color: var(--text); font-weight: 600; }
+
+.labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.room-label { position: absolute; left: 0; top: 0; will-change: transform; padding: 3px 8px 4px; border-radius: 9px; background: rgba(28, 28, 27, 0.78); backdrop-filter: blur(6px); text-align: center; white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--text); transition: opacity 250ms ease; box-shadow: inset 0 0 0 1px rgba(245, 244, 239, 0.06); }
+.room-label small { display: block; font-size: 10px; font-weight: 500; color: var(--light); }
+.room-label.is-open { background: rgba(140, 30, 34, 0.85); }
+.room-label.is-open small { color: #ffd2d3; }
+.room-label.is-selected { box-shadow: inset 0 0 0 1.5px var(--text); }
+.room-label.is-hidden { opacity: 0; }
+
+.sheet-backdrop { position: fixed; inset: 0; z-index: 9; background: rgba(0, 0, 0, 0.35); opacity: 0; pointer-events: none; transition: opacity 250ms ease; }
+.sheet { position: fixed; z-index: 10; left: 50%; bottom: 0; width: 100%; max-width: 430px; padding: 10px 16px 30px; border-radius: 26px 26px 0 0; background: #2b2b29; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4); transform: translate(-50%, 105%); transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.is-sheet-open .sheet { transform: translate(-50%, 0); }
+.is-sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
+.sheet__handle { display: block; width: 36px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: rgba(245, 244, 239, 0.25); }
+.sheet__title { margin: 0 0 12px; font-family: var(--font-serif); font-weight: 400; font-size: 26px; }
+.row { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 12px; border-radius: 16px; background: rgba(245, 244, 239, 0.04); }
+.row__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: rgba(245, 244, 239, 0.08); color: var(--text-muted); }
+.row.is-on .row__icon { background: var(--light); color: #2b2b29; }
+.row.is-open .row__icon { background: var(--open); color: #fff; }
+.row__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.row__text { flex: 1; min-width: 0; }
+.row__name { margin: 0; font-size: 15px; font-weight: 600; }
+.row__state { margin: 1px 0 0; font-size: 13px; color: var(--text-muted); }
+.switch { position: relative; width: 50px; height: 30px; border: 0; border-radius: 999px; background: rgba(245, 244, 239, 0.16); transition: background 200ms ease; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 200ms ease; }
+.switch[aria-pressed='true'] { background: var(--accent); }
+.switch[aria-pressed='true']::after { transform: translateX(20px); }
+
+.demo { max-width: 430px; margin: 0 auto; padding: 0 16px 40px; font-size: 12px; color: var(--text-muted); }
+.demo button { margin: 4px 4px 0 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; background: none; font: 500 12px var(--font-sans); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <h1 class="greeting" id="greeting">Goedenavond, Jeroen</h1>
+  <p class="section-title">Huis</p>
+  <div class="house-card" id="house-card">
+    <div class="labels" id="labels"></div>
+    <p class="house-summary" id="summary"></p>
+  </div>
+</div>
+<div class="demo" id="demo">
+  Demo:
+  <button type="button" data-demo="day">Middag</button>
+  <button type="button" data-demo="evening">Avond</button>
+  <button type="button" data-demo="garage">Garagepoort open/dicht</button>
+</div>
+<div class="sheet-backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Kamer">
+  <span class="sheet__handle"></span>
+  <h2 class="sheet__title" id="sheet-title"></h2>
+  <div id="sheet-rows"></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ── The house, from the ground-floor plan, the cadastral map and the photos (docs/design/house-3d, round 3).
+// Metres. x runs along the front from west (left, seen from the street) to east (the garage);
+// z runs from the back of the house (0) to the front (the street side). The garden is at negative z.
+// The east part (hall, kitchen, garage, utility room) is 9.2 m deep; the living is 0.5 m further
+// forward at the front and 1.1 m back from the rear, where the terrace sits under the roof.
+// Sizes are estimates (house about 11.6 × 9.7 m) until one real measurement is known.
+const HOUSE_FRONT = 9.2;
+const FLOOR_HEIGHT = 3;
+const WALL_HEIGHT = 0.95; // cut off low, like a dollhouse, so you look into every room
+const WALL_THICKNESS = 0.16;
+const rooms = [
+  { id: 'living', name: 'Living', floor: 0, parts: [[0, 1.1, 4.95, 9.7]], controls: [
+    { name: 'Staanlamp', kind: 'light', on: true }, { name: 'CB3', kind: 'light', on: true }, { name: 'Schuifraam', kind: 'door', on: false } ] },
+  { id: 'hal', name: 'Hal', floor: 0, parts: [[4.95, 5.7, 7.75, 9.2], [6.6, 4.7, 7.75, 5.7]], controls: [
+    { name: 'Voordeur', kind: 'door', on: false } ] },
+  { id: 'wc', name: 'WC', floor: 0, parts: [[4.95, 4.7, 6.6, 5.7]], controls: [] },
+  { id: 'keuken', name: 'Keuken', floor: 0, parts: [[4.95, 0, 8.36, 4.7]], controls: [
+    { name: 'Spots', kind: 'light', on: false }, { name: 'Schuifraam keuken', kind: 'door', on: false } ] },
+  { id: 'garage', name: 'Garage', floor: 0, parts: [[7.75, 4.7, 11.6, 9.2], [8.36, 2.7, 11.6, 4.7]], controls: [
+    { name: 'Garagepoort', kind: 'door', on: true }, { name: 'Berging', kind: 'light', on: false } ] },
+  { id: 'berging', name: 'Berging', floor: 0, parts: [[8.36, 0, 11.6, 2.7]], controls: [
+    { name: 'Achterdeur', kind: 'door', on: false } ] },
+];
+// The main part of each room carries its label and its outline.
+for (const room of rooms) room.area = room.parts.reduce((largest, part) => ((part[2] - part[0]) * (part[3] - part[1]) > (largest[2] - largest[0]) * (largest[3] - largest[1]) ? part : largest));
+
+// The openings in the walls, from the plan: [along x or z, at, from, to].
+const doorways = [
+  ['x', 4.95, 5.9, 6.7],   // living ↔ hal
+  ['x', 4.95, 1.5, 2.4],   // living ↔ keuken
+  ['z', 5.7, 5.7, 6.4],    // hal ↔ WC
+  ['x', 7.75, 4.9, 6.1],   // hal ↔ garage (sliding door)
+  ['x', 8.36, 0.3, 1.2],   // keuken ↔ berging
+  ['z', 2.7, 9.6, 10.5],   // garage ↔ berging
+  ['z', HOUSE_FRONT, 5.2, 6.2],   // front door
+  ['z', HOUSE_FRONT, 7.95, 11.2], // garage door
+  ['z', 0, 10.1, 11.0],    // back door of the utility room
+];
+
+const ICONS = {
+  light: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  door: '<path d="M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 16h10"/>',
+  airco: '<path d="M12 2v20M4 6l16 12M20 6L4 18"/>',
+};
+
+const isLightOn = (room) => room.controls.some((control) => control.kind === 'light' && control.on);
+const openDoor = (room) => room.controls.find((control) => control.kind === 'door' && control.on);
+function roomState(room) {
+  const lightsOn = room.controls.filter((control) => control.kind === 'light' && control.on).length;
+  const door = openDoor(room);
+  if (door) return door.name === 'Garagepoort' ? 'Poort open' : 'Deur open';
+  if (lightsOn > 1) return `${lightsOn} aan`;
+  if (lightsOn === 1) return 'Aan';
+  return '';
+}
+
+// ── Scene
+const card = document.getElementById('house-card');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+card.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
+const houseCentre = new THREE.Vector3(5.8, 0, 1.5);
+camera.position.set(5.8 + 17, 27, 1.5 + 27);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(houseCentre);
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.minPolarAngle = 0.55;
+controls.maxPolarAngle = 1.05;
+controls.minDistance = 24;
+controls.maxDistance = 56;
+controls.rotateSpeed = 0.45;
+controls.dampingFactor = 0.08;
+
+const ambientLight = new THREE.HemisphereLight('#bfc6d4', '#1d1c1a', 0.9);
+scene.add(ambientLight);
+const sunLight = new THREE.DirectionalLight('#fff4e0', 1.4);
+// The afternoon sun from the south-west; the front faces about south-south-east.
+sunLight.position.set(5.8 - 14, 18, 4.8 + 8);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(1024, 1024);
+Object.assign(sunLight.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, far: 80 });
+sunLight.shadow.mapSize.set(2048, 2048);
+scene.fog = new THREE.Fog('#32312f', 42, 78);
+sunLight.target.position.copy(houseCentre);
+scene.add(sunLight, sunLight.target);
+
+// A soft round glow for a lit floor.
+function glowTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gradient.addColorStop(0, 'rgba(255,190,90,1)');
+  gradient.addColorStop(0.55, 'rgba(232,163,58,0.55)');
+  gradient.addColorStop(1, 'rgba(232,163,58,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+const GLOW = glowTexture();
+
+const materials = {
+  slab: new THREE.MeshStandardMaterial({ color: '#3a3936', roughness: 0.95 }),
+  floor: new THREE.MeshStandardMaterial({ color: '#57554f', roughness: 0.9 }),
+  wall: new THREE.MeshStandardMaterial({ color: '#77746d', roughness: 0.85 }),
+  brick: new THREE.MeshStandardMaterial({ color: '#9a7a66', roughness: 0.9 }),
+  kerb: new THREE.MeshStandardMaterial({ color: '#8f8c86', roughness: 0.8 }),
+  wallTop: new THREE.MeshStandardMaterial({ color: '#b3afa5', roughness: 0.7, emissive: '#3a3833' }),
+  furniture: new THREE.MeshStandardMaterial({ color: '#6c6963', roughness: 0.8 }),
+  sofa: new THREE.MeshStandardMaterial({ color: '#5b5470', roughness: 0.9 }),
+  car: new THREE.MeshStandardMaterial({ color: '#7d8187', roughness: 0.4, metalness: 0.3 }),
+  open: new THREE.MeshStandardMaterial({ color: '#e5484d', emissive: '#e5484d', emissiveIntensity: 1.1 }),
+  door: new THREE.MeshStandardMaterial({ color: '#6f6c66', roughness: 0.6 }),
+};
+
+const floorGroups = [new THREE.Group(), new THREE.Group()];
+floorGroups.forEach((group, floorIndex) => { group.position.y = floorIndex * FLOOR_HEIGHT; scene.add(group); });
+
+const box = (width, height, depth, material, x, y, z, group) => {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+  return mesh;
+};
+
+function fadeTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(128, 128, 60, 128, 128, 128);
+  gradient.addColorStop(0, 'rgba(255,255,255,1)');
+  gradient.addColorStop(1, 'rgba(255,255,255,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(canvas);
+}
+
+// Walls: wherever two different rooms (or a room and the outside) meet, minus the doorways.
+const roomAt = (floorIndex, x, z) =>
+  rooms.find((room) => room.floor === floorIndex && room.parts.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1));
+
+function wallSegments(floorIndex) {
+  const floorRooms = rooms.filter((room) => room.floor === floorIndex);
+  const unique = (values) => [...new Set(values)].sort((first, second) => first - second);
+  const xs = unique(floorRooms.flatMap((room) => room.parts.flatMap((part) => [part[0], part[2]])));
+  const zs = unique(floorRooms.flatMap((room) => room.parts.flatMap((part) => [part[1], part[3]])));
+  const segments = [];
+  const consider = (along, at, from, to, before, after) => {
+    if (before === after) return;
+    const previous = segments.at(-1);
+    const continuesPrevious = previous && previous.along === along && previous.at === at && Math.abs(previous.to - from) < 1e-6 && previous.before === before && previous.after === after;
+    if (continuesPrevious) previous.to = to;
+    else segments.push({ along, at, from, to, before, after });
+  };
+  // Walls along z (constant x) and along x (constant z).
+  for (const x of xs) for (let index = 0; index < zs.length - 1; index++) {
+    const middle = (zs[index] + zs[index + 1]) / 2;
+    consider('z', x, zs[index], zs[index + 1], roomAt(floorIndex, x - 0.01, middle), roomAt(floorIndex, x + 0.01, middle));
+  }
+  for (const z of zs) for (let index = 0; index < xs.length - 1; index++) {
+    const middle = (xs[index] + xs[index + 1]) / 2;
+    consider('x', z, xs[index], xs[index + 1], roomAt(floorIndex, middle, z - 0.01), roomAt(floorIndex, middle, z + 0.01));
+  }
+  return segments;
+}
+
+function addWalls(floorIndex) {
+  const group = floorGroups[floorIndex];
+  for (const segment of wallSegments(floorIndex)) {
+    const isExterior = !segment.before || !segment.after;
+    // A doorway lies on a wall along x at constant z ('z' in the list), or along z at constant x ('x').
+    const openings = doorways
+      .filter(([constantAxis, at]) => (constantAxis === 'x') === (segment.along === 'z') && Math.abs(at - segment.at) < 0.05)
+      .map(([, , from, to]) => [Math.max(from, segment.from), Math.min(to, segment.to)])
+      .filter(([from, to]) => to > from)
+      .sort((first, second) => first[0] - second[0]);
+    const pieces = [];
+    let start = segment.from;
+    for (const [from, to] of openings) { if (from > start) pieces.push([start, from]); start = Math.max(start, to); }
+    if (segment.to > start) pieces.push([start, segment.to]);
+    const thickness = isExterior ? WALL_THICKNESS * 1.6 : WALL_THICKNESS;
+    for (const [from, to] of pieces) {
+      const length = to - from + thickness;
+      const middle = (from + to) / 2;
+      const isAlongX = segment.along === 'x';
+      const x = isAlongX ? middle : segment.at;
+      const z = isAlongX ? segment.at : middle;
+      const material = isExterior ? materials.brick : materials.wall;
+      box(isAlongX ? length : thickness, WALL_HEIGHT, isAlongX ? thickness : length, material, x, WALL_HEIGHT / 2, z, group);
+      box(isAlongX ? length : thickness, 0.02, isAlongX ? thickness : length, materials.wallTop, x, WALL_HEIGHT + 0.01, z, group);
+    }
+  }
+}
+
+// Room floors, the glow and the warm light of each room (one per part).
+for (const room of rooms) {
+  const group = floorGroups[room.floor];
+  room.meshes = { floors: [], glows: [], lamps: [] };
+  for (const [x0, z0, x1, z1] of room.parts) {
+    const width = x1 - x0;
+    const depth = z1 - z0;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(width + 0.02, depth + 0.02), materials.floor.clone());
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(x0 + width / 2, 0.005, z0 + depth / 2);
+    floor.receiveShadow = true;
+    floor.userData.room = room;
+    group.add(floor);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.05, depth * 1.05), new THREE.MeshBasicMaterial({ map: GLOW, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    glow.rotation.x = -Math.PI / 2;
+    glow.position.set(x0 + width / 2, 0.02, z0 + depth / 2);
+    group.add(glow);
+    const lamp = new THREE.PointLight('#ffb54d', 0, Math.max(width, depth) * 1.6, 1.6);
+    lamp.position.set(x0 + width / 2, 1.6, z0 + depth / 2);
+    group.add(lamp);
+    room.meshes.floors.push(floor);
+    room.meshes.glows.push(glow);
+    room.meshes.lamps.push(lamp);
+  }
+  room.glowLevel = isLightOn(room) ? 1 : 0;
+}
+addWalls(0);
+
+// A sketch of the furniture, from the plan and the photos.
+const ground = floorGroups[0];
+box(0.9, 0.45, 2.6, materials.sofa, 0.7, 0.23, 5.6, ground);            // sofa along the west wall
+box(2.2, 0.45, 0.9, materials.sofa, 2.0, 0.23, 7.6, ground);            // and its other side
+box(1.0, 0.35, 0.6, materials.furniture, 2.2, 0.18, 5.8, ground);       // coffee table
+box(1.0, 0.75, 1.9, materials.furniture, 3.2, 0.38, 2.6, ground);       // dining table
+box(0.6, 0.9, 3.4, materials.furniture, 5.3, 0.45, 2.7, ground);        // kitchen: sink and hob along the west
+box(1.8, 0.9, 0.9, materials.furniture, 6.9, 0.45, 2.2, ground);        // island
+for (let step = 0; step < 8; step++) box(1.1, 0.12 + step * 0.13, 0.3, materials.furniture, 7.05, (0.12 + step * 0.13) / 2, 8.8 - step * 0.33, ground); // stairs
+box(0.4, 0.4, 0.55, materials.furniture, 5.4, 0.2, 5.0, ground);        // toilet
+box(1.8, 0.9, 0.6, materials.furniture, 10.0, 0.45, 0.4, ground);       // washing machine, dryer and sink
+box(0.9, 0.9, 0.7, materials.furniture, 8.9, 0.45, 3.2, ground);        // freezer in the garage
+
+// ── Around the house: the plot, from the map and the photos.
+const environment = new THREE.Group();
+scene.add(environment);
+const GROUND_LEVEL = -0.25;
+const shapeMesh = (points, color, y, { holes = [] } = {}) => {
+  const shape = new THREE.Shape(points.map(([x, z]) => new THREE.Vector2(x, -z)));
+  for (const hole of holes) shape.holes.push(new THREE.Path(hole.map(([x, z]) => new THREE.Vector2(x, -z))));
+  const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape, 24), new THREE.MeshStandardMaterial({ color, roughness: 0.95 }));
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = y;
+  mesh.receiveShadow = true;
+  environment.add(mesh);
+  return mesh;
+};
+const roundedCorner = (centreX, centreZ, radius, fromAngle, toAngle, steps = 10) =>
+  Array.from({ length: steps + 1 }, (_unused, step) => {
+    const angle = fromAngle + ((toAngle - fromAngle) * step) / steps;
+    return [centreX + Math.cos(angle) * radius, centreZ + Math.sin(angle) * radius];
+  });
+
+// The surroundings fade into the card: a wide soft disc of neutral ground under everything.
+const surroundings = new THREE.Mesh(new THREE.CircleGeometry(48, 64), new THREE.MeshStandardMaterial({ color: '#34392f', roughness: 1, alphaMap: fadeTexture(), transparent: true, depthWrite: false }));
+surroundings.rotation.x = -Math.PI / 2;
+surroundings.position.set(6, GROUND_LEVEL - 0.03, 0);
+environment.add(surroundings);
+
+// Back garden: a lawn of about 22 m behind the house, hedges on three sides, the shed at the back.
+shapeMesh([[-5.2, -22], [13.8, -22], [16.6, HOUSE_FRONT - 0.3], [11.6, HOUSE_FRONT - 0.3], [11.6, 0], [0, 0], [0, 9.7], [-5.2, 9.7]], '#4b5a3a', GROUND_LEVEL);
+// Front garden: the lawn on the west, its corner rounded by the street.
+shapeMesh([[-5.2, 9.7], [5.0, 9.7], [5.0, 16.2], [-0.8, 16.2], ...roundedCorner(-0.8, 11.8, 4.4, Math.PI / 2, Math.PI)], '#55663f', GROUND_LEVEL + 0.004);
+// Terrace behind the living, partly under the roof (the living is 1.1 m back there).
+shapeMesh([[0, -3.2], [5.2, -3.2], [5.2, 0], [4.95, 0], [4.95, 1.1], [0, 1.1]], '#9b8c76', GROUND_LEVEL + 0.006);
+// Driveway in grey pavers: in front of the hall and the garage, and on to the hedge on the east.
+shapeMesh([[5.0, HOUSE_FRONT], [16.6, HOUSE_FRONT - 0.3], [16.6, 15.4], [5.0, 16.2]], '#6f6d68', GROUND_LEVEL + 0.006);
+// The street in front, and the branch going off along the west of the front garden.
+shapeMesh([[-40, 16.2], [-0.8, 16.2], [40, 15.0], [40, 21.5], [-40, 22.5]], '#2d2d2c', GROUND_LEVEL - 0.01);
+shapeMesh([[-11.5, 4], [-5.6, 4], [-5.6, 11.8], ...roundedCorner(-0.8, 11.8, 4.8, Math.PI, Math.PI / 2).slice(1), [-0.8, 17], [-11.5, 17]], '#2d2d2c', GROUND_LEVEL - 0.01);
+shapeMesh([[-24, -2], [-11.5, -2], [-11.5, 9], [-24, 9]], '#2d2d2c', GROUND_LEVEL - 0.012);
+// Kerb along the front lawn and the driveway.
+for (const [x0, z0, x1, z1] of [[-0.8, 16.2, 5.0, 16.2], [5.0, 16.2, 16.6, 15.4]]) {
+  const length = Math.hypot(x1 - x0, z1 - z0);
+  const kerb = box(length, 0.12, 0.18, materials.kerb, (x0 + x1) / 2, GROUND_LEVEL + 0.06, (z0 + z1) / 2, environment);
+  kerb.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+}
+
+const hedgeMaterial = new THREE.MeshStandardMaterial({ color: '#2f4129', roughness: 1 });
+const hedge = (x0, z0, x1, z1, height = 2, thickness = 0.8) => {
+  const length = Math.hypot(x1 - x0, z1 - z0);
+  const mesh = box(length, height, thickness, hedgeMaterial, (x0 + x1) / 2, GROUND_LEVEL + height / 2, (z0 + z1) / 2, environment);
+  mesh.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+  return mesh;
+};
+hedge(-5.6, -22.4, 14.2, -22.4);            // back
+hedge(-5.6, -22.4, -5.6, 9.5);              // west, along the side road
+hedge(14.2, -22.4, 17, 8.6);                // east, to the neighbours (the plot widens towards the street)
+hedge(-5.4, 9.9, -5.4, 13.5, 0.7, 0.5);     // low hedge at the front lawn, with the green fence
+hedge(12.4, 8.6, 16.6, 8.6, 1.3, 0.35);     // fence and gate beside the garage (green mesh)
+
+// The shed at the back: white, a flat roof, the door facing the house.
+const shedMaterial = new THREE.MeshStandardMaterial({ color: '#dcdad4', roughness: 0.7 });
+box(4.0, 2.3, 3.0, shedMaterial, 5.6, GROUND_LEVEL + 1.15, -20.2, environment);
+box(4.3, 0.12, 3.3, materials.kerb, 5.6, GROUND_LEVEL + 2.35, -20.2, environment);
+box(1.2, 0.18, 0.05, new THREE.MeshStandardMaterial({ color: '#2a2a2a' }), 5.0, GROUND_LEVEL + 1.9, -18.68, environment);
+
+// On the terrace: the table, and the parasol in its cover.
+box(1.8, 0.75, 0.9, materials.furniture, 2.6, GROUND_LEVEL + 0.38, -1.6, environment);
+const parasol = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.4, 10), new THREE.MeshStandardMaterial({ color: '#e7e5df', roughness: 0.8 }));
+parasol.position.set(0.5, GROUND_LEVEL + 1.2, -2.7);
+parasol.castShadow = true;
+environment.add(parasol);
+
+// At the front: the car on the driveway, the bike box, the letterbox, two small conifers by the door.
+const car = box(1.9, 1.45, 4.6, materials.car, 13.3, GROUND_LEVEL + 0.75, 12.2, environment);
+box(1.3, 1.3, 2.1, new THREE.MeshStandardMaterial({ color: '#9a9b9c', roughness: 0.5, metalness: 0.2 }), 15.4, GROUND_LEVEL + 0.65, 10.3, environment);
+box(0.4, 1.1, 0.35, new THREE.MeshStandardMaterial({ color: '#4a4b4c' }), 4.6, GROUND_LEVEL + 0.55, 15.4, environment);
+const coneMaterial = new THREE.MeshStandardMaterial({ color: '#3f5a33', roughness: 1, flatShading: true });
+for (const [x, z] of [[5.6, 10.6], [6.6, 11.6]]) {
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.2, 7), coneMaterial);
+  cone.position.set(x, GROUND_LEVEL + 0.6, z);
+  cone.castShadow = true;
+  environment.add(cone);
+}
+box(4.6, 0.12, 0.6, new THREE.MeshStandardMaterial({ color: '#6b6280', roughness: 1 }), 2.5, GROUND_LEVEL + 0.06, 10.1, environment); // lavender along the front
+
+// Trees: mostly in the neighbours' gardens around the back, two tall conifers on the west.
+const trunkMaterial = new THREE.MeshStandardMaterial({ color: '#4a3c2f', roughness: 1 });
+const leafMaterials = ['#3f5636', '#4a6340', '#364a30', '#5d6b3a'].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }));
+function tree(x, z, size, leafIndex = 0) {
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12 * size, 0.16 * size, 1.6 * size, 6), trunkMaterial);
+  trunk.position.set(x, 0.8 * size + GROUND_LEVEL, z);
+  const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1 * size, 0), leafMaterials[leafIndex]);
+  crown.position.set(x, 2.1 * size + GROUND_LEVEL, z);
+  crown.rotation.set(x, z, 0);
+  for (const mesh of [trunk, crown]) { mesh.castShadow = true; mesh.receiveShadow = true; environment.add(mesh); }
+}
+function conifer(x, z, height) {
+  const mesh = new THREE.Mesh(new THREE.ConeGeometry(height * 0.22, height, 8), leafMaterials[2]);
+  mesh.position.set(x, GROUND_LEVEL + height / 2, z);
+  mesh.castShadow = true;
+  environment.add(mesh);
+}
+tree(-1, -26, 2.0, 3);
+tree(4, -27, 1.6, 0);
+tree(-8, -18, 1.8, 1);
+tree(12, -26, 1.7, 2);
+tree(19, -20, 1.9, 0);
+tree(20, -10, 1.4, 1);
+tree(-14, 14, 1.3, 0);
+conifer(-7.5, -24, 6);
+conifer(13.5, -24.5, 5);
+conifer(17.5, 4, 4.5);
+
+// The neighbours, plain and in grey, only to place the house among them.
+const neighbourMaterial = new THREE.MeshStandardMaterial({ color: '#5f5a54', roughness: 0.9 });
+const neighbourRoofMaterial = new THREE.MeshStandardMaterial({ color: '#45423f', roughness: 0.9 });
+function neighbour(x, z, width, depth, rotation = 0) {
+  const group = new THREE.Group();
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(width, 3, depth), neighbourMaterial);
+  walls.position.y = 1.5;
+  const roofShape = new THREE.Shape([new THREE.Vector2(-depth / 2 - 0.3, 0), new THREE.Vector2(depth / 2 + 0.3, 0), new THREE.Vector2(0, depth * 0.55)]);
+  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(roofShape, { depth: width + 0.4, bevelEnabled: false }), neighbourRoofMaterial);
+  roof.rotation.y = Math.PI / 2;
+  roof.position.set(-width / 2 - 0.2, 3, 0);
+  for (const mesh of [walls, roof]) { mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh); }
+  group.position.set(x, GROUND_LEVEL, z);
+  group.rotation.y = rotation;
+  environment.add(group);
+}
+neighbour(24, -4, 10, 11, 0.1);    // east, set further back
+neighbour(-19, -8, 10, 10, -0.2);  // west, beyond the side road
+neighbour(-12, 30, 11, 9, 0.05);   // across the street
+neighbour(8, 31, 10, 9, -0.05);
+
+// Garden lamps by the door and a street light: small bulbs that glow in the evening.
+const bulbMaterial = new THREE.MeshStandardMaterial({ color: '#2b2a28', emissive: '#ffc066', emissiveIntensity: 0 });
+const poleMaterial = new THREE.MeshStandardMaterial({ color: '#3b3a38', roughness: 0.6 });
+const gardenGlows = [];
+function lamp(x, z, height) {
+  box(0.08, height, 0.08, poleMaterial, x, GROUND_LEVEL + height / 2, z, environment);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(height > 2 ? 0.16 : 0.09, 12, 8), bulbMaterial);
+  bulb.position.set(x, GROUND_LEVEL + height - 0.05, z);
+  environment.add(bulb);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(height > 2 ? 6 : 2.4, height > 2 ? 6 : 2.4), new THREE.MeshBasicMaterial({ map: GLOW, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.set(x, GROUND_LEVEL + 0.02, z);
+  environment.add(glow);
+  gardenGlows.push(glow);
+}
+lamp(4.9, 12.5, 0.7);
+lamp(-3.6, 17.8, 4);
+
+// The front door, the garage door and the back door: red while open.
+const doorMeshes = {
+  Voordeur: box(1.0, 0.9, 0.2, materials.door, 5.7, 0.46, HOUSE_FRONT, ground),
+  Garagepoort: box(3.25, 0.9, 0.2, materials.door, 9.575, 0.46, HOUSE_FRONT, ground),
+  Achterdeur: box(0.9, 0.9, 0.2, materials.door, 10.55, 0.46, 0, ground),
+};
+const doorLights = Object.fromEntries(Object.entries(doorMeshes).map(([name, mesh]) => {
+  const light = new THREE.PointLight('#ff4a4f', 0, 4, 1.5);
+  light.position.set(mesh.position.x, 0.5, mesh.position.z === 0 ? -0.7 : HOUSE_FRONT + 0.7);
+  ground.add(light);
+  return [name, light];
+}));
+
+// ── Labels
+const labelsElement = document.getElementById('labels');
+for (const room of rooms) {
+  const label = document.createElement('div');
+  label.className = 'room-label';
+  labelsElement.appendChild(label);
+  room.label = label;
+}
+
+// ── Floors: Boven lifts the first floor into place; Beneden moves it up and away.
+let shownFloor = 0;
+let floorBlend = 0; // 0 = Beneden, 1 = Boven
+function setFloor(floorIndex) {
+  shownFloor = floorIndex;
+  document.querySelectorAll('[data-floor]').forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.floor) === floorIndex)));
+  closeSheet();
+}
+document.querySelectorAll('[data-floor]').forEach((button) => button.addEventListener('click', () => setFloor(Number(button.dataset.floor))));
+
+function setGroupOpacity(group, opacity) {
+  group.visible = opacity > 0.01;
+  group.traverse((object) => {
+    if (!object.material || object.userData.room || object.material.map === GLOW) return;
+    object.material = object.material.userData.isClone ? object.material : Object.assign(object.material.clone(), { userData: { isClone: true } });
+    object.material.transparent = opacity < 1;
+    object.material.opacity = opacity;
+  });
+}
+
+// ── Tapping a room
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let pointerDown;
+let selectedRoom;
+// A tap, not the end of a drag: the pointer never got further than a few pixels from where it went down.
+let furthestDistanceFromDown = 0;
+renderer.domElement.addEventListener('pointerdown', (event) => { pointerDown = { x: event.clientX, y: event.clientY }; furthestDistanceFromDown = 0; });
+renderer.domElement.addEventListener('pointermove', (event) => {
+  if (pointerDown) furthestDistanceFromDown = Math.max(furthestDistanceFromDown, Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y));
+});
+renderer.domElement.addEventListener('pointerup', () => { pointerDown = undefined; });
+renderer.domElement.addEventListener('click', (event) => {
+  if (furthestDistanceFromDown > 6) return;
+  const bounds = renderer.domElement.getBoundingClientRect();
+  pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const floors = rooms.filter((room) => room.floor === shownFloor).flatMap((room) => room.meshes.floors);
+  const hit = raycaster.intersectObjects(floors)[0];
+  if (hit) openSheet(hit.object.userData.room);
+});
+
+const outline = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 0.01, 1)), new THREE.LineBasicMaterial({ color: '#f5f4ef' }));
+outline.visible = false;
+scene.add(outline);
+
+function openSheet(room) {
+  selectedRoom = room;
+  const [x0, z0, x1, z1] = room.area;
+  outline.scale.set(x1 - x0 - 0.2, 1, z1 - z0 - 0.2);
+  outline.position.set((x0 + x1) / 2, room.floor * FLOOR_HEIGHT + 0.04, (z0 + z1) / 2);
+  outline.visible = true;
+  document.getElementById('sheet-title').textContent = room.name;
+  renderRows();
+  document.body.classList.add('is-sheet-open');
+}
+function closeSheet() {
+  selectedRoom = undefined;
+  outline.visible = false;
+  document.body.classList.remove('is-sheet-open');
+}
+document.getElementById('backdrop').addEventListener('click', closeSheet);
+
+function renderRows() {
+  const rowsElement = document.getElementById('sheet-rows');
+  rowsElement.innerHTML = '';
+  for (const control of selectedRoom.controls) {
+    const isDoor = control.kind === 'door';
+    const stateText = isDoor ? (control.on ? 'Open' : 'Dicht') : (control.on ? 'Aan' : 'Uit');
+    const row = document.createElement('div');
+    row.className = `row${control.on ? (isDoor ? ' is-open' : ' is-on') : ''}`;
+    row.innerHTML = `<span class="row__icon"><svg viewBox="0 0 24 24">${ICONS[control.kind]}</svg></span>
+      <span class="row__text"><p class="row__name">${control.name}</p><p class="row__state">${stateText}</p></span>
+      <button type="button" class="switch" aria-pressed="${control.on}" aria-label="${control.name}"></button>`;
+    row.querySelector('.switch').addEventListener('click', () => { control.on = !control.on; renderRows(); });
+    rowsElement.appendChild(row);
+  }
+}
+
+// ── Demo moments
+let isEvening = true;
+function setMoment(moment) {
+  isEvening = moment !== 'day';
+  document.getElementById('greeting').textContent = isEvening ? 'Goedenavond, Jeroen' : 'Goedemiddag, Jeroen';
+}
+document.querySelectorAll('[data-demo]').forEach((button) => button.addEventListener('click', () => {
+  const demo = button.dataset.demo;
+  if (demo === 'garage') { const door = rooms.find((room) => room.id === 'garage').controls[0]; door.on = !door.on; if (selectedRoom) renderRows(); return; }
+  setMoment(demo);
+}));
+window.houseDemo = { scene, setMoment, setFloor, openSheet: (id) => openSheet(rooms.find((room) => room.id === id)), closeSheet, rooms, camera, controls };
+
+// ── Every frame: fade lights in and out, move the floors, place the labels.
+let cardWidth = 0;
+let cardHeight = 0;
+function resize() {
+  const { width, height } = card.getBoundingClientRect();
+  renderer.setSize(width, height, false);
+  cardWidth = width;
+  cardHeight = height;
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+const projected = new THREE.Vector3();
+const clock = new THREE.Clock();
+function frame() {
+  // The camera first, so the labels below are placed for this frame's view, not the last one's (they'd trail behind while turning).
+  controls.update();
+  camera.updateMatrixWorld();
+  const deltaSeconds = Math.min(clock.getDelta(), 0.05);
+  const easing = 1 - Math.exp(-deltaSeconds * 7);
+  const time = clock.elapsedTime;
+
+  ambientLight.intensity += ((isEvening ? 0.75 : 1.25) - ambientLight.intensity) * easing;
+  sunLight.intensity += ((isEvening ? 0.35 : 1.6) - sunLight.intensity) * easing;
+
+  const eveningLevel = isEvening ? 1 : 0;
+  bulbMaterial.emissiveIntensity += (eveningLevel * 2.2 - bulbMaterial.emissiveIntensity) * easing;
+  for (const glow of gardenGlows) glow.material.opacity += (eveningLevel * 0.55 - glow.material.opacity) * easing;
+  floorBlend += (shownFloor - floorBlend) * easing;
+  floorGroups[1].position.y = FLOOR_HEIGHT * 0.0 + (1 - floorBlend) * 5;
+  floorGroups[0].position.y = -floorBlend * 0.6;
+  setGroupOpacity(floorGroups[1], floorBlend);
+  setGroupOpacity(floorGroups[0], 1 - floorBlend * 0.82);
+  controls.target.y = 0;
+  if (selectedRoom) outline.position.y = (selectedRoom.floor === 1 ? floorGroups[1].position.y : floorGroups[0].position.y) + 0.04;
+
+  let lightsOnCount = 0;
+  for (const room of rooms) {
+    const isOn = isLightOn(room);
+    if (isOn) lightsOnCount += room.controls.filter((control) => control.kind === 'light' && control.on).length;
+    room.glowLevel += ((isOn ? 1 : 0) - room.glowLevel) * easing;
+    const floorOpacity = room.floor === 1 ? floorBlend : 1 - floorBlend * 0.82;
+    const breathing = 0.92 + Math.sin(time * 1.6 + room.area[0]) * 0.08;
+    for (const glow of room.meshes.glows) glow.material.opacity = room.glowLevel * floorOpacity * (isEvening ? 0.95 : 0.55) * breathing;
+    for (const lamp of room.meshes.lamps) lamp.intensity = room.glowLevel * floorOpacity * (isEvening ? 7 : 3);
+    for (const floor of room.meshes.floors) floor.material.color.set(room.glowLevel > 0.5 ? '#6a6052' : '#57554f');
+
+    const [x0, z0, x1, z1] = room.area;
+    const floorY = room.floor === 1 ? floorGroups[1].position.y : floorGroups[0].position.y;
+    projected.set((x0 + x1) / 2, floorY + 0.5, (z0 + z1) / 2).project(camera);
+    const label = room.label;
+    const labelX = (projected.x * 0.5 + 0.5) * cardWidth;
+    const labelY = (-projected.y * 0.5 + 0.5) * cardHeight;
+    label.style.transform = `translate3d(${labelX}px, ${labelY}px, 0) translate(-50%, -50%)`;
+    const state = roomState(room);
+    const html = `${room.name}${state ? `<small>${state}</small>` : ''}`;
+    if (label.innerHTML !== html) label.innerHTML = html;
+    label.classList.toggle('is-open', Boolean(openDoor(room)));
+    label.classList.toggle('is-selected', room === selectedRoom);
+    label.classList.toggle('is-hidden', room.floor !== shownFloor);
+  }
+
+  for (const [name, mesh] of Object.entries(doorMeshes)) {
+    const door = rooms.flatMap((room) => room.controls).find((control) => control.name === name);
+    const pulse = 0.8 + Math.sin(time * 3) * 0.3;
+    mesh.material = door.on ? materials.open : materials.door;
+    mesh.visible = floorBlend < 0.5;
+    if (door.on) materials.open.emissiveIntensity = pulse;
+    // An open door slides down into the floor: a gap in the wall, its threshold glowing red.
+    const height = mesh.scale.y + ((door.on ? 0.12 : 1) - mesh.scale.y) * easing;
+    mesh.scale.y = height;
+    mesh.position.y = (0.9 * height) / 2 + 0.01;
+    doorLights[name].intensity = door.on ? 4 * pulse * (1 - floorBlend) : 0;
+  }
+
+  const openDoors = rooms.flatMap((room) => room.controls).filter((control) => control.kind === 'door' && control.on).length;
+  const summary = `<strong>${lightsOnCount}</strong> ${lightsOnCount === 1 ? 'licht' : 'lichten'} aan` + (openDoors ? ` · <strong>${openDoors}</strong> open` : '');
+  const summaryElement = document.getElementById('summary');
+  if (summaryElement.innerHTML !== summary) summaryElement.innerHTML = summary;
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

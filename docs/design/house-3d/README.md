@@ -52,3 +52,49 @@ This is a made-up house of 10 × 8 m with two floors, used to see how the idea c
 - **Rooms linked to `src/config/rooms.ts`:** the lights, doors and aircos each room already has.
 - **three.js:** this adds about 150 KB gzipped to the bundle (it's 386 KB now). It could be loaded only when the card comes into view.
 - **On an older phone:** the shadows and the lights per room would need a check. Without shadows it's light.
+
+## Round 3: the real house and plot (first version)
+
+![Our house](our-house.png) · [HTML](our-house.html) (interactive)
+
+From left to right: afternoon, evening, seen from above, and from the back of the garden.
+
+These sources were used only as reference and are not stored in the repository:
+
+- the ground-floor plan;
+- the cadastral map;
+- an aerial photo;
+- the photos of the front, back and garden.
+
+### How the plan was read
+
+The street side of the house is the **left** side of the drawing: the front door is in the hall's left wall and the garage door is in the garage's left wall. Seen from the street:
+
+| Room | Position |
+|---|---|
+| Living | West side, from the front to the back. It sits 0.5 m forward at the front and about 1.1 m back at the rear, where the terrace is under the roof. |
+| Hal | In the middle at the front, with the stairs and the front door. |
+| WC | Behind the hall. |
+| Keuken | In the middle at the back. |
+| Garage | East side at the front, with the garage door. |
+| Berging | East side at the back, with the washing machine and a door to the garden. |
+
+The doorways between the rooms follow the plan.
+
+### The plot
+
+- **Front:** the front lawn on the west, its corner rounded by the street. The side road continues along the west.
+- **Driveway:** grey pavers in front of the hall and the garage, up to the hedge on the east. On it: the car, the bike box, the letterbox and two small conifers by the door.
+- **Back garden:** a lawn of about 22 m.
+  - High hedges on three sides; the plot widens towards the street.
+  - The white shed at the back.
+  - The terrace behind the living, with the table and the parasol.
+- **Around:** trees and the neighbouring houses, plain and in grey.
+- **Sun:** the front faces about south-south-east, so the afternoon sun comes from the left at the back.
+
+### Estimated, to check
+
+- **Sizes:** about 11.6 × 9.7 m. The map, the aerial photo and the plan don't agree exactly; one real measurement fixes this.
+- **Positions:** the shed, the hedges, the car and the bike box.
+- **Openings:** where exactly the front door and the garage door are, and whether the hall connects to the garage.
+- **First floor:** it still needs its plan, so the floor switch is gone for now.

@@ -45,17 +45,16 @@ Chosen: **T1**, with the room header as it is now (serif name, temperature on th
 |---|---|---|---|---|
 | Light, on/off only (or `simple`) | amber | switches it | (same) | "Aan" / "Uit" |
 | Light with brightness, colour or members | amber; its own colour when on in a colour | opens the light sheet, "›" | switches it | "Aan · 40% · 2700 K" |
-| Switch, fan, input boolean | green | switches it | (same) | "Aan" / "Uit" |
 | Airco (climate without `setpoint`) | blue; orange while heating | opens the airco sheet, "›" | switches it | "Koelen naar 21°" |
 | Radiator (climate with `setpoint`) | warm orange, glowing while heating | opens the radiator sheet, "›" | (opens the sheet) | − 21° + |
 | Cover (roller shutter, screen, Velux) | teal; screens orange | nothing | nothing | ↑ ■ ↓ (■ is "my" position when configured, otherwise stop) |
 | Scene, script, button | blue | runs it, the tile flashes | (same) | "Script" / "Scène" |
-| Media player | violet | play / pause | (same) | what's playing |
-| Lock | red while unlocked, grey when locked | locks it (never unlocks) | (same) | "Niet op slot" / "Op slot" |
 | Lawn mower | green | opens her sheet, "›" | (same) | her status line |
-| Camera | none | opens the live sheet | — | spans two columns, the still image as its background |
-| Sensor (read-only) | grey | nothing | nothing | its value |
+| Camera | none | opens the live sheet | — | spans two columns at double height, the still image as its background |
 | Unavailable | dimmed | nothing | nothing | "Niet beschikbaar" |
+| Any other kind (switch, media player, lock, sensor…) | dimmed | nothing | nothing | "Niet ondersteund", as in Favorieten |
+
+No room has a switch, fan, media player, lock or read-only sensor, so those get no tile of their own for now.
 
 ![per type](per-type.png)
 

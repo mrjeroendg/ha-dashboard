@@ -161,3 +161,20 @@ with "iets minder dan vandaag · piek rond 13:00", and the closing line
 - [in the solar colour](r11-evening.png), like the day's card;
 - [neutral](r11-evening-neutral.png): no tint and no glow, so yellow only
   ever means today's sun.
+
+## Round 12 — fixed structure: today on top, tomorrow below
+
+The sheet no longer changes shape through the day. It has three parts, always in this order:
+
+- **Top: today.** The hero card is always about today.
+  - **During the day:** "Nog verwacht vandaag ~1,1 kWh", with the animated bar and the legend "Al opgebracht · Hele dag".
+  - **After sunset:** "Opgebracht vandaag 4,86 kWh", with a full solid bar (no sweep) and the legend "Niets meer verwacht vandaag · Voorspeld ~4,9 kWh".
+- **Middle: per hour.** The "Nog te komen, per uur" bars show only while some production is still expected today. When nothing is left, the section is hidden instead of showing an empty chart.
+- **Bottom: tomorrow.** The two "Morgen" cards (Verwacht, Piek) are always there and are always about tomorrow.
+
+The Thuis status tile follows the same rule:
+
+- it shows "x kWh nog vandaag" while something is left today;
+- in the evening it switches to "4,8 kWh zon morgen". This tile change is proposed and still open.
+
+![Day](r12-day.png) ![Evening](r12-evening.png)

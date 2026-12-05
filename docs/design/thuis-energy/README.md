@@ -34,3 +34,16 @@ A tap opens the Energie page (with "›", as the other tiles).
 A small pill after Jeroen and Eline: bolt plus kW now. Grey normally, a
 green sun while feeding back, an orange or red bolt when the quarter-hour
 is high. A tap opens Energie.
+
+## Round 2: only consumption or injection
+
+No quarter-hour, no "kwartier hoog": just what goes through the meter now.
+
+![Round 2](round2.png) · [HTML](round2.html)
+
+| State | E1 tile | E2 pill |
+|---|---|---|
+| Taking from the grid | "1,2 kW" · "verbruik", red `#e5484d`, bolt | red bolt, "1,2 kW" |
+| Feeding back | "2,4 kW" · "injectie", green `#6bab3e`, sun | green sun, "2,4 kW" |
+
+The colours are the Energie page's (`UTILITY_COLORS.stroom` and `feedingBack`).

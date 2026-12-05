@@ -90,3 +90,13 @@ the mockup draws it by hand.
 The whole day per hour comes from HA's `energy/solar_forecast` (what the
 Energy dashboard uses), which needs Forecast.Solar chosen as the solar
 forecast in Settings → Dashboards → Energy → the solar panels.
+
+## Round 6: only what's still to come
+
+![Afternoon](r6-sheet-afternoon.png) ![Morning](r6-sheet-morning.png)
+
+The chart is now **Nog te komen, per uur**: only this hour ("nu", full
+colour, a light rising through it) and the hours after it until the sun is
+gone (hatched), each with its expected kWh above the bar. No hours that are
+over, no legend. The bars get fewer through the day: seven at 10:00 in
+December, three at 14:00.

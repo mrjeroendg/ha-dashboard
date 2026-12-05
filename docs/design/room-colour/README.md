@@ -100,3 +100,36 @@ Every room from `src/config/rooms.ts` with all its controls, with the header as 
 - **Living:** the Verlichting and Screens tabs stay. "Alles open" and "Alles dicht" become run tiles above the three screens.
 - **Garage** and **Tuin:** the cameras are full width at double height, under the tiles.
 - Everywhere else, two tiles per row in the config's order.
+
+## Round 5: colour on the current rows (subtle)
+
+The tiles (T1 and all-rooms) stay an idea for now. This round keeps the
+room page exactly as built: the same row group, rows, switches, cover strip,
+Start pill and camera rows. Only colour and motion are added, and kept quiet.
+
+![Subtle rows](subtle-rows.png) · [HTML](subtle-rows.html) · [motion](subtle-rows.mp4)
+
+| What | Off | On |
+|---|---|---|
+| Icon tile | 13% tint of the type colour, icon in the colour | the colour (soft gradient and shadow), white icon |
+| Switch | unchanged | the type colour instead of the accent |
+| Row | unchanged | a faint glow (20%) behind the icon |
+| Cover strip | unchanged; the star in the type colour | a pressed button tints toward the type colour |
+| Start pill | light tint of blue | |
+| Camera row | unchanged (neutral icon) | |
+
+Colours: lights amber `#e8a33a` (a colour light keeps its own colour),
+roller shutters / Velux teal `#3fae9c`, screens the accent `#d97757`,
+airco blue `#5aa9e6` (cooling, fan, dry) or orange `#e8763a` (heating),
+radiator orange `#e8763a`, scripts blue `#4c9be8`, mower green `#6bab3e`.
+
+Motion, by `hvac_action` (radiator) or the airco's mode, off with
+`prefers-reduced-motion`:
+
+- **Heating:** the glow behind the icon rises and breathes, and a shimmer
+  runs up the icon tile.
+- **Cooling:** the glow sinks, and the shimmer runs down.
+- **Running** (airco fan or dry, mower mowing): the glow drifts side to side.
+- **Idle or off:** still.
+
+The Snel cards take the same faint tint for their icon.

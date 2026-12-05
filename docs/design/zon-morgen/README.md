@@ -69,3 +69,24 @@ the tile shows tomorrow, "4,8 kWh ›" with "zon morgen".
   - [as one quiet line](r4-sheet-line.png) under a divider:
     "Morgen ~4,8 kWh · piek rond 13:00";
   - [left out](r4-sheet-none.png): tomorrow only on the Energie page.
+
+## Round 5: the hours as a chart, with "nu"
+
+![Round 5](r5-sheet-line.png)
+
+"Dit uur" and "Volgend uur" become **Per uur**: a bar per hour of daylight.
+
+- **Hours that are over:** what the panels really produced (Smappee's hourly
+  statistics), solar colour at 55%.
+- **This hour:** full colour with a soft glow and a light rising through it,
+  "nu" under it in bold, as on the Energie page's charts.
+- **Hours to come:** the forecast, hatched like the card's bar.
+- A legend: Opgebracht · Dit uur ~0,7 kWh · Verwacht.
+
+In the build it's an ApexCharts bar chart (CLAUDE.md), like `InfoBarChart`;
+the mockup draws it by hand.
+
+**Source for the hours:** the HA sensors only give this hour and the next.
+The whole day per hour comes from HA's `energy/solar_forecast` (what the
+Energy dashboard uses), which needs Forecast.Solar chosen as the solar
+forecast in Settings → Dashboards → Energy → the solar panels.

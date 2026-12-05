@@ -46,7 +46,7 @@ Chosen: **T1**, with the room header as it is now (serif name, temperature on th
 | Light, on/off only (or `simple`) | amber | switches it | (same) | "Aan" / "Uit" |
 | Light with brightness, colour or members | amber; its own colour when on in a colour | opens the light sheet, "›" | switches it | "Aan · 40% · 2700 K" |
 | Airco (climate without `setpoint`) | blue; orange while heating | opens the airco sheet, "›" | switches it | the target, "21°" ("Uit" when off) |
-| Radiator (climate with `setpoint`) | warm orange, glowing while heating | opens the radiator sheet, "›" | (opens the sheet) | − 21° + |
+| Radiator (climate with `setpoint`) | warm orange, moving while heating | opens the radiator sheet, "›" | (opens the sheet) | the target, "21°" (no buttons on the tile) |
 | Cover (roller shutter, screen, Velux) | teal; screens orange | nothing | nothing | ↑ ⏸ ↓ ★: open, pause, close, and the "my" position (`myPosition`, all covers have one); without one, only ↑ ⏸ ↓ |
 | Scene, script, button | blue | runs it, the tile flashes | (same) | "Script" / "Scène" |
 | Lawn mower | green | opens her sheet, "›" | (same) | her status line |
@@ -89,4 +89,4 @@ The airco's colour follows what it does: blue for cooling, orange for heating. W
 
 The text on climate tiles only gives the target temperature; colour and movement show what the device is doing.
 - **Airco:** "21°", or "Uit" when off.
-- **Radiator:** its name with "›" (it opens the sheet), and the target in its − 21° + buttons. No "Verwarmt" or "In rust".
+- **Radiator:** a normal tile with "›" and the target ("21°"); the − and + are in its sheet. No "Verwarmt" or "In rust".

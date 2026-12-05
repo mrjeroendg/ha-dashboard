@@ -27,7 +27,7 @@ function programmeTemperature(states: HassEntities, programme: HeatingProgramme)
 /**
  * The Warmte header's climate, like a room's (docs/design/room-header): the
  * Viessmann thermostat's room temperature large ("20,5°"), and below it where
- * a room shows its humidity, "van hoofdthermostaat".
+ * a room shows its humidity, the thermostat's name: "VITROTROL 300".
  */
 export function thermostatClimate(states: HassEntities): { value: string; label: string } | undefined {
   const thermostat = states[HEATING.thermostat];
@@ -35,7 +35,7 @@ export function thermostatClimate(states: HassEntities): { value: string; label:
   if (Number.isNaN(currentTemperatureFromThermostat)) return undefined;
   const readableCurrentTemperature = currentTemperatureFromThermostat.toLocaleString('nl-BE', { maximumFractionDigits: 1 });
 
-  return { value: `${readableCurrentTemperature}°`, label: 'van hoofdthermostaat' };
+  return { value: `${readableCurrentTemperature}°`, label: 'VITROTROL 300' };
 }
 
 /**

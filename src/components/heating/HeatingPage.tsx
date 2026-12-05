@@ -25,6 +25,20 @@ function programmeTemperature(states: HassEntities, programme: HeatingProgramme)
 }
 
 /**
+ * The Warmte header's climate, like a room's (docs/design/room-header): the
+ * Viessmann thermostat's room temperature large ("20,5°"), and below it where
+ * a room shows its humidity, "van hoofdthermostaat".
+ */
+export function thermostatClimate(states: HassEntities): { value: string; label: string } | undefined {
+  const thermostat = states[HEATING.thermostat];
+  const currentTemperatureFromThermostat = Number.parseFloat(String(thermostat?.attributes.current_temperature ?? ''));
+  if (Number.isNaN(currentTemperatureFromThermostat)) return undefined;
+  const readableCurrentTemperature = currentTemperatureFromThermostat.toLocaleString('nl-BE', { maximumFractionDigits: 1 });
+
+  return { value: `${readableCurrentTemperature}°`, label: 'van hoofdthermostaat' };
+}
+
+/**
  * The Verwarming page (docs/design/vicare, V5): the active programme's
  * temperature with − and +, the burner under it, and the programmes as a list
  * to choose from.

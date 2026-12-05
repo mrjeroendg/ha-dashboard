@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Huis in 3D · voorbeeldhuis</title>
+<!--
+  Huis in 3D with an imaginary house (docs/design/house-3d, round 2).
+  A real 3D scene (three.js), to see how it could look and work before
+  the real house is modelled. Open it on the phone: drag to turn the house,
+  tap a room, switch floors, flip a light in the sheet.
+-->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+:root {
+  --bg: #262624; --surface: #30302e; --text: #f5f4ef; --text-muted: #a6a39b;
+  --border: rgba(245, 244, 239, 0.08); --accent: #d97757; --light: #e8a33a; --open: #e5484d;
+  --font-serif: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.screen { position: relative; max-width: 430px; min-height: 100vh; margin: 0 auto; padding: 22px 16px 120px; overflow: hidden; }
+.greeting { margin: 4px 4px 0; font-family: var(--font-serif); font-weight: 400; font-size: 34px; letter-spacing: -0.01em; }
+.section-title { margin: 26px 4px 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+
+.house-card { position: relative; height: 340px; border-radius: 22px; overflow: hidden; background: radial-gradient(120% 80% at 50% 30%, #363533, var(--surface) 70%); box-shadow: inset 0 0 0 1px var(--border); touch-action: none; }
+.house-card canvas { display: block; width: 100%; height: 100%; }
+.floor-switch { position: absolute; z-index: 3; top: 12px; right: 12px; display: flex; padding: 3px; border-radius: 999px; background: rgba(20, 20, 19, 0.55); backdrop-filter: blur(8px); }
+.floor-switch button { padding: 6px 12px; border: 0; border-radius: 999px; background: none; font: 600 13px var(--font-sans); color: var(--text-muted); }
+.floor-switch button[aria-pressed='true'] { background: var(--surface); color: var(--text); }
+.house-summary { position: absolute; z-index: 3; left: 14px; bottom: 12px; margin: 0; font-size: 12px; color: var(--text-muted); }
+.house-summary strong { color: var(--text); font-weight: 600; }
+
+.labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.room-label { position: absolute; transform: translate(-50%, -50%); padding: 3px 8px 4px; border-radius: 9px; background: rgba(28, 28, 27, 0.78); backdrop-filter: blur(6px); text-align: center; white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--text); transition: opacity 250ms ease; box-shadow: inset 0 0 0 1px rgba(245, 244, 239, 0.06); }
+.room-label small { display: block; font-size: 10px; font-weight: 500; color: var(--light); }
+.room-label.is-open { background: rgba(140, 30, 34, 0.85); }
+.room-label.is-open small { color: #ffd2d3; }
+.room-label.is-selected { box-shadow: inset 0 0 0 1.5px var(--text); }
+.room-label.is-hidden { opacity: 0; }
+
+.sheet-backdrop { position: fixed; inset: 0; z-index: 9; background: rgba(0, 0, 0, 0.35); opacity: 0; pointer-events: none; transition: opacity 250ms ease; }
+.sheet { position: fixed; z-index: 10; left: 50%; bottom: 0; width: 100%; max-width: 430px; padding: 10px 16px 30px; border-radius: 26px 26px 0 0; background: #2b2b29; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4); transform: translate(-50%, 105%); transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.is-sheet-open .sheet { transform: translate(-50%, 0); }
+.is-sheet-open .sheet-backdrop { opacity: 1; pointer-events: auto; }
+.sheet__handle { display: block; width: 36px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: rgba(245, 244, 239, 0.25); }
+.sheet__title { margin: 0 0 12px; font-family: var(--font-serif); font-weight: 400; font-size: 26px; }
+.row { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 12px; border-radius: 16px; background: rgba(245, 244, 239, 0.04); }
+.row__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: rgba(245, 244, 239, 0.08); color: var(--text-muted); }
+.row.is-on .row__icon { background: var(--light); color: #2b2b29; }
+.row.is-open .row__icon { background: var(--open); color: #fff; }
+.row__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.row__text { flex: 1; min-width: 0; }
+.row__name { margin: 0; font-size: 15px; font-weight: 600; }
+.row__state { margin: 1px 0 0; font-size: 13px; color: var(--text-muted); }
+.switch { position: relative; width: 50px; height: 30px; border: 0; border-radius: 999px; background: rgba(245, 244, 239, 0.16); transition: background 200ms ease; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform 200ms ease; }
+.switch[aria-pressed='true'] { background: var(--accent); }
+.switch[aria-pressed='true']::after { transform: translateX(20px); }
+
+.demo { max-width: 430px; margin: 0 auto; padding: 0 16px 40px; font-size: 12px; color: var(--text-muted); }
+.demo button { margin: 4px 4px 0 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; background: none; font: 500 12px var(--font-sans); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <h1 class="greeting" id="greeting">Goedenavond, Jeroen</h1>
+  <p class="section-title">Huis</p>
+  <div class="house-card" id="house-card">
+    <div class="floor-switch" role="group" aria-label="Verdieping">
+      <button type="button" data-floor="0" aria-pressed="true">Beneden</button>
+      <button type="button" data-floor="1" aria-pressed="false">Boven</button>
+    </div>
+    <div class="labels" id="labels"></div>
+    <p class="house-summary" id="summary"></p>
+  </div>
+</div>
+<div class="demo" id="demo">
+  Demo:
+  <button type="button" data-demo="day">Middag</button>
+  <button type="button" data-demo="evening">Avond</button>
+  <button type="button" data-demo="garage">Garagepoort open/dicht</button>
+</div>
+<div class="sheet-backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Kamer">
+  <span class="sheet__handle"></span>
+  <h2 class="sheet__title" id="sheet-title"></h2>
+  <div id="sheet-rows"></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ── The imaginary house: 10 × 8 m, two floors. Rooms as rectangles in metres (x across, z from back to front).
+const FLOOR_HEIGHT = 3;
+const WALL_HEIGHT = 0.95; // cut off low, like a dollhouse, so you look into every room
+const WALL_THICKNESS = 0.16;
+
+const rooms = [
+  { id: 'living', name: 'Living', floor: 0, area: [0, 0, 6, 4.5], controls: [
+    { name: 'Staanlamp', kind: 'light', on: true }, { name: 'CB3', kind: 'light', on: true }, { name: 'Plafond', kind: 'light', on: false } ] },
+  { id: 'keuken', name: 'Keuken', floor: 0, area: [6, 0, 10, 4.5], controls: [
+    { name: 'Spots', kind: 'light', on: false }, { name: 'Eiland', kind: 'light', on: false } ] },
+  { id: 'garage', name: 'Garage', floor: 0, area: [0, 4.5, 3.5, 8], controls: [
+    { name: 'Garagepoort', kind: 'door', on: true }, { name: 'TL', kind: 'light', on: false } ] },
+  { id: 'hal', name: 'Hal', floor: 0, area: [3.5, 4.5, 6, 8], controls: [
+    { name: 'Hal', kind: 'light', on: false }, { name: 'Voordeur', kind: 'door', on: false } ] },
+  { id: 'wc', name: 'WC', floor: 0, area: [6, 4.5, 7.5, 8], controls: [ { name: 'WC', kind: 'light', on: false } ] },
+  { id: 'berging', name: 'Berging', floor: 0, area: [7.5, 4.5, 10, 8], controls: [ { name: 'Berging', kind: 'light', on: false } ] },
+  { id: 'slaapkamer', name: 'Slaapkamer', floor: 1, area: [0, 0, 5, 4.5], controls: [
+    { name: 'Bedlampjes', kind: 'light', on: false }, { name: 'Airco', kind: 'airco', on: false } ] },
+  { id: 'marielou', name: 'Marielou', floor: 1, area: [5, 0, 10, 4.5], controls: [
+    { name: 'Herstal', kind: 'light', on: true }, { name: 'Airco', kind: 'airco', on: false } ] },
+  { id: 'badkamer', name: 'Badkamer', floor: 1, area: [0, 4.5, 3.5, 8], controls: [ { name: 'Spiegel', kind: 'light', on: false } ] },
+  { id: 'overloop', name: 'Overloop', floor: 1, area: [3.5, 4.5, 6, 8], controls: [ { name: 'Overloop', kind: 'light', on: false } ] },
+  { id: 'bureau', name: 'Bureau', floor: 1, area: [6, 4.5, 10, 8], controls: [ { name: 'Plafondlamp', kind: 'light', on: false } ] },
+];
+
+const ICONS = {
+  light: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  door: '<path d="M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 16h10"/>',
+  airco: '<path d="M12 2v20M4 6l16 12M20 6L4 18"/>',
+};
+
+const isLightOn = (room) => room.controls.some((control) => control.kind === 'light' && control.on);
+const openDoor = (room) => room.controls.find((control) => control.kind === 'door' && control.on);
+function roomState(room) {
+  const lightsOn = room.controls.filter((control) => control.kind === 'light' && control.on).length;
+  const door = openDoor(room);
+  if (door) return door.name === 'Garagepoort' ? 'Poort open' : 'Deur open';
+  if (lightsOn > 1) return `${lightsOn} aan`;
+  if (lightsOn === 1) return 'Aan';
+  return '';
+}
+
+// ── Scene
+const card = document.getElementById('house-card');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+card.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
+const houseCentre = new THREE.Vector3(5, 0, 4);
+camera.position.set(5 + 13.5, 15.5, 4 + 16.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(houseCentre);
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.minPolarAngle = 0.55;
+controls.maxPolarAngle = 1.05;
+controls.minDistance = 22;
+controls.maxDistance = 38;
+controls.rotateSpeed = 0.6;
+
+const ambientLight = new THREE.HemisphereLight('#bfc6d4', '#1d1c1a', 0.9);
+scene.add(ambientLight);
+const sunLight = new THREE.DirectionalLight('#fff4e0', 1.4);
+sunLight.position.set(-6, 14, 10);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(1024, 1024);
+Object.assign(sunLight.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 });
+sunLight.target.position.copy(houseCentre);
+scene.add(sunLight, sunLight.target);
+
+// A soft round glow for a lit floor.
+function glowTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gradient.addColorStop(0, 'rgba(255,190,90,1)');
+  gradient.addColorStop(0.55, 'rgba(232,163,58,0.55)');
+  gradient.addColorStop(1, 'rgba(232,163,58,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+const GLOW = glowTexture();
+
+const materials = {
+  slab: new THREE.MeshStandardMaterial({ color: '#3a3936', roughness: 0.95 }),
+  floor: new THREE.MeshStandardMaterial({ color: '#57554f', roughness: 0.9 }),
+  wall: new THREE.MeshStandardMaterial({ color: '#77746d', roughness: 0.85 }),
+  wallTop: new THREE.MeshStandardMaterial({ color: '#b3afa5', roughness: 0.7, emissive: '#3a3833' }),
+  furniture: new THREE.MeshStandardMaterial({ color: '#6c6963', roughness: 0.8 }),
+  sofa: new THREE.MeshStandardMaterial({ color: '#5b5470', roughness: 0.9 }),
+  car: new THREE.MeshStandardMaterial({ color: '#7d8187', roughness: 0.4, metalness: 0.3 }),
+  open: new THREE.MeshStandardMaterial({ color: '#e5484d', emissive: '#e5484d', emissiveIntensity: 1.1 }),
+  door: new THREE.MeshStandardMaterial({ color: '#6f6c66', roughness: 0.6 }),
+};
+
+const floorGroups = [new THREE.Group(), new THREE.Group()];
+floorGroups.forEach((group, floorIndex) => { group.position.y = floorIndex * FLOOR_HEIGHT; scene.add(group); });
+
+const box = (width, height, depth, material, x, y, z, group) => {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  group.add(mesh);
+  return mesh;
+};
+
+// Walls: each room's edges, shared ones once, interior ones with a doorway in the middle.
+function addWalls(floorIndex) {
+  const group = floorGroups[floorIndex];
+  const seen = new Set();
+  const floorRooms = rooms.filter((room) => room.floor === floorIndex);
+  for (const room of floorRooms) {
+    const [x0, z0, x1, z1] = room.area;
+    const edges = [[x0, z0, x1, z0], [x0, z1, x1, z1], [x0, z0, x0, z1], [x1, z0, x1, z1]];
+    for (const [ax, az, bx, bz] of edges) {
+      const key = [ax, az, bx, bz].join(',');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const isExterior = (ax === bx && (ax === 0 || ax === 10)) || (az === bz && (az === 0 || az === 8));
+      const isHorizontal = az === bz;
+      const length = isHorizontal ? bx - ax : bz - az;
+      const doorway = isExterior ? 0 : Math.min(0.9, length - 0.4);
+      const pieceLength = (length - doorway) / 2;
+      const pieces = doorway === 0 ? [[0, length]] : [[0, pieceLength], [length - pieceLength, length]];
+      for (const [from, to] of pieces) {
+        const middle = (from + to) / 2;
+        const size = to - from + WALL_THICKNESS;
+        const x = isHorizontal ? ax + middle : ax;
+        const z = isHorizontal ? az : az + middle;
+        box(isHorizontal ? size : WALL_THICKNESS, WALL_HEIGHT, isHorizontal ? WALL_THICKNESS : size, materials.wall, x, WALL_HEIGHT / 2, z, group);
+        // A lighter top edge, so the cut-off walls read as a plan.
+        box(isHorizontal ? size : WALL_THICKNESS, 0.02, isHorizontal ? WALL_THICKNESS : size, materials.wallTop, x, WALL_HEIGHT + 0.01, z, group);
+      }
+    }
+  }
+  box(10.6, 0.25, 8.6, materials.slab, 5, -0.13, 4, group);
+}
+
+// Room floors, the glow and the warm light of each room.
+for (const room of rooms) {
+  const group = floorGroups[room.floor];
+  const [x0, z0, x1, z1] = room.area;
+  const width = x1 - x0;
+  const depth = z1 - z0;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(width - 0.05, depth - 0.05), materials.floor.clone());
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(x0 + width / 2, 0.005, z0 + depth / 2);
+  floor.receiveShadow = true;
+  floor.userData.room = room;
+  group.add(floor);
+
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.05, depth * 1.05), new THREE.MeshBasicMaterial({ map: GLOW, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.set(x0 + width / 2, 0.02, z0 + depth / 2);
+  group.add(glow);
+
+  const lamp = new THREE.PointLight('#ffb54d', 0, Math.max(width, depth) * 1.6, 1.6);
+  lamp.position.set(x0 + width / 2, 1.6, z0 + depth / 2);
+  group.add(lamp);
+
+  room.meshes = { floor, glow, lamp };
+  room.glowLevel = isLightOn(room) ? 1 : 0;
+}
+
+addWalls(0);
+addWalls(1);
+
+// A sketch of the furniture, only to make the rooms recognisable.
+const ground = floorGroups[0];
+const upstairs = floorGroups[1];
+box(2.6, 0.45, 0.9, materials.sofa, 1.8, 0.23, 1.0, ground);
+box(0.9, 0.45, 1.8, materials.sofa, 0.95, 0.23, 2.3, ground);
+box(1.0, 0.35, 0.6, materials.furniture, 2.5, 0.18, 2.4, ground);
+box(1.8, 0.75, 0.9, materials.furniture, 4.6, 0.38, 3.0, ground);
+box(3.4, 0.9, 0.6, materials.furniture, 8.1, 0.45, 0.45, ground);
+box(1.8, 0.9, 0.9, materials.furniture, 8.0, 0.45, 2.6, ground);
+box(1.7, 0.75, 3.6, materials.car, 1.75, 0.45, 6.2, ground);
+for (let step = 0; step < 6; step++) box(0.9, 0.12 + step * 0.13, 0.3, materials.furniture, 5.4, (0.12 + step * 0.13) / 2, 7.6 - step * 0.3, ground);
+box(0.4, 0.4, 0.55, materials.furniture, 6.75, 0.2, 7.5, ground);
+box(1.6, 0.9, 0.6, materials.furniture, 8.8, 0.45, 7.6, ground);
+box(1.8, 0.5, 2.1, materials.furniture, 2.5, 0.25, 1.4, upstairs);
+box(1.2, 0.5, 1.4, materials.furniture, 7.5, 0.25, 1.2, upstairs);
+box(1.7, 0.5, 0.8, materials.furniture, 1.2, 0.25, 7.5, upstairs);
+box(1.8, 0.75, 0.8, materials.furniture, 8.0, 0.38, 7.4, upstairs);
+
+// The garage door in the front wall and the front door: red while open.
+const garageDoor = box(2.4, 0.9, 0.2, materials.door, 1.75, 0.46, 8, ground);
+const frontDoor = box(0.9, 0.9, 0.2, materials.door, 4.75, 0.46, 8, ground);
+const doorMeshes = { Garagepoort: garageDoor, Voordeur: frontDoor };
+const doorLights = Object.fromEntries(Object.entries(doorMeshes).map(([name, mesh]) => {
+  const light = new THREE.PointLight('#ff4a4f', 0, 4, 1.5);
+  light.position.set(mesh.position.x, 0.5, 8.7);
+  ground.add(light);
+  return [name, light];
+}));
+
+// ── Labels
+const labelsElement = document.getElementById('labels');
+for (const room of rooms) {
+  const label = document.createElement('div');
+  label.className = 'room-label';
+  labelsElement.appendChild(label);
+  room.label = label;
+}
+
+// ── Floors: Boven lifts the first floor into place; Beneden moves it up and away.
+let shownFloor = 0;
+let floorBlend = 0; // 0 = Beneden, 1 = Boven
+function setFloor(floorIndex) {
+  shownFloor = floorIndex;
+  document.querySelectorAll('[data-floor]').forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.floor) === floorIndex)));
+  closeSheet();
+}
+document.querySelectorAll('[data-floor]').forEach((button) => button.addEventListener('click', () => setFloor(Number(button.dataset.floor))));
+
+function setGroupOpacity(group, opacity) {
+  group.visible = opacity > 0.01;
+  group.traverse((object) => {
+    if (!object.material || object.userData.room || object.material.map === GLOW) return;
+    object.material = object.material.userData.isClone ? object.material : Object.assign(object.material.clone(), { userData: { isClone: true } });
+    object.material.transparent = opacity < 1;
+    object.material.opacity = opacity;
+  });
+}
+
+// ── Tapping a room
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let pointerDown;
+let selectedRoom;
+// A tap, not the end of a drag: the pointer never got further than a few pixels from where it went down.
+let furthestDistanceFromDown = 0;
+renderer.domElement.addEventListener('pointerdown', (event) => { pointerDown = { x: event.clientX, y: event.clientY }; furthestDistanceFromDown = 0; });
+renderer.domElement.addEventListener('pointermove', (event) => {
+  if (pointerDown) furthestDistanceFromDown = Math.max(furthestDistanceFromDown, Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y));
+});
+renderer.domElement.addEventListener('pointerup', () => { pointerDown = undefined; });
+renderer.domElement.addEventListener('click', (event) => {
+  if (furthestDistanceFromDown > 6) return;
+  const bounds = renderer.domElement.getBoundingClientRect();
+  pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const floors = rooms.filter((room) => room.floor === shownFloor).map((room) => room.meshes.floor);
+  const hit = raycaster.intersectObjects(floors)[0];
+  if (hit) openSheet(hit.object.userData.room);
+});
+
+const outline = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 0.01, 1)), new THREE.LineBasicMaterial({ color: '#f5f4ef' }));
+outline.visible = false;
+scene.add(outline);
+
+function openSheet(room) {
+  selectedRoom = room;
+  const [x0, z0, x1, z1] = room.area;
+  outline.scale.set(x1 - x0 - 0.2, 1, z1 - z0 - 0.2);
+  outline.position.set((x0 + x1) / 2, room.floor * FLOOR_HEIGHT + 0.04, (z0 + z1) / 2);
+  outline.visible = true;
+  document.getElementById('sheet-title').textContent = room.name;
+  renderRows();
+  document.body.classList.add('is-sheet-open');
+}
+function closeSheet() {
+  selectedRoom = undefined;
+  outline.visible = false;
+  document.body.classList.remove('is-sheet-open');
+}
+document.getElementById('backdrop').addEventListener('click', closeSheet);
+
+function renderRows() {
+  const rowsElement = document.getElementById('sheet-rows');
+  rowsElement.innerHTML = '';
+  for (const control of selectedRoom.controls) {
+    const isDoor = control.kind === 'door';
+    const stateText = isDoor ? (control.on ? 'Open' : 'Dicht') : (control.on ? 'Aan' : 'Uit');
+    const row = document.createElement('div');
+    row.className = `row${control.on ? (isDoor ? ' is-open' : ' is-on') : ''}`;
+    row.innerHTML = `<span class="row__icon"><svg viewBox="0 0 24 24">${ICONS[control.kind]}</svg></span>
+      <span class="row__text"><p class="row__name">${control.name}</p><p class="row__state">${stateText}</p></span>
+      <button type="button" class="switch" aria-pressed="${control.on}" aria-label="${control.name}"></button>`;
+    row.querySelector('.switch').addEventListener('click', () => { control.on = !control.on; renderRows(); });
+    rowsElement.appendChild(row);
+  }
+}
+
+// ── Demo moments
+let isEvening = true;
+function setMoment(moment) {
+  isEvening = moment !== 'day';
+  document.getElementById('greeting').textContent = isEvening ? 'Goedenavond, Jeroen' : 'Goedemiddag, Jeroen';
+}
+document.querySelectorAll('[data-demo]').forEach((button) => button.addEventListener('click', () => {
+  const demo = button.dataset.demo;
+  if (demo === 'garage') { const door = rooms[2].controls[0]; door.on = !door.on; if (selectedRoom) renderRows(); return; }
+  setMoment(demo);
+}));
+window.houseDemo = { setMoment, setFloor, openSheet: (id) => openSheet(rooms.find((room) => room.id === id)), closeSheet, rooms, camera, controls };
+
+// ── Every frame: fade lights in and out, move the floors, place the labels.
+function resize() {
+  const { width, height } = card.getBoundingClientRect();
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+const projected = new THREE.Vector3();
+const clock = new THREE.Clock();
+function frame() {
+  const deltaSeconds = Math.min(clock.getDelta(), 0.05);
+  const easing = 1 - Math.exp(-deltaSeconds * 7);
+  const time = clock.elapsedTime;
+
+  ambientLight.intensity += ((isEvening ? 0.75 : 1.25) - ambientLight.intensity) * easing;
+  sunLight.intensity += ((isEvening ? 0.35 : 1.6) - sunLight.intensity) * easing;
+
+  floorBlend += (shownFloor - floorBlend) * easing;
+  floorGroups[1].position.y = FLOOR_HEIGHT * 0.0 + (1 - floorBlend) * 5;
+  floorGroups[0].position.y = -floorBlend * 0.6;
+  setGroupOpacity(floorGroups[1], floorBlend);
+  setGroupOpacity(floorGroups[0], 1 - floorBlend * 0.82);
+  controls.target.y = 0;
+  if (selectedRoom) outline.position.y = (selectedRoom.floor === 1 ? floorGroups[1].position.y : floorGroups[0].position.y) + 0.04;
+
+  let lightsOnCount = 0;
+  for (const room of rooms) {
+    const isOn = isLightOn(room);
+    if (isOn) lightsOnCount += room.controls.filter((control) => control.kind === 'light' && control.on).length;
+    room.glowLevel += ((isOn ? 1 : 0) - room.glowLevel) * easing;
+    const floorOpacity = room.floor === 1 ? floorBlend : 1 - floorBlend * 0.82;
+    const breathing = 0.92 + Math.sin(time * 1.6 + room.area[0]) * 0.08;
+    room.meshes.glow.material.opacity = room.glowLevel * floorOpacity * (isEvening ? 0.95 : 0.55) * breathing;
+    room.meshes.lamp.intensity = room.glowLevel * floorOpacity * (isEvening ? 7 : 3);
+    room.meshes.floor.material.color.set(room.glowLevel > 0.5 ? '#6a6052' : '#57554f');
+
+    const [x0, z0, x1, z1] = room.area;
+    const floorY = room.floor === 1 ? floorGroups[1].position.y : floorGroups[0].position.y;
+    projected.set((x0 + x1) / 2, floorY + 1.1, (z0 + z1) / 2).project(camera);
+    const label = room.label;
+    label.style.left = `${(projected.x * 0.5 + 0.5) * 100}%`;
+    label.style.top = `${(-projected.y * 0.5 + 0.5) * 100}%`;
+    const state = roomState(room);
+    const html = `${room.name}${state ? `<small>${state}</small>` : ''}`;
+    if (label.innerHTML !== html) label.innerHTML = html;
+    label.classList.toggle('is-open', Boolean(openDoor(room)));
+    label.classList.toggle('is-selected', room === selectedRoom);
+    label.classList.toggle('is-hidden', room.floor !== shownFloor);
+  }
+
+  for (const [name, mesh] of Object.entries(doorMeshes)) {
+    const door = rooms.flatMap((room) => room.controls).find((control) => control.name === name);
+    const pulse = 0.8 + Math.sin(time * 3) * 0.3;
+    mesh.material = door.on ? materials.open : materials.door;
+    mesh.visible = floorBlend < 0.5;
+    if (door.on) materials.open.emissiveIntensity = pulse;
+    // An open door slides down into the floor: a gap in the wall, its threshold glowing red.
+    const height = mesh.scale.y + ((door.on ? 0.12 : 1) - mesh.scale.y) * easing;
+    mesh.scale.y = height;
+    mesh.position.y = (0.9 * height) / 2 + 0.01;
+    doorLights[name].intensity = door.on ? 4 * pulse * (1 - floorBlend) : 0;
+  }
+
+  const openDoors = rooms.flatMap((room) => room.controls).filter((control) => control.kind === 'door' && control.on).length;
+  const summary = `<strong>${lightsOnCount}</strong> ${lightsOnCount === 1 ? 'licht' : 'lichten'} aan` + (openDoors ? ` · <strong>${openDoors}</strong> open` : '');
+  const summaryElement = document.getElementById('summary');
+  if (summaryElement.innerHTML !== summary) summaryElement.innerHTML = summary;
+
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

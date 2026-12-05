@@ -59,3 +59,13 @@ No room has a switch, fan, media player, lock or read-only sensor, so those get 
 ![per type](per-type.png)
 
 Living's tabs (Verlichting, Screens) stay. Its "Snel" cards ("Alles open") become run tiles.
+
+## Round 3 · Polishing the buttons
+
+![buttons](buttons.png)
+
+- **P1 · Glass:** each button is a small glass tile. It has a light top edge and a soft shadow, and the tile's colour shows through. A pressed button sinks in, and the star takes the tile's colour.
+- **P2 · One bar:** the buttons form one recessed bar with thin dividers, like an iOS segmented control. The pressed button lifts out of the bar.
+- **P3 · Round:** round buttons. The pressed one turns white with a glow, and the star sits on the tile's colour.
+
+Recommendation: **P2**. It's the calmest: one shape instead of four boxes, and it reads as a single control. It works for the radiator's − 21° + as well.

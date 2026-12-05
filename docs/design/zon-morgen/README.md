@@ -135,3 +135,19 @@ highlight, a soft shadow; no solar tint), each label with a grey icon:
 
 - **Verwacht** ~4,8 kWh, "iets minder dan vandaag" (or "meer", "evenveel");
 - **Piek** 13:00, "het beste moment om te wassen".
+
+## Round 10: in the evening, when today has nothing left
+
+![Evening](r10-evening.png)
+
+From the moment the rest of today's forecast is 0 until the first hour of
+sun the next morning, everything is about tomorrow:
+
+- **Thuis tile:** "4,8 kWh ›" with "zon morgen".
+- **Top card:** "Verwacht morgen ~4,8 kWh", and under it "iets minder dan
+  vandaag · piek rond 13:00" instead of the progress bar.
+- **Chart:** "Morgen, per uur": the whole day in the greyish yellow, the peak
+  hour in the solar colour with "piek" above it and its hour in bold. No "nu".
+- **Closing line:** "Vandaag opgebracht 4,86 kWh · voorspeld ~4,9" (Smappee
+  against the forecast).
+- The two "Morgen" cards are left out: the sheet is about tomorrow already.

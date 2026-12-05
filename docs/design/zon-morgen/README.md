@@ -100,3 +100,13 @@ colour, a light rising through it) and the hours after it until the sun is
 gone (hatched), each with its expected kWh above the bar. No hours that are
 over, no legend. The bars get fewer through the day: seven at 10:00 in
 December, three at 14:00.
+
+## Round 7: ApexCharts, solid bars
+
+![Morning](r7-sheet-morning.png) ![Afternoon](r7-sheet-afternoon.png)
+
+Rendered with ApexCharts (7.9, the version in the project), as it will be
+built: a stacked bar chart with two series, "Nu" (only the first bar, solar
+`#c98500`, a soft glow that breathes) and "Verwacht" (the rest, a darker
+greyish yellow `#6b5a35`, no hatching). The kWh above each bar is
+ApexCharts' data label; "nu" is bold under its bar. No y-axis, no grid.

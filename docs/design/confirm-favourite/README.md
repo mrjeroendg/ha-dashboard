@@ -14,12 +14,11 @@ In both, "Annuleren", a tap on the dimmed background (or, in K1, a swipe
 down) closes it without running anything. After "Starten" it closes and the
 tile shows its check, as after any run.
 
-## Chosen: K3
+## Chosen: K1
 
-K1's bottom sheet with K2's buttons: Annuleren and Starten side by side,
-Starten on the right in the tile's colour.
-
-![Chosen](chosen.png) · [HTML](chosen.html)
+The bottom sheet with the buttons stacked: Starten full width in the tile's
+colour, Annuleren under it. (K3, the buttons side by side, was tried and
+dropped: [k3-side-by-side.png](k3-side-by-side.png).)
 
 ## Config
 

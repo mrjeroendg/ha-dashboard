@@ -42,3 +42,18 @@ parts (`InfoSheet`, `InfoSection`, `InfoFigures`, `InfoText`):
 
 Open question: after sunset "nog vandaag" is 0 kWh. Proposal: from then on
 the tile shows tomorrow, "4,8 kWh ›" with "zon morgen".
+
+## Round 3: less flat, the intro in the title
+
+![Round 3](r3-sheet.png)
+
+- **Title:** "Zon, volgens de voorspelling", no line under it.
+- **Hero card** in the status tiles' material (solar tint, glow top right,
+  grain, slight lift, a large faint sun): "Nog verwacht vandaag ~1,1 kWh",
+  then a bar of what's produced (solid) and what's still expected (hatched),
+  "Al opgebracht 3,86" and "Hele dag ~4,9 kWh". In the build the bar is
+  the shared `SplitBar` (ApexCharts, CLAUDE.md); the mockup draws it by hand.
+- **Figures** slightly raised (gradient, top highlight, shadow), each label
+  with a small icon in the solar colour. Tomorrow's two figures carry a faint
+  solar tint.
+- The Forecast.Solar line smaller and muted at the bottom.

@@ -69,3 +69,20 @@ Living's tabs (Verlichting, Screens) stay. Its "Snel" cards ("Alles open") becom
 - **P3 · Round:** round buttons. The pressed one turns white with a glow, and the star sits on the tile's colour.
 
 Recommendation: **P2**. It's the calmest: one shape instead of four boxes, and it reads as a single control. It works for the radiator's − 21° + as well.
+
+Chosen: **P2**.
+
+## Round 4 · Movement while heating or cooling
+
+`heating.html` shows the movement in a browser; `heating.mp4` is a recording of it.
+
+![heating](heating.png)
+
+The tile's background only moves while the climate entity's `hvac_action` says it's really working. Danfoss Ally and the aircos both report it.
+
+- **`heating`** (radiator or airco): a warm glow rises slowly and breathes, with a faint shimmer moving up through the tile.
+- **`cooling`** (airco): a cool glow sinks slowly, with the shimmer moving down.
+- **On, but neither** (`fan`, `drying`, or idle at the setpoint while the airco is on): the glow drifts slowly from side to side.
+- **`idle` radiator or airco off:** no movement.
+
+The airco's colour follows what it does: blue for cooling, orange for heating. With "reduce motion" on the phone, nothing moves.

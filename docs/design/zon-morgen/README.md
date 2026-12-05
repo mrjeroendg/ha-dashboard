@@ -151,3 +151,13 @@ sun the next morning, everything is about tomorrow:
 - **Closing line:** "Vandaag opgebracht 4,86 kWh · voorspeld ~4,9" (Smappee
   against the forecast).
 - The two "Morgen" cards are left out: the sheet is about tomorrow already.
+
+## Round 11: the evening, simpler
+
+No chart for tomorrow any more: only the card "Verwacht morgen ~4,8 kWh"
+with "iets minder dan vandaag · piek rond 13:00", and the closing line
+"Vandaag opgebracht … · voorspeld …". Two versions of the card:
+
+- [in the solar colour](r11-evening.png), like the day's card;
+- [neutral](r11-evening-neutral.png): no tint and no glow, so yellow only
+  ever means today's sun.

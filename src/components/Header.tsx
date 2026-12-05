@@ -26,7 +26,7 @@ export function Header({ hass, config }: Props) {
   return (
     <header className="header">
       {people.length > 0 && <PresencePills people={people} />}
-      <h1 className="header__greeting header__greeting--thuis">{greeting(now, name)}</h1>
+      <h1 className="header__greeting">{greeting(now, name)}</h1>
       {hass ? (
         <HouseStatus hass={hass} now={now} />
       ) : (

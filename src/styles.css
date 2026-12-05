@@ -100,7 +100,6 @@
 /* ---------------------------------------------------------------- top of Thuis (docs/design/thuis-top) */
 
 /* Thuis's greeting in the sans-serif, smaller than a room's name. */
-.header__greeting--thuis { font-family: inherit; font-weight: 600; font-size: 28px; letter-spacing: -0.02em; }
 
 /* Who's home, above the greeting: a pill per person, each as wide as its text. */
 .presence-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }

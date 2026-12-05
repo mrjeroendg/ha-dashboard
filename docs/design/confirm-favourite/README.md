@@ -14,6 +14,13 @@ In both, "Annuleren", a tap on the dimmed background (or, in K1, a swipe
 down) closes it without running anything. After "Starten" it closes and the
 tile shows its check, as after any run.
 
+## Chosen: K3
+
+K1's bottom sheet with K2's buttons: Annuleren and Starten side by side,
+Starten on the right in the tile's colour.
+
+![Chosen](chosen.png) · [HTML](chosen.html)
+
 ## Config
 
 A favourite gets an optional `confirm` with the question and the line under it:

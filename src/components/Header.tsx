@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { ATTENTION } from '../config/attention';
+import { ENERGY_NOW } from '../config/energy';
 import { BIRTHDAYS } from '../config/status';
 import { useNow } from '../hooks/useNow';
 import { useTodoItems } from '../hooks/useTodoItems';
@@ -8,6 +9,8 @@ import { greeting } from '../lib/greeting';
 import { commute, houseStatusTiles, presence, type PersonPresence, type StatusTile } from '../lib/houseStatus';
 import { haptic } from '../lib/haptic';
 import type { DashboardConfig, HomeAssistant } from '../types/hass';
+import { Icon } from './Icon';
+import { LinkChevron } from './LinkChevron';
 import { StatusTiles } from './StatusTiles';
 import { WarningsSheet } from './WarningsSheet';
 import { WhatIsOnSheet } from './WhatIsOnSheet';
@@ -15,17 +18,31 @@ import { WhatIsOnSheet } from './WhatIsOnSheet';
 interface Props {
   hass?: HomeAssistant;
   config: DashboardConfig;
+  /** Opens a page of the bottom bar, e.g. "energie" from the energy pill. */
+  onOpenPage(pageId: string): void;
 }
 
-/** The top of Thuis (docs/design/thuis-top): who's home, the greeting and the status tiles. */
-export function Header({ hass, config }: Props) {
+/**
+ * The top of Thuis (docs/design/thuis-top): the energy pill and who's home,
+ * the greeting and the status tiles.
+ */
+export function Header({ hass, config, onOpenPage }: Props) {
   const now = useNow();
   const name = config.name ?? hass?.user?.name;
   const people = hass ? presence(hass.states) : [];
+  const gridPowerInWatts = hass ? Number.parseFloat(hass.states[ENERGY_NOW.gridPower]?.state ?? '') : Number.NaN;
+  const hasGridPower = !Number.isNaN(gridPowerInWatts);
+  const hasPillsRow = hasGridPower || people.length > 0;
 
   return (
     <header className="header">
-      {people.length > 0 && <PresencePills people={people} />}
+      {hasPillsRow && (
+        <div className="presence-pills">
+          {hasGridPower && <EnergyPill gridPowerInWatts={gridPowerInWatts} onOpen={() => onOpenPage('energie')} />}
+          {hasGridPower && people.length > 0 && <span className="presence-pills__divider" aria-hidden />}
+          <PresencePills people={people} />
+        </div>
+      )}
       <h1 className="header__greeting">{greeting(now, name)}</h1>
       {hass ? (
         <HouseStatus hass={hass} now={now} />
@@ -39,10 +56,44 @@ export function Header({ hass, config }: Props) {
   );
 }
 
+/**
+ * What the P1 meter takes or feeds back right now (docs/design/thuis-energy):
+ * a red bolt while taking from the grid, a green sun while feeding back, and
+ * the kW. A tap opens the Energie page.
+ */
+function EnergyPill({ gridPowerInWatts, onOpen }: { gridPowerInWatts: number; onOpen(): void }) {
+  const isFeedingBack = gridPowerInWatts < 0;
+  const kilowatts = Math.abs(gridPowerInWatts) / 1000;
+  const readableKilowatts = `${kilowatts.toLocaleString('nl-BE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kW`;
+  const energyColor = isFeedingBack ? ENERGY_NOW.backToGridColor : ENERGY_NOW.fromGridColor;
+  const spokenLabel = `${isFeedingBack ? 'Injectie' : 'Verbruik'} ${readableKilowatts}, open Energie`;
+
+  return (
+    <button
+      type="button"
+      className="presence-pill energy-pill"
+      style={{ '--energy-color': energyColor } as CSSProperties}
+      aria-label={spokenLabel}
+      onClick={() => {
+        haptic('selection');
+        onOpen();
+      }}
+    >
+      <span className="energy-pill__icon" aria-hidden>
+        <Icon name={isFeedingBack ? 'sun' : 'bolt'} />
+      </span>
+      <span className="energy-pill__value" aria-hidden>
+        {readableKilowatts}
+        <LinkChevron />
+      </span>
+    </button>
+  );
+}
+
 /** A pill per person: their initial (orange when home), their name, and the distance when away. */
 function PresencePills({ people }: { people: PersonPresence[] }) {
   return (
-    <div className="presence-pills">
+    <>
       {people.map((person) => (
         <span
           key={person.name}
@@ -62,7 +113,7 @@ function PresencePills({ people }: { people: PersonPresence[] }) {
           )}
         </span>
       ))}
-    </div>
+    </>
   );
 }
 

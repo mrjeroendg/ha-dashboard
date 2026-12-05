@@ -54,3 +54,12 @@ The energy pill comes first in the row, then a thin divider (1 × 16 px,
 the bottom bar's divider colour), then Jeroen and Eline.
 
 ![Chosen](chosen.png) · [HTML](chosen.html)
+
+## Built
+
+`EnergyPill` in `src/components/Header.tsx`, from `ENERGY_NOW.gridPower`. A
+tap opens the Energie page (like its button in the bottom bar); it has the
+"›" after the number (CLAUDE.md: what opens more shows "›"). Without the P1
+sensor there's no pill and no divider.
+
+![Built](built.png)

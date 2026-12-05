@@ -133,6 +133,26 @@
 .presence-pill__dot { flex: none; width: 3px; height: 3px; border-radius: 50%; background: var(--text-muted); }
 .presence-pill__distance { margin-left: -1px; font-size: 12px; color: var(--text-muted); }
 
+/* What the meter takes or feeds back now, first in the row (docs/design/thuis-energy). */
+.presence-pills__divider { flex: none; align-self: center; width: 1px; height: 16px; margin: 0 3px; background: rgba(245, 244, 239, 0.14); }
+
+.energy-pill {
+  appearance: none;
+  gap: 5px;
+  padding: 3px 10px 3px 9px;
+  border: 0;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.energy-pill:active { background: var(--accent-soft); }
+.energy-pill__icon { display: grid; color: var(--energy-color); }
+.energy-pill__icon .icon { width: 13px; height: 13px; }
+.energy-pill__value { display: inline-flex; align-items: center; height: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
 /* The status tiles: one row you swipe, running to the edges of the screen. */
 .status-tiles {
   display: flex;

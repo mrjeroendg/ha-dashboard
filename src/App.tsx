@@ -73,7 +73,7 @@ export function App({ hass, config }: Props) {
             <RoomView room={room} hass={hass} />
           ) : (
             <>
-              <Header hass={hass} config={config} />
+              <Header hass={hass} config={config} onOpenPage={selectPage} />
               {hass && <CarCard hass={hass} />}
               {hass && <Favorites hass={hass} />}
             </>

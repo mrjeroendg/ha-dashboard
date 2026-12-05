@@ -22,3 +22,17 @@ Each kind of control gets its own colour: light amber, airco blue, radiator warm
 - the covers with their buttons.
 
 It brings the colour without changing how anything works. C2 is the most consistent with Thuis, but a room with many lights becomes a long wall of tiles, and the camera and the cover buttons don't fit in a tile.
+
+## Round 2 · C2, with the controls on the tile
+
+Chosen: **C2**. Having to open a tile to control a cover is a step too many, so tiles you control straight away carry their buttons.
+
+![tiles with controls](tiles-with-controls.png)
+
+- **T1 · Buttons on the tile:** the tile keeps its size. Name and state sit next to the icon; the buttons go where the state line was: ↑ ■ ↓ for a cover, − 21° + for a radiator.
+- **T2 · Wide with buttons:** covers and radiators span the full width, with the buttons on the right. The buttons are bigger, but these tiles take a row of their own.
+- **T1 in Living:** a busier room, with four lights, two screens, a roller shutter and the TV, all in one grid.
+
+When built: a cover tile that has nothing more to show doesn't open anything (no hidden tap). The radiator tile still opens its sheet for the valve opening, so it gets "›".
+
+Recommendation: **T1**. Every tile stays the same size, the grid stays even, and the buttons are still big enough to tap (about 46 × 32).

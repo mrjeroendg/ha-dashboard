@@ -90,3 +90,13 @@ The airco's colour follows what it does: blue for cooling, orange for heating. W
 The text on climate tiles only gives the target temperature; colour and movement show what the device is doing.
 - **Airco:** "21°", or "Uit" when off.
 - **Radiator:** a normal tile with "›" and the target ("21°"); the − and + are in its sheet. No "Verwarmt" or "In rust".
+
+## All rooms
+
+Every room from `src/config/rooms.ts` with all its controls, with the header as it is now. `all-rooms.html` moves (Slaapkamer's airco cooling, Marielou's radiator heating).
+
+![all rooms](all-rooms.png)
+
+- **Living:** the Verlichting and Screens tabs stay. "Alles open" and "Alles dicht" become run tiles above the three screens.
+- **Garage** and **Tuin:** the cameras are full width at double height, under the tiles.
+- Everywhere else, two tiles per row in the config's order.

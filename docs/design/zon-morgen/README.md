@@ -57,3 +57,15 @@ the tile shows tomorrow, "4,8 kWh ›" with "zon morgen".
   with a small icon in the solar colour. Tomorrow's two figures carry a faint
   solar tint.
 - The Forecast.Solar line smaller and muted at the bottom.
+
+## Round 4
+
+- **Title:** "Voorspelling zon".
+- **Card:** no sun icon. The bar moves: a soft light sweeps over the part
+  already produced, and the hatched part still to come slides slowly
+  ([r4-bar.mp4](r4-bar.mp4)). Still with `prefers-reduced-motion`.
+- **Dit uur / Volgend uur:** no background, icons grey.
+- **Morgen**, two ways:
+  - [as one quiet line](r4-sheet-line.png) under a divider:
+    "Morgen ~4,8 kWh · piek rond 13:00";
+  - [left out](r4-sheet-none.png): tomorrow only on the Energie page.

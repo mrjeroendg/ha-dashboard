@@ -36,3 +36,25 @@ Chosen: **C2**. Having to open a tile to control a cover is a step too many, so 
 When built: a cover tile that has nothing more to show doesn't open anything (no hidden tap). The radiator tile still opens its sheet for the valve opening, so it gets "›".
 
 Recommendation: **T1**. Every tile stays the same size, the grid stays even, and the buttons are still big enough to tap (about 46 × 32).
+
+## Rules per type (T1, proposed)
+
+Chosen: **T1**, with the room header as it is now (serif name, temperature on the right, safety line). Controls appear in the order of `src/config/rooms.ts` and fill two columns. A `color` on an entity overrides its colour, as in Favorieten.
+
+| Type | Colour | Tap the tile | Tap the icon | On the tile |
+|---|---|---|---|---|
+| Light, on/off only (or `simple`) | amber | switches it | (same) | "Aan" / "Uit" |
+| Light with brightness, colour or members | amber; its own colour when on in a colour | opens the light sheet, "›" | switches it | "Aan · 40% · 2700 K" |
+| Switch, fan, input boolean | green | switches it | (same) | "Aan" / "Uit" |
+| Airco (climate without `setpoint`) | blue; orange while heating | opens the airco sheet, "›" | switches it | "Koelen naar 21°" |
+| Radiator (climate with `setpoint`) | warm orange, glowing while heating | opens the radiator sheet, "›" | (opens the sheet) | − 21° + |
+| Cover (roller shutter, screen, Velux) | teal; screens orange | nothing | nothing | ↑ ■ ↓ (■ is "my" position when configured, otherwise stop) |
+| Scene, script, button | blue | runs it, the tile flashes | (same) | "Script" / "Scène" |
+| Media player | violet | play / pause | (same) | what's playing |
+| Lock | red while unlocked, grey when locked | locks it (never unlocks) | (same) | "Niet op slot" / "Op slot" |
+| Lawn mower | green | opens her sheet, "›" | (same) | her status line |
+| Camera | none | opens the live sheet | — | spans two columns, the still image as its background |
+| Sensor (read-only) | grey | nothing | nothing | its value |
+| Unavailable | dimmed | nothing | nothing | "Niet beschikbaar" |
+
+Living's tabs (Verlichting, Screens) stay. Its "Snel" cards ("Alles open") become run tiles.

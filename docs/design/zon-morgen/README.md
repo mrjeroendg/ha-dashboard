@@ -110,3 +110,18 @@ built: a stacked bar chart with two series, "Nu" (only the first bar, solar
 `#c98500`, a soft glow that breathes) and "Verwacht" (the rest, a darker
 greyish yellow `#6b5a35`, no hatching). The kWh above each bar is
 ApexCharts' data label; "nu" is bold under its bar. No y-axis, no grid.
+
+## Round 8: "Morgen", three ways
+
+![Morgen options](round8.png) · [HTML](round8.html)
+
+- **M1 · Compact with a mini chart:** "Morgen ~4,8 kWh", "piek rond 13:00 ·
+  iets minder dan vandaag", and tomorrow per hour as a small chart (no labels)
+  on the right, the peak hour in the solar colour.
+- **M2 · Tomorrow's own chart:** a section "Morgen" with "~4,8 kWh" on the
+  right of the heading, the whole day per hour, every other hour labelled,
+  "piek" above the highest bar.
+- **M3 · Two figures:** Verwacht (with "iets minder/meer dan vandaag") and
+  Piek (the time).
+
+Tomorrow per hour comes from the same `energy/solar_forecast` as today's hours.

@@ -47,7 +47,7 @@ Chosen: **T1**, with the room header as it is now (serif name, temperature on th
 | Light with brightness, colour or members | amber; its own colour when on in a colour | opens the light sheet, "›" | switches it | "Aan · 40% · 2700 K" |
 | Airco (climate without `setpoint`) | blue; orange while heating | opens the airco sheet, "›" | switches it | "Koelen naar 21°" |
 | Radiator (climate with `setpoint`) | warm orange, glowing while heating | opens the radiator sheet, "›" | (opens the sheet) | − 21° + |
-| Cover (roller shutter, screen, Velux) | teal; screens orange | nothing | nothing | ↑ ⏸ ↓ my: open, pause, close, and "my" position when configured (`myPosition`); without one, only ↑ ⏸ ↓ |
+| Cover (roller shutter, screen, Velux) | teal; screens orange | nothing | nothing | ↑ ⏸ ↓ ★: open, pause, close, and the "my" position (`myPosition`, all covers have one); without one, only ↑ ⏸ ↓ |
 | Scene, script, button | blue | runs it, the tile flashes | (same) | "Script" / "Scène" |
 | Lawn mower | green | opens her sheet, "›" | (same) | her status line |
 | Camera | none | opens the live sheet | — | spans two columns at double height, the still image as its background |

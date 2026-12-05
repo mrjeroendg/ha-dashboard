@@ -47,3 +47,10 @@ No quarter-hour, no "kwartier hoog": just what goes through the meter now.
 | Feeding back | "2,4 kW" · "injectie", green `#6bab3e`, sun | green sun, "2,4 kW" |
 
 The colours are the Energie page's (`UTILITY_COLORS.stroom` and `feedingBack`).
+
+## Round 3: chosen, E2 first with a divider
+
+The energy pill comes first in the row, then a thin divider (1 × 16 px,
+the bottom bar's divider colour), then Jeroen and Eline.
+
+![Chosen](chosen.png) · [HTML](chosen.html)

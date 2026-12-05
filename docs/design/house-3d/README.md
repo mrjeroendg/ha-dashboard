@@ -39,6 +39,12 @@ This is a made-up house of 10 × 8 m with two floors, used to see how the idea c
 - **Beneden / Boven:** the first floor drops into place on top of the ground floor and lifts away again.
 - **Tapping a room:** the room gets an outline and its controls slide open in a sheet. Switching a light there lights up the room in the house straight away.
 - **Furniture:** only a sketch (sofa, kitchen, car, stairs, beds), to make the rooms recognisable.
+- **Around the house (made up):**
+  - a lawn that fades into the card at the edges;
+  - a terrace at the back, a driveway and a path at the front, then the pavement and the street;
+  - hedges, a few low-poly trees, and Jaqueline on the lawn;
+  - in the evening the garden lamps and the street light glow.
+- **Labels:** they're placed after the camera has moved in each frame and sit low in the room, so they stay with their room while you turn the house instead of trailing behind.
 
 ### What it would take for real
 

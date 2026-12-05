@@ -168,9 +168,9 @@ The sheet no longer changes shape through the day. It has three parts, always in
 
 - **Top: today.** The hero card is always about today.
   - **During the day:** "Nog verwacht vandaag ~1,1 kWh", with the animated bar and the legend "Al opgebracht · Hele dag".
-  - **After sunset:** "Opgebracht vandaag 4,86 kWh", with a full solid bar (no sweep) and the legend "Niets meer verwacht vandaag · Voorspeld ~4,9 kWh".
+  - **After sunset:** "Opgebracht vandaag 4,86 kWh", with a full solid bar (no sweep) and the legend "Niets meer verwacht · Voorspeld ~4,9 kWh".
 - **Middle: per hour.** The "Nog te komen, per uur" bars show only while some production is still expected today. When nothing is left, the section is hidden instead of showing an empty chart.
-- **Bottom: tomorrow.** The two "Morgen" cards (Verwacht, Piek) are always there and are always about tomorrow.
+- **Bottom: tomorrow.** The two "Morgen" cards (Verwacht, Piek) are always there and are always about tomorrow. They show only the label and the value, with no detail line. The sheet has no footnote.
 
 The Thuis status tile follows the same rule:
 

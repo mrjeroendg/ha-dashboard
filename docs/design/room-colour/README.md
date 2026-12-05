@@ -57,4 +57,6 @@ Chosen: **T1**, with the room header as it is now (serif name, temperature on th
 | Sensor (read-only) | grey | nothing | nothing | its value |
 | Unavailable | dimmed | nothing | nothing | "Niet beschikbaar" |
 
+![per type](per-type.png)
+
 Living's tabs (Verlichting, Screens) stay. Its "Snel" cards ("Alles open") become run tiles.

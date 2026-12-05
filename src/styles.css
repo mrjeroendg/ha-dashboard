@@ -2507,3 +2507,128 @@ a.pill-button { text-decoration: none; }
   color: #fff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
+
+/* ── Voorspelling zon (docs/design/zon-morgen, round 12) ── */
+
+.solar-forecast-sheet { --sun: #c98500; }
+.solar-forecast-sheet .info-sheet__title { margin-bottom: 14px; }
+
+/* Today's card, in the status tiles' material: solar tint, glow top right, grain, a large faint sun. */
+.solar-forecast-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 16px 16px 14px;
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, 0.16)),
+    color-mix(in srgb, var(--sun) 16%, var(--surface));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--sun) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 0 rgba(0, 0, 0, 0.35),
+    0 6px 10px -5px rgba(0, 0, 0, 0.55);
+}
+
+.solar-forecast-card::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -90px;
+  right: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sun) 75%, transparent), transparent 68%);
+  opacity: 0.75;
+}
+
+.solar-forecast-card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.solar-forecast-card__icon { position: absolute; z-index: -1; top: 50%; right: -42px; display: grid; transform: translateY(-50%); color: #fff; opacity: 0.16; }
+.solar-forecast-card__icon .icon { width: 110px; height: 110px; stroke-width: 1.4; }
+.solar-forecast-card__label { margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.72); }
+.solar-forecast-card__value { margin: 2px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.solar-forecast-card__value small { margin-left: 4px; font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
+.solar-forecast-card__legend { display: flex; justify-content: space-between; gap: 8px; margin: 7px 0 0; font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+.solar-forecast-card__legend strong { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/*
+ * The bar is the shared SplitBar (ApexCharts). While sun is still expected,
+ * two effects lie over it: a soft light sweeping over the part already made
+ * (::before) and stripes sliding over the part still to come (::after).
+ */
+.solar-forecast-card__bar { position: relative; margin-top: 12px; }
+.solar-forecast-card__bar.is-in-progress::before,
+.solar-forecast-card__bar.is-in-progress::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.solar-forecast-card__bar.has-produced::before {
+  left: 0;
+  width: var(--solar-forecast-produced-share);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent) no-repeat;
+  background-size: 40% 100%;
+  animation: solar-forecast-sweep 2.4s ease-in-out infinite;
+}
+
+.solar-forecast-card__bar.is-in-progress::after {
+  left: calc(var(--solar-forecast-produced-share) + 1px);
+  right: 0;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--sun) 45%, transparent) 0 4px, transparent 4px 8px);
+  background-size: 11.3px 11.3px;
+  animation: solar-forecast-stripes 1.2s linear infinite;
+}
+
+@keyframes solar-forecast-sweep { 0% { background-position: -70% 0; } 70%, 100% { background-position: 170% 0; } }
+@keyframes solar-forecast-stripes { from { background-position: 0 0; } to { background-position: 11.3px 0; } }
+
+/* The hours still to come: "nu" bold and glowing. */
+.solar-forecast-hours { margin: 4px -4px 0; }
+.solar-forecast-hours text { font-family: inherit; }
+.solar-forecast-hours.has-current-hour .apexcharts-xaxis-texts-g text:first-of-type { font-weight: 700; }
+.solar-forecast-hours .apexcharts-series[seriesName='Nu'] path { animation: solar-forecast-now-glow 2.4s ease-in-out infinite alternate; }
+@keyframes solar-forecast-now-glow {
+  from { filter: drop-shadow(0 0 3px rgba(201, 133, 0, 0.5)); }
+  to { filter: drop-shadow(0 0 9px rgba(201, 133, 0, 0.9)) brightness(1.12); }
+}
+
+/* Tomorrow: two raised, neutral cards with grey icons. */
+.solar-forecast-sheet .info-figure {
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.08)), rgba(245, 244, 239, 0.045);
+  box-shadow:
+    inset 0 0 0 1px rgba(245, 244, 239, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 0 rgba(0, 0, 0, 0.3),
+    0 4px 6px -4px rgba(0, 0, 0, 0.5);
+}
+
+.info-figure__label { display: flex; align-items: center; gap: 5px; }
+.info-figure__label .icon { width: 13px; height: 13px; color: var(--text-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .solar-forecast-card__bar::before,
+  .solar-forecast-card__bar::after,
+  .solar-forecast-hours .apexcharts-series[seriesName='Nu'] path { animation: none; }
+}
+
+/* Under Zon vandaag on Energie: the forecast, after a thin line. */
+.day-tile__footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.solar-forecast-lines p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.solar-forecast-lines strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }

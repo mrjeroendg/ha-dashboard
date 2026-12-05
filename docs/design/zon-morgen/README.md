@@ -179,3 +179,14 @@ The Thuis status tile follows the same rule:
 - in the evening it switches to "4,8 kWh zon morgen". This tile change is proposed and still open.
 
 ![Day](r12-day.png) ![Late afternoon](r12-late.png) ![Evening](r12-evening.png)
+
+## Built
+
+![Day](built-day.png) ![Evening](built-evening.png) ![Energie](built-energie.png)
+
+- **Thuis tile:** `solarForecastTile` in `src/lib/houseStatus.ts`, right after the warnings. It shows "1,1 kWh / nog vandaag" while sun is still expected, then "4,8 kWh / zon morgen".
+- **Sheet:** `src/components/energy/SolarForecastSheet.tsx`.
+  - The card's bar is the shared `SplitBar`. The sweep and the sliding stripes are CSS effects over it.
+  - The hours are an ApexCharts stacked bar, with data from `energy/solar_forecast`. They show from three bars on.
+- **Energie:** the lines under Zon vandaag go in `DayTile`'s new `footer`.
+- **Config:** `SOLAR_FORECAST` in `src/config/energy.ts`. The entities use Forecast.Solar's default IDs, which still need to be confirmed against HA.

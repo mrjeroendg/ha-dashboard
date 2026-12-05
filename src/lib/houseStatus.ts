@@ -5,6 +5,9 @@ import type { HomeAssistant } from '../types/hass';
 import { isAircoOn } from './airco';
 import { Entity } from '../config/entities';
 import { WARNING_LEVEL_COLORS, type Warning } from './attention';
+import { SOLAR_FORECAST } from '../config/energy';
+import { hasSolarLeftToday, remainingTodayKilowattHours } from './solarForecast';
+import { numberState } from './statistics';
 
 const UNAVAILABLE = new Set(['unavailable', 'unknown']);
 const OPEN = new Set(['on', 'open', 'opening']);
@@ -175,7 +178,7 @@ const STATUS_TILE_COLORS = {
  * label below it, its icon large and faint in the background, in its colour.
  */
 export interface StatusTile {
-  key: 'commute' | 'birthdays' | 'warnings' | 'lights' | 'aircos' | 'openings';
+  key: 'commute' | 'birthdays' | 'warnings' | 'solar' | 'lights' | 'aircos' | 'openings';
   icon: IconName;
   color: string;
   value: string;
@@ -203,9 +206,33 @@ function warningsTile(warnings: Warning[]): StatusTile | undefined {
   return { key: 'warnings', icon: 'alert', color: WARNING_LEVEL_COLORS[mostUrgentWarning.level], value: String(warnings.length), label };
 }
 
+/** "1,1 kWh" (no "~" on the tile). */
+const readableKilowattHours = (kilowattHours: number) =>
+  `${kilowattHours.toLocaleString('nl-BE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh`;
+
+/**
+ * The solar forecast (docs/design/zon-morgen): "1,1 kWh / nog vandaag" while
+ * sun is still expected today, after that "4,8 kWh / zon morgen"; nothing
+ * without Forecast.Solar.
+ */
+function solarForecastTile(states: HassEntities): StatusTile | undefined {
+  const remainingKilowattHours = remainingTodayKilowattHours(states);
+  const tomorrowKilowattHours = numberState(states, SOLAR_FORECAST.tomorrow);
+  const tile = { key: 'solar', icon: 'sun', color: SOLAR_FORECAST.color } as const;
+
+  if (hasSolarLeftToday(states) && remainingKilowattHours !== undefined) {
+    return { ...tile, value: readableKilowattHours(remainingKilowattHours), label: 'nog vandaag' };
+  }
+  if (tomorrowKilowattHours !== undefined) {
+    return { ...tile, value: readableKilowattHours(tomorrowKilowattHours), label: 'zon morgen' };
+  }
+  return undefined;
+}
+
 /**
  * The status tiles on Thuis (docs/design/thuis-top), in this order: first
  * the ones that come and go (the commute, today's birthdays, the warnings),
+ * the solar forecast,
  * then the house (lights, aircos, open doors). Only the
  * entities in src/config/status.ts count.
  */
@@ -222,6 +249,7 @@ export function houseStatusTiles(hass: HomeAssistant, now: Date, birthdayNames: 
       : undefined,
     birthdaysTile(birthdayNames),
     warningsTile(warnings),
+    solarForecastTile(states),
     lightsOn !== undefined
       ? { key: 'lights', icon: 'bulb', color: STATUS_TILE_COLORS.lights, value: String(lightsOn), label: lightsOn === 1 ? 'licht aan' : 'lichten aan' }
       : undefined,

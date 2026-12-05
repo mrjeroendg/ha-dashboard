@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
-import { ENERGY_NOW, ENERGY_TODAY } from '../../config/energy';
+import { ENERGY_NOW, ENERGY_TODAY, SOLAR_FORECAST } from '../../config/energy';
 import { usePeriodicFetch } from '../../hooks/usePeriodicFetch';
+import { hasSolarLeftToday, peakTimeTomorrow, readableForecast, remainingTodayKilowattHours } from '../../lib/solarForecast';
 import { type DailyTotal, fetchDailyTotalsWithDays, numberState } from '../../lib/statistics';
 import type { HomeAssistant } from '../../types/hass';
 import { DayTile } from '../DayTile';
@@ -74,6 +75,7 @@ export function TodaySoFar({ hass }: Props) {
       />
       {isSolarKnown && (
         <SolarToday
+          hass={hass}
           solarKilowattHours={solarTodayKilowattHours}
           fedBackToGridKilowattHours={fedBackToGridKilowattHours}
           onOpen={() => setOpenSheet('solar')}
@@ -210,13 +212,14 @@ function HouseToday(props: HouseTodayProps) {
 }
 
 interface SolarTodayProps {
+  hass: HomeAssistant;
   solarKilowattHours: number;
   fedBackToGridKilowattHours: number;
   previousDays?: DailyTotal[];
   onOpen(): void;
 }
 
-function SolarToday({ solarKilowattHours, fedBackToGridKilowattHours, previousDays, onOpen }: SolarTodayProps) {
+function SolarToday({ hass, solarKilowattHours, fedBackToGridKilowattHours, previousDays, onOpen }: SolarTodayProps) {
   // Smappee and the P1 meter measure apart, so feeding back can come out a little above the solar.
   const usedYourselfKilowattHours = Math.max(0, solarKilowattHours - fedBackToGridKilowattHours);
   const hasSolarToday = solarKilowattHours > 0;
@@ -233,6 +236,7 @@ function SolarToday({ solarKilowattHours, fedBackToGridKilowattHours, previousDa
       decimals={2}
       previousDays={previousDays}
       onOpen={onOpen}
+      footer={<SolarForecastLines hass={hass} />}
     >
       {hasSolarToday && (
         <div className="solar-split">
@@ -261,3 +265,39 @@ function SolarToday({ solarKilowattHours, fedBackToGridKilowattHours, previousDa
 
 const readableKilowattHours = (kilowattHours: number) =>
   kilowattHours.toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Under Zon vandaag (docs/design/zon-morgen): "Nog ~1,1 kWh verwacht
+ * vandaag" while sun is still expected, and "Morgen ~4,8 kWh · piek rond
+ * 13:00". Nothing without Forecast.Solar.
+ */
+function SolarForecastLines({ hass }: { hass: HomeAssistant }) {
+  const states = hass.states;
+  const remainingKilowattHours = remainingTodayKilowattHours(states);
+  const tomorrowKilowattHours = numberState(states, SOLAR_FORECAST.tomorrow);
+  const peakTime = peakTimeTomorrow(states);
+  const isSolarLeftToday = hasSolarLeftToday(states) && remainingKilowattHours !== undefined;
+  const hasTomorrow = tomorrowKilowattHours !== undefined;
+  if (!isSolarLeftToday && !hasTomorrow) return null;
+
+  return (
+    <div className="solar-forecast-lines">
+      {isSolarLeftToday && (
+        <p>
+          Nog <strong>{readableForecast(remainingKilowattHours)} kWh</strong> verwacht vandaag
+        </p>
+      )}
+      {hasTomorrow && (
+        <p>
+          Morgen <strong>{readableForecast(tomorrowKilowattHours)} kWh</strong>
+          {peakTime && (
+            <>
+              {' '}
+              · piek rond <strong>{peakTime}</strong>
+            </>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}

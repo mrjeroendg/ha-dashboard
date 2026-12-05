@@ -35,6 +35,8 @@ interface Props {
   bottomPart?: BottomPart;
   /** Between the value and the chart, e.g. Zon vandaag's split. */
   children?: ReactNode;
+  /** Under the chart, after a thin line, e.g. Zon vandaag's forecast. */
+  footer?: ReactNode;
   /** A tap on the tile opens more (e.g. its sheet); nothing on the tile shows it. */
   onOpen?(): void;
 }
@@ -59,7 +61,7 @@ const MUTED_TEXT_COLOR = '#a6a39b';
  * average as a dashed line. Shared by every tile that shows a total for today.
  */
 export function DayTile(props: Props) {
-  const { name, icon, color, earlierDaysColor, iconColor, value, unit, decimals, previousDays, euros, bottomPart, children, onOpen } = props;
+  const { name, icon, color, earlierDaysColor, iconColor, value, unit, decimals, previousDays, euros, bottomPart, children, footer, onOpen } = props;
   const readable = (amount: number) =>
     amount.toLocaleString('nl-BE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   const hasChart = previousDays !== undefined && previousDays.length > 0;
@@ -109,6 +111,7 @@ export function DayTile(props: Props) {
           readable={readable}
         />
       )}
+      {footer && <div className="day-tile__footer">{footer}</div>}
     </div>
   );
 }

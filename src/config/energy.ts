@@ -89,6 +89,27 @@ export const ENERGY_TODAY = {
   euroPerKilowattHour: { takenFromGrid: 0.35 },
 };
 
+/**
+ * The solar forecast (docs/design/zon-morgen), from Forecast.Solar, in kWh:
+ * the Thuis tile "1,1 kWh / nog vandaag" (after sunset "4,8 kWh / zon
+ * morgen"), its sheet "Voorspelling zon", and the lines under Zon vandaag.
+ * The hours in the sheet come from HA's `energy/solar_forecast`, so
+ * Forecast.Solar must be chosen as the solar forecast in Settings →
+ * Dashboards → Energy → the solar panels; without it, the hours are left out.
+ */
+export const SOLAR_FORECAST = {
+  remainingToday: Entity.SOLAR_FORECAST_REMAINING_TODAY,
+  today: Entity.SOLAR_FORECAST_TODAY,
+  tomorrow: Entity.SOLAR_FORECAST_TOMORROW,
+  /** A timestamp; shown as "13:00". */
+  peakTimeTomorrow: Entity.SOLAR_FORECAST_PEAK_TIME_TOMORROW,
+  color: UTILITY_COLORS.zon,
+  /** The hours after this one in the sheet's chart, and what's still to come on the card's bar: a darker greyish yellow. */
+  laterColor: '#6b5a35',
+  /** The hours per hour only show from this many bars ("nu" and two more); fewer can be read from the card's bar. */
+  minimumHoursInChart: 3,
+};
+
 /** The "Gas" chip on the Energie page (docs/design/energie-gas): the gas meter's daily sensor, in m³. */
 export const ENERGY_GAS = {
   gasToday: Entity.GAS_CONSUMPTION_TODAY,

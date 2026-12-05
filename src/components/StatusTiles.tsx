@@ -11,7 +11,7 @@ interface Props {
 /**
  * The status tiles on Thuis (docs/design/thuis-top): one row you swipe
  * sideways, running to the edges of the screen. The warnings tile opens
- * "Meldingen", the others open "Nu".
+ * "Meldingen", the solar tile "Voorspelling zon", the others open "Nu".
  */
 export function StatusTiles({ statusTiles, onOpen }: Props) {
   return (

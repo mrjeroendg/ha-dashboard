@@ -12,6 +12,14 @@ import type { HomeAssistant } from '../types/hass';
 
 type Attrs = Record<string, unknown>;
 
+/** Tomorrow at this local hour. */
+const tomorrowAt = (hour: number) => {
+  const moment = new Date();
+  moment.setDate(moment.getDate() + 1);
+  moment.setHours(hour, 0, 0, 0);
+  return moment;
+};
+
 const entity = (entity_id: string, state: string, attributes: Attrs = {}): HassEntity => ({
   entity_id,
   state,
@@ -81,6 +89,11 @@ function baseStates(): HassEntities {
     entity('sensor.garage_smappee_always_on_today', '2166', { unit_of_measurement: 'Wh', device_class: 'energy' }),
     entity('sensor.garage_smappee_total_production_today', '3.86', { unit_of_measurement: 'kWh', state_class: 'total_increasing' }),
     entity('sensor.p1_meter_energy_production_daily', '1.24', { unit_of_measurement: 'kWh', state_class: 'total_increasing' }),
+    // Forecast.Solar (docs/design/zon-morgen); its default entity IDs.
+    entity('sensor.energy_production_today_remaining', '1.1', { unit_of_measurement: 'kWh', device_class: 'energy' }),
+    entity('sensor.energy_production_today', '4.9', { unit_of_measurement: 'kWh', device_class: 'energy' }),
+    entity('sensor.energy_production_tomorrow', '4.8', { unit_of_measurement: 'kWh', device_class: 'energy' }),
+    entity('sensor.power_highest_peak_time_tomorrow', tomorrowAt(13).toISOString(), { device_class: 'timestamp' }),
     entity('sensor.gas_meter_consumption_daily', '2.78', { unit_of_measurement: 'm³', state_class: 'total_increasing' }),
     // Jaqueline, a Worx Landroid (docs/design/lawn-mower); the IDs are the real ones from src/config/rooms.ts.
     entity('lawn_mower.jeroen_dg2_gmail_com_jaqueline', 'docked', { friendly_name: 'Jaqueline 👸🏼', supported_features: 7 }),
@@ -475,6 +488,18 @@ export function createMockHass(onChange: (hass: HomeAssistant) => void) {
           return [statisticId, days];
         }),
       ) as T;
+    }
+    if (msg.type === 'energy/solar_forecast') {
+      // A winter day: sun from 8 till 16, the most around noon, in Wh per hour.
+      const wattHoursPerHour: Record<number, number> = { 8: 80, 9: 300, 10: 580, 11: 820, 12: 920, 13: 950, 14: 700, 15: 420, 16: 130 };
+      const whHours = Object.fromEntries(
+        Object.entries(wattHoursPerHour).map(([hour, wattHours]) => {
+          const hourStart = new Date();
+          hourStart.setHours(Number(hour), 0, 0, 0);
+          return [hourStart.toISOString(), wattHours];
+        }),
+      );
+      return { forecast_solar_mock: { wh_hours: whHours } } as T;
     }
     if (msg.type === 'recorder/statistic_during_period') return { max: 2400 } as T;
     if (msg.type === 'todo/item/list' && msg.entity_id === 'todo.birthdays_today') {

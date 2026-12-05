@@ -6,6 +6,7 @@ import Chart from 'react-apexcharts/core';
 import 'apexcharts/bar';
 import 'apexcharts/features/annotations';
 import { BottomSheet } from '../BottomSheet';
+import { Icon, type IconName } from '../Icon';
 
 /**
  * The shared parts of the sheets behind Energie's tiles
@@ -13,11 +14,23 @@ import { BottomSheet } from '../BottomSheet';
  * sections with a small heading, figures two by two, a bar chart and a
  * paragraph. Styles under "Info sheets" in styles.css.
  */
-export function InfoSheet({ title, subtitle, onClose, children }: { title: string; subtitle: string; onClose(): void; children: ReactNode }) {
+interface InfoSheetProps {
+  title: string;
+  /** The line under the title; some sheets say it all in the title. */
+  subtitle?: string;
+  /** Extra class for a sheet's own parts, e.g. "solar-forecast-sheet". */
+  className?: string;
+  onClose(): void;
+  children: ReactNode;
+}
+
+export function InfoSheet({ title, subtitle, className, onClose, children }: InfoSheetProps) {
+  const sheetClassName = className ? `info-sheet ${className}` : 'info-sheet';
+
   return (
-    <BottomSheet label={title} className="info-sheet" onClose={onClose}>
+    <BottomSheet label={title} className={sheetClassName} onClose={onClose}>
       <h2 className="info-sheet__title">{title}</h2>
-      <p className="info-sheet__subtitle">{subtitle}</p>
+      {subtitle && <p className="info-sheet__subtitle">{subtitle}</p>}
       {children}
     </BottomSheet>
   );
@@ -36,10 +49,22 @@ export function InfoFigures({ children }: { children: ReactNode }) {
   return <div className="info-sheet__figures">{children}</div>;
 }
 
-export function InfoFigure({ label, value, unit, detail }: { label: string; value: string; unit?: string; detail?: string }) {
+interface InfoFigureProps {
+  label: string;
+  /** A small grey icon before the label. */
+  icon?: IconName;
+  value: string;
+  unit?: string;
+  detail?: string;
+}
+
+export function InfoFigure({ label, icon, value, unit, detail }: InfoFigureProps) {
   return (
     <div className="info-figure">
-      <p className="info-figure__label">{label}</p>
+      <p className="info-figure__label">
+        {icon && <Icon name={icon} />}
+        {label}
+      </p>
       <p className="info-figure__value">
         {value}
         {unit && <small>{unit}</small>}

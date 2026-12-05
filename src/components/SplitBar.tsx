@@ -11,6 +11,8 @@ interface SplitPart {
 interface Props {
   /** Left to right, each as wide as its share of the total. */
   parts: SplitPart[];
+  /** The thin gap between the parts is a stroke in the colour behind the bar; by default a tile's. */
+  gapColor?: string;
 }
 
 /** The chart; the bar inside it is 2px lower (the stroke for the gap), so its radius is half of that. */
@@ -24,7 +26,7 @@ const TILE_COLOR = '#30302e';
  * (docs/design/energie-zon): an ApexCharts stacked bar, like every bar on the
  * dashboard (CLAUDE.md).
  */
-export function SplitBar({ parts }: Props) {
+export function SplitBar({ parts, gapColor = TILE_COLOR }: Props) {
   const total = parts.reduce((sum, part) => sum + part.value, 0);
 
   const options: ApexOptions = {
@@ -34,7 +36,7 @@ export function SplitBar({ parts }: Props) {
     },
     fill: { opacity: 1 },
     colors: parts.map((part) => part.color),
-    stroke: { width: 2, colors: [TILE_COLOR] },
+    stroke: { width: 2, colors: [gapColor] },
     dataLabels: { enabled: false },
     legend: { show: false },
     tooltip: { enabled: false },

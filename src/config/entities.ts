@@ -124,6 +124,11 @@ export enum Entity {
   ELECTRICITY_ALWAYS_ON_POWER = 'sensor.garage_smappee_always_on_active_power',
   ELECTRICITY_ALWAYS_ON_TODAY = 'sensor.garage_smappee_always_on_today',
   GAS_CONSUMPTION_TODAY = 'sensor.gas_meter_consumption_daily',
+  // Solar forecast (Forecast.Solar). The integration's default IDs; to confirm in HA.
+  SOLAR_FORECAST_REMAINING_TODAY = 'sensor.energy_production_today_remaining',
+  SOLAR_FORECAST_TODAY = 'sensor.energy_production_today',
+  SOLAR_FORECAST_TOMORROW = 'sensor.energy_production_tomorrow',
+  SOLAR_FORECAST_PEAK_TIME_TOMORROW = 'sensor.power_highest_peak_time_tomorrow',
 
   // Radio stations
   PLAY_RADIO_1_ON_CHROMECAST_SCRIPT = 'script.speel_radio1_op_chromecast',

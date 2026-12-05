@@ -12,6 +12,7 @@ import type { DashboardConfig, HomeAssistant } from '../types/hass';
 import { Icon } from './Icon';
 import { LinkChevron } from './LinkChevron';
 import { StatusTiles } from './StatusTiles';
+import { SolarForecastSheet } from './energy/SolarForecastSheet';
 import { WarningsSheet } from './WarningsSheet';
 import { WhatIsOnSheet } from './WhatIsOnSheet';
 
@@ -117,9 +118,9 @@ function PresencePills({ people }: { people: PersonPresence[] }) {
   );
 }
 
-/** The status tiles and the sheets they open: "Meldingen" from the warnings tile, "Nu" from the others. */
+/** The status tiles and the sheets they open: "Meldingen" from the warnings tile, "Voorspelling zon" from the solar tile, "Nu" from the others. */
 function HouseStatus({ hass, now }: { hass: HomeAssistant; now: Date }) {
-  const [openSheet, setOpenSheet] = useState<'now' | 'warnings' | null>(null);
+  const [openSheet, setOpenSheet] = useState<'now' | 'warnings' | 'solar' | null>(null);
   const birthdayItems = useTodoItems(hass, BIRTHDAYS.todoList) ?? [];
   const birthdayNames = birthdayItems.filter((todoItem) => todoItem.status === 'needs_action').map((todoItem) => todoItem.summary);
   const warnings = useMemo(() => activeWarnings(hass.states, ATTENTION), [hass.states]);
@@ -127,7 +128,8 @@ function HouseStatus({ hass, now }: { hass: HomeAssistant; now: Date }) {
 
   const openSheetFor = (statusTile: StatusTile) => {
     haptic('selection');
-    setOpenSheet(statusTile.key === 'warnings' ? 'warnings' : 'now');
+    // The warnings and the solar tile have a sheet of their own.
+    setOpenSheet(statusTile.key === 'warnings' || statusTile.key === 'solar' ? statusTile.key : 'now');
   };
   const closeSheet = () => setOpenSheet(null);
 
@@ -139,6 +141,7 @@ function HouseStatus({ hass, now }: { hass: HomeAssistant; now: Date }) {
         <WhatIsOnSheet hass={hass} travelTimeHome={commute(hass, now)} birthdayNames={birthdayNames} onClose={closeSheet} />
       )}
       {openSheet === 'warnings' && <WarningsSheet hass={hass} warnings={warnings} onClose={closeSheet} />}
+      {openSheet === 'solar' && <SolarForecastSheet hass={hass} onClose={closeSheet} />}
     </>
   );
 }
